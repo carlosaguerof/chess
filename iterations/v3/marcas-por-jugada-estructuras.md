@@ -197,11 +197,10 @@
 | estructura 3, paso 1 | Las primeras jugadas: 1.e4 c6 2.d4 d5. Tu peón de d5 ataca al peón de e4. | casilla e4 (A8, roja) |
 | estructura 3, paso 2 | Blancas toma tu peón de d5 con su peón de e4: 3.exd5. | flecha e4→d5 (A9, roja) |
 | estructura 3, paso 3 | Retomas con tu peón de c6: 3...cxd5. Ya no hay peón blanco en la columna e, ni tuyo en la c: tu peón de c ahora está en d5. | flecha c6→d5 (A9, verde) |
-| estructura 3, paso 5 | Tu caballo de c6 ataca su peón de d4, y blancas lo sostiene con otro peón, 5.c3; juegas 5...Cf6. | casilla c6 (A8, verde); casilla d4 (A8, roja) |
-| estructura 3, paso 7 | Su dama ataca tu peón de b7, 7.Db3, y lo defiendes con tu dama: 7...Dd7. | casilla b7 (A8, verde) |
+| estructura 3, paso 5 | Tu caballo de c6 ataca su peón de d4, y blancas lo sostiene con otro peón, 5.c3; juegas 5...Cf6. | flecha c6→d4 (A2, verde) |
+| estructura 3, paso 7 | Su dama ataca tu peón de b7, 7.Db3, y lo defiendes con tu dama: 7...Dd7. | flecha b3→b7 (A4, roja) |
 | estructura 3, paso 10 | Tus peones de adelante: d5 y e6. | casilla d5 (A8, verde); casilla e6 (A8, verde) |
 | estructura 3, paso 11 | Los de blancas: c3 y d4. | casilla c3 (A8, roja); casilla d4 (A8, roja) |
-| estructura 3, paso 14 | Pones una torre en b8, para defender tu peón cuando avance. Luego empujas ...b5, cuidando de no regalar ese peón. | casilla b8 (A6, verde) |
 | estructura 3, paso 15 | Después sigue ...b4, contra el peón de c3: esa es tu ruptura. | flecha b5→b4 (A3, verde, punteada); casilla c3 (A8, roja) |
 | estructura 3, paso 17 | La idea: al cambiar tu peón por el de c3, a blancas le puede quedar un peón débil, de los que cuesta defender. | casilla c3 (A8, roja) |
 | estructura 3, paso 18 | La casilla clave, la más importante aquí, es e5: blancas la busca para un caballo y para atacar en el lado de rey, de la e a la h. | casilla e5 (A6, roja) |
@@ -213,22 +212,23 @@
 | estructura 4, paso 7 | Blancas empuja 6.h4: si su peón llega a h5, ataca a tu alfil de g6, y el alfil no tendría casilla segura. | flecha h4→h5 (A7, roja, punteada); casilla g6 (A8, verde) |
 | estructura 4, paso 8 | Juegas 6...h6, para que tu alfil tenga h7. | flecha g6→h7 (A3, verde, punteada) |
 | estructura 4, paso 11 | Blancas ofrece cambiar alfiles con 9.Ad3, y tu alfil toma el suyo: 9...Axd3. | flecha h7→d3 (A9, verde) |
-| estructura 4, paso 12 | Su dama retoma, 10.Dxd3, y juegas 10...e6. | flecha d1→d3 (A9, roja) |
-| estructura 4, paso 14 | Los peones de h5 y h6 vienen de la pelea por tu alfil; para el plan, mira el centro. | casilla h5 (A8, roja); casilla h6 (A8, verde) |
-| estructura 4, paso 15 | Tus peones de adelante: c6 y e6. Ninguno es débil, es decir, ninguno es difícil de defender. | casilla c6 (A8, verde); casilla e6 (A8, verde) |
-| estructura 4, paso 16 | Blancas tiene un solo peón en el centro, d4, y ya no tiene peón de e. | casilla d4 (A8, roja) |
-| estructura 4, paso 18 | Después, tu ruptura: ...c5, contra d4. | casilla d4 (A8, roja) |
-| estructura 4, paso 19 | Blancas tiene más espacio, más casillas para sus piezas detrás de sus peones, y la casilla e5 para un caballo; la partida es lenta y tranquila. | casilla e5 (A6, roja) |
+| estructura 4, paso 12 | Su dama retoma: 10.Dxd3. | flecha d1→d3 (A9, roja) |
+| estructura 4, paso 15 | Los peones de h5 y h6 vienen de la pelea por tu alfil; para el plan, mira el centro. | casilla h5 (A8, roja); casilla h6 (A8, verde) |
+| estructura 4, paso 16 | Tus peones de adelante: c6 y e6. Ninguno es débil, es decir, ninguno es difícil de defender. | casilla c6 (A8, verde); casilla e6 (A8, verde) |
+| estructura 4, paso 17 | Blancas tiene un solo peón en el centro, d4, y ya no tiene peón de e. | casilla d4 (A8, roja) |
+| estructura 4, paso 19 | Después, tu ruptura: ...c5, contra d4. | casilla d4 (A8, roja) |
+| estructura 4, paso 20 | Blancas tiene más espacio, más casillas para sus piezas detrás de sus peones, y la casilla e5 para un caballo; la partida es lenta y tranquila. | casilla e5 (A6, roja) |
 | estructura 5, paso 2 | Blancas no adelanta su peón de d: saca su caballo, 2.Cc3, y juegas 2...d5, apoyado por tu peón de c6, contra el de e4. | casilla c6 (A8, verde); casilla e4 (A8, roja) |
 | estructura 5, paso 4 | Blancas echa a tu alfil de g4 con su peón, 4.h3. | casilla g4 (A8, verde) |
 | estructura 5, paso 5 | Tu alfil toma su caballo de f3: 4...Axf3. | flecha g4→f3 (A9, verde) |
-| estructura 5, paso 6 | Su dama retoma, 5.Dxf3, y juegas 5...e6. Nadie ha cambiado peones. | flecha d1→f3 (A9, roja) |
-| estructura 5, paso 8 | Tu peón de d5 y el de e4 se atacan, y nadie ha tomado: a eso se le llama tensión. | casilla d5 (A8, verde); casilla e4 (A8, roja) |
-| estructura 5, paso 10 | Tus peones de adelante: d5 y e6. | casilla d5 (A8, verde); casilla e6 (A8, verde) |
-| estructura 5, paso 11 | Y tu peón de c6, que sostiene al de d5. | casilla c6 (A8, verde) |
-| estructura 5, paso 12 | Los de blancas: e4 y d2; su peón de d todavía no sale. | casilla e4 (A8, roja); casilla d2 (A8, roja) |
-| estructura 5, paso 15 | Volvemos atrás. Si blancas toma tu peón de d5 con su peón de e4, exd5, y tú retomas con el de c6, ...cxd5, vas hacia el Cambio. | flecha e4→d5 (A9, roja); flecha c6→d5 (A9, verde) |
-| estructura 5, paso 16 | Volvemos atrás. Si tomas el peón de e4 con tu peón de d5 y blancas retoma con una pieza, vas hacia la Clásica. | flecha d5→e4 (A3, verde, punteada) |
+| estructura 5, paso 6 | Su dama retoma: 5.Dxf3. | flecha d1→f3 (A9, roja) |
+| estructura 5, paso 9 | Tu peón de d5 y el de e4 se atacan, y nadie ha tomado: a eso se le llama tensión. | casilla d5 (A8, verde); casilla e4 (A8, roja) |
+| estructura 5, paso 11 | Tus peones de adelante: d5 y e6. | casilla d5 (A8, verde); casilla e6 (A8, verde) |
+| estructura 5, paso 12 | Y tu peón de c6, que sostiene al de d5. | casilla c6 (A8, verde); casilla d5 (A8, verde) |
+| estructura 5, paso 13 | Los de blancas: e4 y d2; su peón de d todavía no sale. | casilla e4 (A8, roja); casilla d2 (A8, roja) |
+| estructura 5, paso 16 | Volvemos atrás. Si blancas toma tu peón de d5 con su peón de e4, exd5… | flecha e4→d5 (A9, roja) |
+| estructura 5, paso 17 | …y tú retomas con tu peón de c6, ...cxd5, vas hacia el Cambio. | flecha c6→d5 (A9, verde) |
+| estructura 5, paso 18 | Volvemos atrás. Si tomas el peón de e4 con tu peón de d5 y blancas retoma con una pieza, vas hacia la Clásica. | flecha d5→e4 (A3, verde, punteada) |
 | repaso 1, paso 2 | 3.e5 Af5: tu alfil sale antes de ...e6. | flecha e7→e6 (A3, verde, punteada) |
 | repaso 1, paso 6 | En la Clásica, contra 6.h4, juegas 6...h6: así tu alfil tiene h7. | flecha g6→h7 (A3, verde, punteada) |
 | repaso 1, paso 9 | Nunca pongas tu dama en c7: ahí la atacaría el alfil de f4. | flecha f4→c7 (A4, roja) |

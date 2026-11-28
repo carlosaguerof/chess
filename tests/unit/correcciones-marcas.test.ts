@@ -147,6 +147,9 @@ function revisarR4(x: Ligada): string[] {
         if (!x.paso) mal('la A9 va solo en el paso a paso')
         else if (!j || !j.captured) mal(`el tablero no captura ${m.de}→${m.a} en ese paso`)
         else if ((j.color === mio) !== (m.color === 'verde')) mal(`la captura es ${j.color === mio ? 'tuya' : 'del rival'}`)
+        // y es la última jugada del paso, la del amarillo: si no, su flecha sale de una casilla vacía y se lee como un
+        // ataque (A4) o como una jugada por hacer (pase visual de la v1.4); el paso se parte
+        else if (x.paso.hechas.at(-1) !== j) mal(`la captura ${m.de}→${m.a} no es la última jugada del paso`)
         break
       }
       case 'A7': {
@@ -764,21 +767,39 @@ describe('Las marcas · reglas v1.4 (solo en el paso a paso)', () => {
     expect(revisarR4({ ...x, marcas: [{ tipo: 'A8', en: 'd4', color: 'verde' }] })).toEqual([expect.stringContaining('es del rival')])
     expect(revisarR4({ ...x, marcas: [{ tipo: 'A8', en: 'd1', color: 'rojo' }], paso: { ...x.paso, soloPeones: true } })).toEqual([expect.stringContaining('solo se ven los peones')])
     expect(revisarR4({ ...x, marcas: [{ tipo: 'A8', en: 'd5', color: 'rojo' }] })).toEqual([expect.stringContaining('acaba de mover')])
+    // una captura que no es la última jugada del paso
+    const despues = { ...x.paso, hechas: [...x.paso.hechas, { from: 'g8', to: 'f6', color: 'b' as const }] }
+    expect(revisarR4({ ...x, paso: despues, marcas: [{ tipo: 'A9', de: 'e4', a: 'd5', color: 'rojo' }] })).toEqual([expect.stringContaining('no es la última jugada del paso')])
     // y fuera del paso a paso no van
     expect(revisarR4({ ...base, fen: ch.fen(), marcas: [{ tipo: 'A8', en: 'd4', color: 'rojo' }] })).toEqual([expect.stringContaining('solo en el paso a paso')])
   })
 
-  it('el código las dibuja: la A8, una casilla con el relleno más claro (la pieza se sigue viendo); la A9, una flecha sólida', () => {
+  it('el código las dibuja: la A8, solo el borde de la casilla (la pieza se sigue viendo de su color); la A9, una flecha sólida que no llega al centro', () => {
     const dibujo = (m: Marca) => renderToStaticMarkup(createElement(CapaMarcas, { marcas: [m], orientacion: 'black', fen: '8/8/8/3p4/3P4/8/8/8 w - - 0 1' }))
+    // solo el borde: con relleno, la pieza cambiaba de color (pase visual de la v1.4)
     const a8 = dibujo({ tipo: 'A8', en: 'd4', color: 'rojo' })
     expect(a8).toContain('data-tipo="A8"')
-    expect(a8).toContain('fill-opacity="0.16"')
+    expect(a8).toContain('fill="none"')
     expect(a8).toContain(`stroke="${COLORES.rojo}"`)
     expect(dibujo({ tipo: 'A6', en: 'e5', color: 'rojo' })).toContain('fill-opacity="0.32"')
     const a9 = dibujo({ tipo: 'A9', de: 'e4', a: 'd5', color: 'rojo' })
     expect(a9).toContain('data-tipo="A9"')
     expect(a9).toContain('data-punteada="no"')
     expect(a9).not.toContain('stroke-dasharray')
+    // la punta de la A9 se queda antes del centro de d5: no tapa la pieza que capturó (la A4, como siempre, más adentro)
+    const vertice = (svg: string) => [...svg.matchAll(/<polygon points="([^"]+)"/g)].at(-1)![1]!.split(' ')[0]!.split(',').map(Number)
+    const [cx, cy] = centro('d5', 'black')
+    const lejos = (svg: string) => Math.hypot(vertice(svg)[0]! - cx, vertice(svg)[1]! - cy)
+    expect(lejos(a9)).toBeGreaterThan(0.3)
+    expect(lejos(dibujo({ tipo: 'A4', de: 'e4', a: 'd5', color: 'rojo' }))).toBeLessThan(0.15)
+  })
+
+  it('la A8 y la A9 valen solo con su frase: no pasan al paso siguiente (pase visual: el h6 de la frase de antes se leía como uno de "tus peones de adelante")', () => {
+    const pa = { pasos: [{ frase: 'Los de h5 y h6.', marcas: [{ tipo: 'A8' as const, en: 'h6', color: 'verde' as const }] }, { frase: 'Tus peones: c6 y e6.', marcas: [{ tipo: 'A8' as const, en: 'c6', color: 'verde' as const }] }] }
+    expect(marcasDelPaso(pa, 1).map((m) => m.en)).toEqual(['c6'])
+    // las demás se siguen acumulando como en la v1.3
+    const plan = { pasos: [{ frase: 'a', marcas: [{ tipo: 'A6' as const, en: 'b8', color: 'verde' as const }] }, { frase: 'b', marcas: [{ tipo: 'A6' as const, en: 'e5', color: 'verde' as const }] }] }
+    expect(marcasDelPaso(plan, 1).map((m) => m.en)).toEqual(['b8', 'e5'])
   })
 
   it.runIf(c.id === 'caro-kann-estructuras:b')('en La estructura de la Caro-Kann, cada captura del tablero lleva su A9, y cada peón o pieza que la frase nombra por su casilla se ilumina (o ya lo señala una flecha)', () => {

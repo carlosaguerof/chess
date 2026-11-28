@@ -238,8 +238,7 @@
                 "frase": "Tu caballo de c6 ataca su peón de d4, y blancas lo sostiene con otro peón, 5.c3; juegas 5...Cf6.",
                 "jugadas": ["c3", "Nf6"],
                 "marcas": [
-                  { "tipo": "A8", "en": "c6", "color": "verde" },
-                  { "tipo": "A8", "en": "d4", "color": "rojo" }
+                  { "tipo": "A2", "de": "c6", "a": "d4", "color": "verde" }
                 ]
               },
               { "frase": "Blancas saca su otro alfil, 6.Af4, y el tuyo también sale, 6...Ag4.", "jugadas": ["Bf4", "Bg4"] },
@@ -247,7 +246,7 @@
                 "frase": "Su dama ataca tu peón de b7, 7.Db3, y lo defiendes con tu dama: 7...Dd7.",
                 "jugadas": ["Qb3", "Qd7"],
                 "marcas": [
-                  { "tipo": "A8", "en": "b7", "color": "verde" }
+                  { "tipo": "A4", "de": "b3", "a": "b7", "color": "rojo" }
                 ]
               },
               { "frase": "Quitamos las demás piezas para ver solo los peones.", "soloPeones": true, "ilustrativo": true },
@@ -270,10 +269,7 @@
               { "frase": "Primero sacas tus piezas y enrocas." },
               {
                 "frase": "Pones una torre en b8, para defender tu peón cuando avance. Luego empujas ...b5, cuidando de no regalar ese peón.",
-                "jugadas": ["...b5"],
-                "marcas": [
-                  { "tipo": "A6", "en": "b8", "color": "verde" }
-                ]
+                "jugadas": ["...b5"]
               },
               {
                 "frase": "Después sigue ...b4, contra el peón de c3: esa es tu ruptura.",
@@ -392,12 +388,13 @@
                 ]
               },
               {
-                "frase": "Su dama retoma, 10.Dxd3, y juegas 10...e6.",
-                "jugadas": ["Qxd3", "e6"],
+                "frase": "Su dama retoma: 10.Dxd3.",
+                "jugadas": ["Qxd3"],
                 "marcas": [
                   { "tipo": "A9", "de": "d1", "a": "d3", "color": "rojo" }
                 ]
               },
+              { "frase": "Juegas 10...e6.", "jugadas": ["e6"] },
               { "frase": "Quitamos las demás piezas para ver solo los peones.", "soloPeones": true, "ilustrativo": true },
               {
                 "frase": "Los peones de h5 y h6 vienen de la pelea por tu alfil; para el plan, mira el centro.",
@@ -470,12 +467,13 @@
                 ]
               },
               {
-                "frase": "Su dama retoma, 5.Dxf3, y juegas 5...e6. Nadie ha cambiado peones.",
-                "jugadas": ["Qxf3", "e6"],
+                "frase": "Su dama retoma: 5.Dxf3.",
+                "jugadas": ["Qxf3"],
                 "marcas": [
                   { "tipo": "A9", "de": "d1", "a": "f3", "color": "rojo" }
                 ]
               },
+              { "frase": "Juegas 5...e6. Nadie ha cambiado peones.", "jugadas": ["e6"] },
               { "frase": "Quitamos las demás piezas para ver solo los peones.", "soloPeones": true, "ilustrativo": true },
               {
                 "frase": "Tu peón de d5 y el de e4 se atacan, y nadie ha tomado: a eso se le llama tensión.",
@@ -495,7 +493,8 @@
               {
                 "frase": "Y tu peón de c6, que sostiene al de d5.",
                 "marcas": [
-                  { "tipo": "A8", "en": "c6", "color": "verde" }
+                  { "tipo": "A8", "en": "c6", "color": "verde" },
+                  { "tipo": "A8", "en": "d5", "color": "verde" }
                 ]
               },
               {
@@ -508,11 +507,17 @@
               { "frase": "Si blancas juega d4, su peón de d2 llega al centro.", "jugadas": ["d4"] },
               { "frase": "Y si después empuja e5, se forma la Cadena.", "jugadas": ["e5"] },
               {
-                "frase": "Volvemos atrás. Si blancas toma tu peón de d5 con su peón de e4, exd5, y tú retomas con el de c6, ...cxd5, vas hacia el Cambio.",
+                "frase": "Volvemos atrás. Si blancas toma tu peón de d5 con su peón de e4, exd5…",
                 "reinicio": ["e4", "c6", "Nc3", "d5", "Nf3", "Bg4", "h3", "Bxf3", "Qxf3", "e6"],
-                "jugadas": ["exd5", "...cxd5"],
+                "jugadas": ["exd5"],
                 "marcas": [
-                  { "tipo": "A9", "de": "e4", "a": "d5", "color": "rojo" },
+                  { "tipo": "A9", "de": "e4", "a": "d5", "color": "rojo" }
+                ]
+              },
+              {
+                "frase": "…y tú retomas con tu peón de c6, ...cxd5, vas hacia el Cambio.",
+                "jugadas": ["...cxd5"],
+                "marcas": [
                   { "tipo": "A9", "de": "c6", "a": "d5", "color": "verde" }
                 ]
               },
