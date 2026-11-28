@@ -45,6 +45,9 @@
 .tablero.negras .cg-wrap coords.files coord:nth-child(odd) { color: #779556; }
 .tablero.negras .cg-wrap coords.files coord:nth-child(even) { color: #ebecd0; }
 .tablero .cg-wrap coords { text-shadow: none; opacity: 1; }
+/* en el tablero chico, los números y las letras van encima de las marcas: el borde de una pieza nombrada (A8, v1.4) en la
+   columna h tapaba el número de su fila (revisión de La estructura de la Caro-Kann, 2026-11-28) */
+.tablero-mini .cg-wrap coords { z-index: 4; }
 
 /* selector de coronación */
 .coronacion-fondo {

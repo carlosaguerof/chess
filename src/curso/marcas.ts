@@ -101,8 +101,10 @@ export function marcasDelPaso(pa: PasoAPaso, i: number): Marca[] {
   for (let j = i; j > 0; j--) {
     const p = pa.pasos[j]!
     if (p.jugadas?.length || p.reinicio) break
-    // un paso de antes sin marcas de este lado ya limpió el tablero: lo de más atrás no regresa
-    const antes = (pa.pasos[j - 1]!.marcas ?? []).filter((m) => lados.has(m.color))
+    // un paso de antes sin marcas de este lado ya limpió el tablero: lo de más atrás no regresa. La pieza nombrada y la
+    // captura (A8 y A9, v1.4) valen solo con su frase: "Tus peones de adelante: c6 y e6" enseñaba también el h6 de la
+    // frase de antes (pase visual de la v1.4)
+    const antes = (pa.pasos[j - 1]!.marcas ?? []).filter((m) => lados.has(m.color) && m.tipo !== 'A8' && m.tipo !== 'A9')
     if (!antes.length) break
     r.unshift(...antes)
   }
