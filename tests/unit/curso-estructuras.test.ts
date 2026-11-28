@@ -256,6 +256,13 @@ describe('El curso por estructuras · los textos', () => {
     }
     const tableroDe = (fen: string) => fen.split(' ')[0]!
     let capturas = 0
+    // la prueba atrapa el caso de la revisión: una jugada a una casilla y su captura en el mismo paso
+    const malo = { pasos: [{ frase: 'Blancas ofrece cambiar alfiles con 9.Ad3, y tu alfil toma el suyo: 9...Axd3.', jugadas: ['Bd3', 'Bxd3'] }] }
+    const ch0 = new Chess()
+    for (const s of pagina('La Clásica').tablero!.jugadas!.slice(0, 16)) ch0.move(s)
+    const [f0] = fotosDePasos({ ...malo, fen: ch0.fen() })
+    expect(new Chess(ch0.fen()).get('d3')).toBeUndefined()
+    expect(f0!.hechas.at(-1)!.captured).toBe('b')
     for (const p of paginas()) {
       const pa = p.pasoAPaso!
       const fotos = fotosDePasos(pa)
@@ -285,6 +292,14 @@ describe('El curso por estructuras · los textos', () => {
           else expect(menos, `${donde}: ${k}`).toBe(tomadas.get(k) ?? 0)
         }
         const capturo = f.hechas.filter((x) => x.captured)
+        // y por casilla: lo capturado se vio en esa casilla en el tablero de antes (revisión, 2026-11-28: en La Clásica, el
+        // alfil de f1 iba a d3 y lo tomaban en el mismo paso; se borraba de f1 sin verse en d3, y la cuenta por clase no lo
+        // veía)
+        const visto = new Chess(antes, { skipValidation: true })
+        for (const m of capturo) {
+          const en = m.isEnPassant() ? `${m.to[0]}${m.from[1]}` : m.to
+          expect(visto.get(en as never), `${donde}: ${m.san} toma en ${en} algo que no se veía ahí`).toMatchObject({ type: m.captured, color: m.color === 'w' ? 'b' : 'w' })
+        }
         capturas += capturo.length
         if (capturo.length) expect(paso.frase, `${donde}: la captura, en palabras`).toMatch(/\b(toma|tomas|retoma|retomas)\b/i)
         vistos.push(tableroDe(ahora))
@@ -394,12 +409,14 @@ describe('El curso por estructuras · los textos', () => {
   })
 
   it('El Cambio: primero sacas tus piezas y enrocas, y después la ruptura, con la torre en b8 y sin regalar el peón; arriba, el plan en ese orden', () => {
-    expect(pagina('El Cambio').texto[0]).toMatch(/Tu plan: sacar tus piezas, enrocar y después avanzar/)
+    expect(pagina('El Cambio').texto[0]).toMatch(/Tu plan: sacar tus piezas, enrocar y después avanzar tu peón de b/)
     const pasos = pagina('El Cambio').pasoAPaso!.pasos
     const i = pasos.findIndex((x) => x.frase === 'Primero sacas tus piezas y enrocas.')
     expect(i).toBeGreaterThan(0)
     expect(pasos[i]!.jugadas).toBeUndefined()
     expect(pasos[i + 1]!.frase).toContain('Pones una torre en b8, para defender tu peón cuando avance. Luego empujas ...b5, cuidando de no regalar ese peón.')
+    // b8, la casilla de la torre que no se ve con solo peones: su casilla clave (A6), verde (revisión, 2026-11-28)
+    expect(pasos[i + 1]!.marcas).toEqual([{ tipo: 'A6', en: 'b8', color: 'verde' }])
     expect(pasos[i + 2]!.frase).toContain('...b4')
   })
 

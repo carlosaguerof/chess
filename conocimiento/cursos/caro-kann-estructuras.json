@@ -206,7 +206,7 @@
         {
           "subtitulo": "El Cambio",
           "texto": [
-            "Blancas cambia su peón de e4 por tu peón de d5, y las dos formas quedan parecidas. Tu plan: sacar tus piezas, enrocar y después avanzar tus peones de las columnas a y b contra los suyos."
+            "Blancas cambia su peón de e4 por tu peón de d5, y las dos formas quedan parecidas. Tu plan: sacar tus piezas, enrocar y después avanzar tu peón de b contra los peones de blancas de ese lado."
           ],
           "tablero": { "jugadas": ["e4", "c6", "d4", "d5", "exd5", "cxd5", "Bd3", "Nc6", "c3", "Nf6", "Bf4", "Bg4", "Qb3", "Qd7"] },
           "fuente": ["WP-PS", "WP-MA", "WP-CK", "WB-3exd5", "WB-3cxd5", "WB-4Ad3", "WB-4Cc6", "BASE", "MOTOR", "AJEDREZ"],
@@ -269,7 +269,10 @@
               { "frase": "Primero sacas tus piezas y enrocas." },
               {
                 "frase": "Pones una torre en b8, para defender tu peón cuando avance. Luego empujas ...b5, cuidando de no regalar ese peón.",
-                "jugadas": ["...b5"]
+                "jugadas": ["...b5"],
+                "marcas": [
+                  { "tipo": "A6", "en": "b8", "color": "verde" }
+                ]
               },
               {
                 "frase": "Después sigue ...b4, contra el peón de c3: esa es tu ruptura.",
@@ -381,8 +384,15 @@
               { "frase": "Los dos sacan un caballo: 7.Cf3 Cd7.", "jugadas": ["Nf3", "Nd7"] },
               { "frase": "Blancas empuja 8.h5 contra tu alfil, y tu alfil se va a 8...Ah7, la casilla que le abriste.", "jugadas": ["h5", "Bh7"] },
               {
-                "frase": "Blancas ofrece cambiar alfiles con 9.Ad3, y tu alfil toma el suyo: 9...Axd3.",
-                "jugadas": ["Bd3", "Bxd3"],
+                "frase": "Blancas ofrece cambiar su alfil por tu alfil de h7: 9.Ad3.",
+                "jugadas": ["Bd3"],
+                "marcas": [
+                  { "tipo": "A8", "en": "h7", "color": "verde" }
+                ]
+              },
+              {
+                "frase": "Tu alfil toma el suyo: 9...Axd3.",
+                "jugadas": ["Bxd3"],
                 "marcas": [
                   { "tipo": "A9", "de": "h7", "a": "d3", "color": "verde" }
                 ]

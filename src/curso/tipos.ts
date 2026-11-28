@@ -15,7 +15,7 @@
  * `tipo`, se ven mientras el interruptor siga apagado.
  *
  * Reglas v1.4 (Carlos, 2026-11-28, opción A), solo en el "Ver paso a paso": A8, la pieza o el peón que la frase nombra
- * (su casilla iluminada, verde si es tuya, roja si es del rival) y A9, la captura que el tablero juega en ese paso (la
+ * (el borde de su casilla, sin relleno, verde si es tuya, roja si es del rival) y A9, la captura que el tablero juega en ese paso (la
  * flecha de la casilla de salida de quien captura a la de la captura, del color de quien captura). Las dos van aunque
  * las casillas estén pegadas.
  */
