@@ -35,7 +35,7 @@ export interface EventoComentario {
   /** cuándo se escribió (no cuándo llegó): así cae en su lugar de la grabación */
   timestamp: string
   properties: Record<string, unknown>
-  /** cuántas veces PostHog lo rechazó (no se manda): a las `MAX_RECHAZOS`, se deja de intentar y se queda guardado */
+  /** cuántas veces PostHog lo rechazó en total, en todas las versiones (no se manda) */
   rechazos?: number
   /** cuándo fue el último rechazo (ms; no se manda): el siguiente intento espera `ESPERA_RECHAZO` */
   rechazado_en?: number
@@ -44,8 +44,11 @@ export interface EventoComentario {
    * cambia el número. Al llegar una copia, se borran las guardadas del mismo comentario con número igual o menor.
    */
   copia?: number
-  /** en qué versión de la app se contaron los rechazos (no se manda): con una versión nueva, se vuelve a intentar */
-  rechazos_version?: string
+  /**
+   * los rechazos de cada versión de la app (no se manda): a las `MAX_RECHAZOS` en una versión, esa ya no lo intenta; una
+   * versión nueva empieza de cero. Por versión, para que dos pestañas de versiones distintas no se reinicien la cuenta.
+   */
+  rechazos_por_version?: Record<string, number>
   /** la pestaña que lo está armando o mandando, y desde cuándo (ms; no se manda): las demás no lo tocan un rato */
   tomado?: { pestana: string; en: number }
 }
@@ -70,7 +73,7 @@ export const MAX_RECHAZOS = 5
 export const ESPERA_RECHAZO = 25_000
 
 /** Lo que una pestaña aparta para sí (`tomado`) dura esto: si se cerró a medias, después lo manda otra. */
-export const TOMADO_MS = 90_000
+export const TOMADO_MS = 180_000
 
 /** Lo más que se espera a PostHog en un envío (ms): la caja no corta antes; su aviso dice "está tardando" a los 8 s. */
 export const ESPERA_ENVIO = 60_000
@@ -85,15 +88,26 @@ const PESTANA = idNuevo()
  */
 let cadena: Promise<unknown> = Promise.resolve()
 export function conCandado<T>(fn: () => Promise<T>): Promise<T> {
+  const enLaPestana = (): Promise<T> => {
+    const r = cadena.then(fn, fn)
+    cadena = r.catch(() => undefined)
+    return r
+  }
   try {
     const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined
-    if (locks?.request) return locks.request('ajedrez.v1.comentarios', fn) as Promise<T>
+    if (locks?.request) {
+      let corrio = false
+      const conTodo = () => {
+        corrio = true
+        return fn()
+      }
+      // si el candado del navegador falla (una página a medio cargar o encerrada), el de la pestaña
+      return (locks.request('ajedrez.v1.comentarios', conTodo) as Promise<T>).catch((e: unknown) => (corrio ? Promise.reject(e) : enLaPestana()))
+    }
   } catch {
     /* sin candado del navegador: el de la pestaña */
   }
-  const r = cadena.then(fn, fn)
-  cadena = r.catch(() => undefined)
-  return r
+  return enLaPestana()
 }
 
 /** Lo marca como de esta pestaña (al guardarlo), para que otra no lo mande a medias. */
@@ -131,6 +145,9 @@ const numero = (e: EventoComentario): number => e.copia ?? 0
 /** La de memoria gana si es más completa, o la misma copia con más rechazos contados (el teléfono no dejó guardarlos). */
 const ganaMemoria = (m: EventoComentario, x: EventoComentario): boolean =>
   numero(m) > numero(x) || (numero(m) === numero(x) && ((m.rechazos ?? 0) > (x.rechazos ?? 0) || (m.rechazado_en ?? 0) > (x.rechazado_en ?? 0)))
+
+/** Los rechazos de este comentario en esta versión de la app. */
+export const rechazosAqui = (e: EventoComentario): number => e.rechazos_por_version?.[versionApp()] ?? 0
 
 /** Lo guardado y, si la memoria tiene una versión más al día de alguno (no cupo en el teléfono), esa. */
 export const leerPendientes = (): EventoComentario[] => {
@@ -227,13 +244,13 @@ async function mandarConRespaldo(c: ConfigPosthog, e: EventoComentario, ms: numb
   }
   if (r === 'rechazo' || r === 'grande') {
     // se cuenta sobre lo guardado (con o sin su foto), si sigue siendo esta copia o una menos completa: no se pisa una más nueva
-    // los de una versión anterior empiezan de nuevo
+    // cada versión de la app lleva su cuenta: una nueva empieza de cero
     const g = leerPendientes().find((x) => cubierta(x, actual))
     if (!g) return 'rechazo'
     const v = versionApp()
-    const rechazos = g.rechazos_version === v ? (g.rechazos ?? 0) + 1 : 1
-    guardarPendiente(soltarMarca({ ...g, rechazos, rechazos_version: v, rechazado_en: Date.now() }))
-    return rechazos >= MAX_RECHAZOS ? 'rechazo_final' : 'rechazo'
+    const aqui = rechazosAqui(g) + 1
+    guardarPendiente(soltarMarca({ ...g, rechazos: (g.rechazos ?? 0) + 1, rechazos_por_version: { ...g.rechazos_por_version, [v]: aqui }, rechazado_en: Date.now() }))
+    return aqui >= MAX_RECHAZOS ? 'rechazo_final' : 'rechazo'
   }
   return 'falla'
 }
@@ -245,7 +262,7 @@ async function mandarConRespaldo(c: ConfigPosthog, e: EventoComentario, ms: numb
 const sePuedeMandar = (e: EventoComentario): boolean =>
   !ocupados.has(e.uuid) &&
   !deOtraPestana(e) &&
-  !((e.rechazos ?? 0) >= MAX_RECHAZOS && e.rechazos_version === versionApp()) &&
+  rechazosAqui(e) < MAX_RECHAZOS &&
   Date.now() - (e.rechazado_en ?? 0) >= ESPERA_RECHAZO
 
 const porMandar = (): EventoComentario[] => leerPendientes().filter(sePuedeMandar)
@@ -261,7 +278,7 @@ let enCurso: Promise<void> | null = null
 let otraVuelta = false
 
 /** Manda los que estén guardados, uno por uno, cada uno con el candado entre pestañas. Nunca lanza. */
-export function enviarPendientes(c: ConfigPosthog | null, ms = 30_000): Promise<void> {
+export function enviarPendientes(c: ConfigPosthog | null, ms = 15_000): Promise<void> {
   if (!c) return Promise.resolve()
   if (enCurso) {
     otraVuelta = true
@@ -305,8 +322,9 @@ export function enviarPendientes(c: ConfigPosthog | null, ms = 30_000): Promise<
  */
 export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms = ESPERA_ENVIO): Promise<Resultado> {
   apartar(e.uuid)
+  let resultado: Resultado = 'pendiente'
   try {
-    return await conCandado(async () => {
+    resultado = await conCandado(async (): Promise<Resultado> => {
       // si la copia completa no cupo, la que se guardó al tocar "Enviar" sí está: el texto no se pierde
       const guardado = guardarPendiente(tomar(e)) || leerGuardados().some((x) => x.uuid === e.uuid)
       let r: 'ok' | 'rechazo' | 'rechazo_final' | 'falla' = 'falla'
@@ -321,9 +339,11 @@ export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms
       if (r === 'rechazo_final') return 'rechazado_final'
       return sinRed() ? 'sin_internet' : 'pendiente'
     })
+    return resultado
   } finally {
     soltar(e.uuid)
-    void enviarPendientes(c)
+    // si llegó, los de antes siguen ahora; si no, no se reintenta al instante (lo toman los 30 s o el internet que vuelve)
+    if (resultado === 'enviado') void enviarPendientes(c)
   }
 }
 

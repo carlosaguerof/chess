@@ -26,6 +26,8 @@ export interface Aviso {
   texto: string
   /** es de un comentario anterior: se queda sus 5 s, aunque mientras tanto llegue lo del último */
   anterior?: boolean
+  /** cada aviso, el suyo: aunque diga lo mismo que el anterior, es otro (y su reloj de 5 s empieza de nuevo) */
+  n: number
 }
 
 /** A los cuántos ms de "Enviando…" el aviso dice que está tardando (el envío sigue). */
@@ -75,7 +77,8 @@ export function iniciarComentarios(): void {
       // Atrás (o deslizar en Safari) con la caja abierta: la caja era de la pantalla de antes; se cierra, y lo escrito
       // se queda como borrador para la próxima vez que se abra (specs/ux.md)
       if (estado.abierta) cerrarComentario(true)
-      // el aviso es de la pantalla donde se escribió: al cambiar de pantalla se va (no tapa la barra de la siguiente)
+      // el aviso es de la pantalla donde se escribió: al cambiar de pantalla se va (no tapa la barra de la siguiente);
+      // lo que todavía no se ha dicho (un anterior que terminó mal, lo que sigue en camino) sale en la nueva
       else if (estado.aviso && !enCamino(estado.aviso.resultado)) quitarAviso()
     })
   } catch {
@@ -90,18 +93,19 @@ let ultimoEnvio: string | null = null
  * llegó con otra caja abierta. Al cerrarse esa caja, sale.
  */
 let sinVer: EstadoAviso | null = null
-/** El resultado de un comentario anterior que terminó mal mientras salía otro: se dice, no se pierde. */
-let anterior: Resultado | null = null
+/** Los resultados de comentarios anteriores que terminaron mal mientras salía otro: se dicen, en orden; no se pierden. */
+const anteriores: Resultado[] = []
 
-const mostrar = (r: EstadoAviso, texto = TEXTOS[r], deAnterior = false) => cambiar({ aviso: { resultado: r, texto, anterior: deAnterior || undefined } })
+let numeroDeAviso = 0
+const mostrar = (r: EstadoAviso, texto = TEXTOS[r], deAnterior = false) =>
+  cambiar({ aviso: { resultado: r, texto, anterior: deAnterior || undefined, n: ++numeroDeAviso } })
 
 /** Pone el aviso que toca, si la caja está cerrada: primero lo malo de uno anterior, luego lo del último. */
 function refrescar(): void {
   // nunca encima de la caja, ni en lugar del aviso de un anterior que todavía se lee (al irse, sale lo que siga)
   if (estado.abierta || estado.aviso?.anterior) return
-  if (anterior) {
-    const r = anterior
-    anterior = null
+  const r = anteriores.shift()
+  if (r) {
     mostrar(r, TEXTOS_ANTERIOR[r], true)
     return
   }
@@ -162,7 +166,7 @@ const TEXTOS: Record<EstadoAviso, string> = {
   sin_guardar: 'No se pudo enviar ni guardar en el teléfono: se seguirá intentando mientras la app esté abierta.',
   rechazado: 'PostHog no aceptó tu comentario: se quedó guardado en el teléfono y se intentará unas veces más.',
   rechazado_final: 'PostHog no aceptó tu comentario: se quedó guardado en el teléfono y se volverá a intentar con la próxima versión de la app.',
-  tardando: 'Está tardando: tu comentario ya está guardado en el teléfono y sigue enviándose.',
+  tardando: 'Está tardando: tu comentario ya está guardado en el teléfono y saldrá en cuanto se pueda.',
 }
 
 /** De un comentario anterior, que terminó mal mientras salía otro. */
@@ -264,6 +268,8 @@ export async function enviar(texto: string): Promise<Resultado> {
     }
   }
   apartar(uuid)
+  // el resultado del último que no se ha visto (llegó con esta caja abierta): si fue malo, pasa a decirse como anterior
+  if (sinVer && sinVer !== 'enviando' && sinVer !== 'tardando' && sinVer !== 'enviado') anteriores.push(sinVer)
   ultimoEnvio = uuid
   sinVer = 'enviando'
   let resultado: Resultado = 'pendiente'
@@ -292,7 +298,7 @@ export async function enviar(texto: string): Promise<Resultado> {
     refrescar()
   } else if (resultado !== 'enviado') {
     // uno anterior que terminó mal mientras salía otro: se dice
-    anterior = resultado
+    anteriores.push(resultado)
     refrescar()
   }
   return resultado

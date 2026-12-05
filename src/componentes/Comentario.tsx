@@ -41,7 +41,7 @@ export function CajaComentario() {
     <>
       {!caja.abierta && <BotonSobreDialogo />}
       {caja.abierta && <Caja />}
-      {caja.aviso && <AvisoEnviado texto={caja.aviso.texto} resultado={caja.aviso.resultado} />}
+      {caja.aviso && <AvisoEnviado key={caja.aviso.n} texto={caja.aviso.texto} resultado={caja.aviso.resultado} />}
     </>
   )
 }
