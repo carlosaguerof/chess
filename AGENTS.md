@@ -39,7 +39,7 @@ El artefacto vive 14 días y es público, como el registro. Queda en `<carpeta>/
 - Todo en español. **Las jugadas se ven en figuras** (♘f3, ♗xc4, `0-0`) de entrada; en Ajustes, "Notación": Figuras o Letras (la notación formal en inglés: Nf3, Bxc4, O-O). Nunca las dos juntas. Por dentro, los textos (planes, guía, cursos) se escriben en la notación de las guías de Carlos (R D T A C, `0-0`) y la pantalla los convierte con `mostrarTexto` (`src/ajedrez/mostrar.ts`). Decisión de Carlos, diseño del escalón 1 §6 (2026-10-29).
 - **Nada se inventa en las aperturas.** La teoría estándar de la base (`conocimiento/`, con su fuente y validada con el motor) es la fuente de verdad. Mi guía (`input/`) solo dice qué aperturas quiero aprender; si no coincide con la teoría, gana la teoría.
 - Pantallas y flujo como chess.com; **nunca sus archivos ni su marca** (ni piezas, ni sonidos, ni avatares, ni nombres de bots). Todo propio o abierto, con la licencia en `LICENCIAS.md`.
-- Sin secretos en el repo ni en el chat. No hay llaves: todo corre en el navegador.
+- Sin secretos en el repo ni en el chat. Todo corre en el navegador. La única llave es la del proyecto de PostHog (`phc_…`), pública por diseño, en `vite.config.ts` (`specs/publicacion.md`, "La llave de PostHog"); la personal de la API de PostHog es secreta y no se usa aquí.
 - No se publica nada (sin deploy) sin que Carlos lo pida. Cómo se publica: `specs/publicacion.md`.
 - Cada pantalla cumple la "Pantalla limpia" (`specs/ux.md`) y se compara contra su referencia.
 
