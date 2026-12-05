@@ -59,6 +59,10 @@ export function vigilarPosthogReal(page: Page): string[] {
 /** Guarda la foto que llegó con un comentario en iterations/v5/capturas/comentarios/<perfil>/<nombre>.jpg */
 export function guardarFoto(e: EventoRecibido, info: TestInfo, nombre: string) {
   const foto = String(e.properties.foto ?? '')
+  // cuánto tardó y cuánto pesa la foto en cada navegador (en el iPhone, WebKit, solo se ve en la corrida de GitHub)
+  const medida = `${nombre}: ${String(e.properties.foto_estado)}, ${String(e.properties.foto_ms ?? '?')} ms, ${foto.length} caracteres, ${String(e.properties.foto_ancho ?? '?')}×${String(e.properties.foto_alto ?? '?')}`
+  console.log(`[${info.project.name}] foto ${medida}`)
+  info.annotations.push({ type: 'foto', description: medida })
   const m = /^data:image\/jpeg;base64,(.+)$/.exec(foto)
   if (!m) return
   const dir = `iterations/v5/capturas/comentarios/${info.project.name}`
