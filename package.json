@@ -15,7 +15,7 @@
     "e2e": "playwright test",
     "medir": "playwright test --grep @medicion",
     "calibrar": "node scripts/calibrar.ts todo 300 1200",
-    "casa": "npm run build && vite preview --host 0.0.0.0 --port 4173",
+    "casa": "VITE_PUBLIC_POSTHOG_PROJECT_TOKEN= npm run build && vite preview --host 0.0.0.0 --port 4173",
     "frecuencias": "node scripts/frecuencias-explorador.ts",
     "base": "node scripts/construir-base.ts",
     "validar-base": "node scripts/validar-base.ts",

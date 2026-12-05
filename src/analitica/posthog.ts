@@ -4,7 +4,7 @@ import type { PostHog } from 'posthog-js'
  * PostHog (specs/analitica.md): visitas a cada pantalla, autocaptura y grabaciones, sin identificar a nadie.
  *
  * Tres reglas:
- * - **Sin llave no se mide nada** y la app funciona igual. La llave solo entra al build de publicación (vite.config.ts).
+ * - **Sin llave no se mide nada** y la app funciona igual. La llave entra a los builds de producción, salvo `npm run casa` (vite.config.ts).
  * - **Nunca rompe ni frena la app:** la librería se baja después de que la página terminó de cargar (`load`), cada
  *   llamada va protegida, y sin internet o con PostHog bloqueado no pasa nada.
  * - **Las pruebas no mandan nada:** un navegador manejado por un programa (`navigator.webdriver`, Playwright) no se mide.

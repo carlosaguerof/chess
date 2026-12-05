@@ -6,9 +6,9 @@ import react from '@vitejs/plugin-react'
 /**
  * PostHog (specs/analitica.md): la llave del proyecto `chess` (id 793136) es pública por diseño, viaja dentro de la página.
  * Va escrita aquí para que el build de publicación la traiga desde cualquier Mac, sin un archivo que solo existe en una
- * máquina (specs/publicacion.md). Solo entra al build (mode production): `npm run dev`, Vitest y Playwright corren sin
- * ella y no mandan nada. Una variable de la terminal le gana: `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN= npm run build` construye
- * sin medir nada. La llave personal de la API de PostHog es secreta y nunca va al repo.
+ * máquina (specs/publicacion.md). Entra a cualquier build de producción (`npm run build`, `build:pages`, `publicar`):
+ * `npm run dev`, Vitest y Playwright corren sin ella y no mandan nada. Una variable de la terminal le gana:
+ * `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN= npm run build` construye sin medir nada (así corre `npm run casa`). La llave personal de la API de PostHog es secreta y nunca va al repo.
  */
 const POSTHOG_LLAVE = 'phc_yXu9cewh6eR9jSfBPTUWpauR5W2Mj3hrSnobmviRZTfg'
 const POSTHOG_SERVIDOR = 'https://us.i.posthog.com'
