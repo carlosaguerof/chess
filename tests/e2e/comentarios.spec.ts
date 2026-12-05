@@ -471,7 +471,9 @@ test.describe('con PostHog (de mentira)', () => {
 
   test('"Código fuente y licencias" dice que la app mide su uso y graba las visitas', async ({ page }) => {
     await page.goto('/#/licencias')
-    await expect(page.getByTestId('aviso-medicion')).toContainText('graba las visitas con PostHog')
+    await expect(page.getByTestId('aviso-medicion')).toHaveText(
+      'Esta app mide su uso y graba las visitas con PostHog, sin saber quién eres: no hay cuentas ni se pide ningún dato. Lo que escribes en «Enviar un comentario» le llega a quien hace esta app, con lo que había en la pantalla.',
+    )
   })
 
   test('con PostHog bloqueado o caído: la app funciona igual y el comentario se queda guardado', async ({ page }) => {

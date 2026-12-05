@@ -49,6 +49,7 @@ describe('dos pestañas no se pisan los comentarios', () => {
   })
 
   it('mientras una pestaña arma un comentario, la otra no lo manda a medias (aun sin candado del navegador)', async () => {
+    vi.stubGlobal('navigator', { onLine: true })
     const mandados: string[] = []
     vi.stubGlobal('fetch', vi.fn((_: string, init: RequestInit) => (mandados.push(String(cuerpo(init).copia ?? cuerpo(init).properties.foto_estado)), ok())))
     const a = await pestana()
@@ -137,17 +138,62 @@ describe('los rechazos y el envío lento', () => {
     const { versionApp } = await import('../../src/comentarios/version.ts')
     const p = await pestana()
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('', { status: 403 }))))
-    const e = evento('cuarto rechazo', { rechazos: p.MAX_RECHAZOS - 1, rechazos_version: versionApp() })
+    const e = evento('cuarto rechazo', { rechazos: p.MAX_RECHAZOS - 1, rechazos_por_version: { [versionApp()]: p.MAX_RECHAZOS - 1 } })
     expect(await p.enviarComentario(C, e)).toBe('rechazado_final')
     // otro, que llegó a 5 en una versión anterior
-    const viejo = evento('de otra versión', { rechazos: p.MAX_RECHAZOS, rechazos_version: 'version-anterior' })
+    const viejo = evento('de otra versión', { rechazos: p.MAX_RECHAZOS, rechazos_por_version: { 'version-anterior': p.MAX_RECHAZOS } })
     p.guardarPendiente(viejo)
     const llegan: string[] = []
     vi.stubGlobal('fetch', vi.fn((_: string, init: RequestInit) => (llegan.push(String(cuerpo(init).properties.texto)), Promise.resolve(new Response('', { status: 403 })))))
     await p.enviarPendientes(C)
     expect(llegan).toEqual(['de otra versión']) // el de esta versión, con 5, ya no
     const g = p.leerPendientes().find((x) => x.uuid === viejo.uuid)!
-    expect(g).toMatchObject({ rechazos: 1, rechazos_version: versionApp() })
+    expect(g.rechazos_por_version).toEqual({ 'version-anterior': p.MAX_RECHAZOS, [versionApp()]: 1 })
+    expect(g.rechazos).toBe(p.MAX_RECHAZOS + 1)
+  })
+
+  it('dos pestañas de versiones distintas no se reinician la cuenta: cada una se detiene a los 5', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const p = await pestana()
+    const f = vi.fn(() => Promise.resolve(new Response('', { status: 403 })))
+    vi.stubGlobal('fetch', f)
+    p.guardarPendiente(evento('rechazado siempre'))
+    // la otra pestaña, de otra versión, ya cuenta sus rechazos en lo guardado
+    for (let i = 0; i < 20; i++) {
+      const [g] = p.leerPendientes()
+      if (i % 2) p.guardarPendiente({ ...g!, rechazos_por_version: { ...g!.rechazos_por_version, 'otra-version': (g!.rechazos_por_version?.['otra-version'] ?? 0) + 1 } })
+      vi.setSystemTime(Date.now() + p.ESPERA_RECHAZO)
+      await p.enviarPendientes(C)
+    }
+    expect(f).toHaveBeenCalledTimes(p.MAX_RECHAZOS)
+  })
+
+  it('sin candado del navegador, el de la pestaña también pone los envíos en fila (y la marca cuida entre pestañas)', async () => {
+    vi.stubGlobal('navigator', { onLine: true })
+    let enVuelo = 0
+    let maximo = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        maximo = Math.max(maximo, ++enVuelo)
+        await new Promise((r) => setTimeout(r, 10))
+        enVuelo--
+        return new Response('{"status":1}', { status: 200 })
+      }),
+    )
+    const p = await pestana()
+    for (const t of ['a', 'b', 'c']) p.guardarPendiente(evento(t))
+    await Promise.all([p.enviarPendientes(C), p.enviarComentario(C, evento('nuevo'))])
+    await p.enviarPendientes(C)
+    expect(maximo).toBe(1)
+    expect(p.leerPendientes()).toEqual([])
+  })
+
+  it('si el candado del navegador falla, el envío sigue con el de la pestaña', async () => {
+    vi.stubGlobal('navigator', { onLine: true, locks: { request: () => Promise.reject(new DOMException('no', 'InvalidStateError')) } })
+    vi.stubGlobal('fetch', vi.fn(() => ok()))
+    const p = await pestana()
+    expect(await p.enviarComentario(C, evento('con candado roto'))).toBe('enviado')
   })
 
   it('si PostHog tarda más de 8 s, el envío de la caja no se corta y ningún reintento lo manda otra vez', async () => {
@@ -174,6 +220,42 @@ describe('los rechazos y el envío lento', () => {
     expect(await resultado).toBe('enviado')
     expect(a.leerPendientes()).toEqual([])
     expect(f).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('lo que se ve en la app', () => {
+  it('ningún texto del código lleva el nombre de Carlos (specs/ux.md, Pantalla limpia n.º 10); los comentarios no cuentan', async () => {
+    const { readdirSync, readFileSync, statSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const conNombre: string[] = []
+    const recorrer = (d: string) => {
+      for (const n of readdirSync(d)) {
+        const r = join(d, n)
+        if (statSync(r).isDirectory()) recorrer(r)
+        else if (/\.(tsx?|json)$/.test(r)) {
+          let enBloque = false
+          readFileSync(r, 'utf8')
+            .split('\n')
+            .forEach((linea, i) => {
+              let l = linea
+              if (enBloque) {
+                if (!l.includes('*/')) return
+                l = l.slice(l.indexOf('*/') + 2)
+                enBloque = false
+              }
+              l = l.replace(/\{?\/\*.*?\*\/\}?/g, '')
+              if (l.includes('/*')) {
+                enBloque = true
+                l = l.slice(0, l.indexOf('/*'))
+              }
+              l = l.replace(/(^|\s)\/\/.*$/, '')
+              if (/Carlos/.test(l)) conNombre.push(`${r}:${i + 1}: ${linea.trim().slice(0, 80)}`)
+            })
+        }
+      }
+    }
+    recorrer('src')
+    expect(conNombre).toEqual([])
   })
 })
 

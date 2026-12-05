@@ -26,7 +26,7 @@ export function Licencias() {
       {configPosthog() !== null && (
         <p data-testid="aviso-medicion">
           Esta app mide su uso y graba las visitas con PostHog, sin saber quién eres: no hay cuentas ni se pide ningún dato. Lo que escribes en
-          «Enviar un comentario» le llega a Carlos, con lo que había en la pantalla.
+          «Enviar un comentario» le llega a quien hace esta app, con lo que había en la pantalla.
         </p>
       )}
       <ul className="apagado">
