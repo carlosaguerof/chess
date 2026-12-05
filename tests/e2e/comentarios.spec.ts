@@ -1,0 +1,281 @@
+import { expect, test, type Page } from '@playwright/test'
+import { posthogFalso, vigilarPosthogReal, guardarFoto, capturaComentario, type EventoRecibido, type PosthogFalso } from './_posthog.ts'
+
+/**
+ * PostHog y "Enviar un comentario" desde cualquier pantalla (specs/analitica.md, specs/ux.md; 2026-12-05).
+ * Ninguna de estas pruebas le manda nada al PostHog de verdad: usan uno de mentira (tests/e2e/_posthog.ts) y lo
+ * comprueban.
+ */
+
+const CURSO = '/#/curso/caro-kann-estructuras%3Ab'
+const TAL = CURSO + '/linea/' + encodeURIComponent('v:avance-tal')
+const PARTIDA = '/#/prueba-partida?bot=brisa&color=w&guia=0&tiempo=3%2B0&jugadas=e2e4,e7e5'
+
+const caja = (page: Page) => page.getByTestId('caja-comentario')
+const aviso = (page: Page) => page.getByTestId('aviso-comentario')
+const leccion = (page: Page) => page.getByTestId('leccion-curso')
+
+/** PostHog ya cargó (en la app, después de `load`). */
+const posthogCargado = (page: Page) => page.waitForFunction(() => !!(window as unknown as { __posthogPrueba?: unknown }).__posthogPrueba, undefined, { timeout: 15_000 })
+
+async function abrirDesdeMas(page: Page) {
+  await page.getByRole('button', { name: 'Más' }).click()
+  await page.getByTestId('mas-comentario').click()
+  await expect(caja(page)).toBeVisible()
+}
+
+async function escribirYEnviar(page: Page, texto: string) {
+  await page.getByTestId('texto-comentario').fill(texto)
+  await expect(page.getByTestId('contador-comentario')).toHaveText(`${texto.length}/500`)
+  await page.getByTestId('enviar-comentario').click()
+  await expect(caja(page)).toBeHidden({ timeout: 15_000 })
+  await expect(aviso(page)).toBeVisible()
+}
+
+async function comentario(f: PosthogFalso, n = 1): Promise<EventoRecibido> {
+  await expect.poll(() => f.comentarios.length, { timeout: 15_000 }).toBe(n)
+  return f.comentarios[n - 1]!
+}
+
+/** Lo que va siempre con un comentario, venga de donde venga. */
+function revisarLoComun(e: EventoRecibido, texto: string) {
+  const p = e.properties
+  expect(e.event).toBe('comentario_enviado')
+  expect(p.texto).toBe(texto)
+  expect(String(p.abierto_en)).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/)
+  expect(Number.isNaN(Date.parse(e.timestamp))).toBe(false)
+  expect(typeof p.pantalla_ruta).toBe('string')
+  expect(typeof p.pantalla_nombre).toBe('string')
+  expect(p.ajuste_notacion).toBe('figuras')
+  expect(String(p.version)).toMatch(/^[0-9a-f]{7,}$|^sin-version$/)
+  expect(p.pantalla_ancho).toBeGreaterThan(0)
+  expect(p.pantalla_alto).toBeGreaterThan(0)
+  // ligado a la grabación: la sesión de PostHog y el enlace a ese momento
+  expect(typeof p.$session_id).toBe('string')
+  expect(String(p.grabacion_url)).toContain(String(p.$session_id))
+  expect(p.$process_person_profile).toBe(false)
+  // la foto de la pantalla, chica
+  expect(p.foto_estado).toBe('ok')
+  expect(String(p.foto)).toMatch(/^data:image\/jpeg;base64,/)
+  expect(String(p.foto).length).toBeLessThanOrEqual(60_000)
+}
+
+test.describe('sin llave de PostHog', () => {
+  test('"Enviar un comentario" no aparece en ningún lado y no se manda nada', async ({ page }) => {
+    const reales = vigilarPosthogReal(page)
+    const cualquiera: string[] = []
+    page.on('request', (r) => /posthog|ph-falso/i.test(new URL(r.url()).hostname) && cualquiera.push(r.url()))
+    await page.goto('/#/')
+    await page.getByRole('button', { name: 'Más' }).click()
+    await expect(page.getByRole('menu')).toBeVisible()
+    await expect(page.getByTestId('mas-comentario')).toHaveCount(0)
+    await page.goto(TAL)
+    await expect(leccion(page)).toBeVisible()
+    await expect(page.getByTestId('abrir-comentario')).toHaveCount(0)
+    await page.goto(PARTIDA)
+    await expect(page.getByTestId('partida')).toBeVisible()
+    await expect(page.getByTestId('abrir-comentario')).toHaveCount(0)
+    await page.waitForTimeout(1500)
+    expect(await page.evaluate(() => 'posthog-js cargado: ' + !!(window as unknown as { __posthogPrueba?: unknown }).__posthogPrueba)).toBe('posthog-js cargado: false')
+    expect(cualquiera).toEqual([])
+    expect(reales).toEqual([])
+  })
+})
+
+test.describe('con PostHog (de mentira)', () => {
+  let f: PosthogFalso
+  let reales: string[]
+  test.beforeEach(async ({ page }) => {
+    f = await posthogFalso(page)
+    reales = vigilarPosthogReal(page)
+  })
+  test.afterEach(() => {
+    expect(reales, 'ninguna prueba le habla al PostHog de verdad').toEqual([])
+  })
+
+  test('cada cambio de pantalla (#/…) cuenta como una visita, sin recargar', async ({ page }) => {
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await page.evaluate(() => {
+      const w = window as unknown as { __vistas: string[]; __posthogPrueba: { on: (n: string, f: (e: { event: string; properties: Record<string, unknown> }) => void) => void } }
+      w.__vistas = []
+      w.__posthogPrueba.on('eventCaptured', (e) => e.event === '$pageview' && w.__vistas.push(String(e.properties.$current_url)))
+    })
+    await page.getByRole('link', { name: 'Jugar' }).click()
+    await page.getByRole('link', { name: 'Aprender' }).click()
+    await page.evaluate(() => (location.hash = '#/ajustes'))
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __vistas: string[] }).__vistas.map((u) => new URL(u).hash))).toEqual(['#/bots', '#/cursos', '#/ajustes'])
+  })
+
+  test('desde Inicio, en "Más": se abre encima, se escribe y se envía con todo lo de ese momento', async ({ page }, info) => {
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await page.getByRole('button', { name: 'Más' }).click()
+    await expect(page.getByTestId('mas-comentario')).toHaveText('Enviar un comentario')
+    await capturaComentario(page, info, '01-inicio-mas')
+    await page.getByTestId('mas-comentario').click()
+    await expect(caja(page)).toBeVisible()
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(caja(page).getByRole('heading')).toHaveText('Enviar un comentario')
+    await expect(page.getByTestId('contador-comentario')).toHaveText('0/500')
+    await expect(page.getByTestId('enviar-comentario')).toBeDisabled()
+    await capturaComentario(page, info, '02-inicio-caja')
+    // Esc cierra sin enviar; con texto, un toque fuera no la cierra (lo escrito no se pierde)
+    await page.keyboard.press('Escape')
+    await expect(caja(page)).toBeHidden()
+    await abrirDesdeMas(page)
+    await page.getByTestId('texto-comentario').fill('algo')
+    await page.mouse.click(5, 5)
+    await expect(caja(page)).toBeVisible()
+    await expect(page.getByTestId('texto-comentario')).toHaveValue('algo')
+    // el contador no pasa de 500
+    await page.getByTestId('texto-comentario').fill('x'.repeat(600))
+    await expect(page.getByTestId('contador-comentario')).toHaveText('500/500')
+    await escribirYEnviar(page, 'El botón Seguir no se ve.')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'enviado')
+    await expect(aviso(page)).toHaveText('Comentario enviado.')
+    await capturaComentario(page, info, '03-inicio-enviado')
+    const e = await comentario(f)
+    revisarLoComun(e, 'El botón Seguir no se ve.')
+    expect(e.properties).toMatchObject({ pantalla_ruta: '#/', pantalla_nombre: 'Inicio', abierto_desde: 'mas', dialogo_abierto: [] })
+    guardarFoto(e, info, 'foto-inicio')
+    // ya llegó: no queda nada pendiente en el teléfono
+    expect(await page.evaluate(() => localStorage.getItem('ajedrez.v1.comentarios-pendientes'))).toBe('[]')
+  })
+
+  test('desde la página de un curso', async ({ page }, info) => {
+    await page.goto(CURSO)
+    await posthogCargado(page)
+    await abrirDesdeMas(page)
+    await capturaComentario(page, info, '04-curso-caja')
+    await escribirYEnviar(page, 'Este curso va bien.')
+    const e = await comentario(f)
+    revisarLoComun(e, 'Este curso va bien.')
+    expect(e.properties).toMatchObject({ pantalla_ruta: '#/curso/caro-kann-estructuras%3Ab', pantalla_nombre: 'Página del curso', curso: 'caro-kann-estructuras:b' })
+    guardarFoto(e, info, 'foto-curso')
+  })
+
+  test('desde una lección a media línea: arriba a la derecha; al cerrar, sigue en su jugada', async ({ page }, info) => {
+    await page.goto('/#/')
+    await page.evaluate(() => localStorage.setItem('ajedrez.v1.curso:caro-kann-estructuras:b', JSON.stringify({ piezas: {}, variantes: {}, errores: {}, enCurso: { linea: 'v:avance-tal', vuelta: 'aprender', ply: 11, fecha: Date.now() } })))
+    await page.goto(TAL)
+    await page.reload()
+    await expect(leccion(page)).toHaveAttribute('data-momento', 'tuTurno', { timeout: 10_000 })
+    await expect(leccion(page)).toHaveAttribute('data-ply', '11')
+    await posthogCargado(page)
+    const fen = await page.getByTestId('tablero').first().getAttribute('data-fen')
+    const narracion = await page.getByTestId('narracion').innerText()
+    await capturaComentario(page, info, '05-leccion-barra')
+    await page.getByTestId('abrir-comentario').click()
+    await expect(caja(page)).toBeVisible()
+    await capturaComentario(page, info, '06-leccion-caja')
+    await page.getByTestId('cerrar-comentario').click()
+    await expect(caja(page)).toBeHidden()
+    // regresas exactamente a donde estabas
+    await expect(leccion(page)).toHaveAttribute('data-ply', '11')
+    await expect(leccion(page)).toHaveAttribute('data-momento', 'tuTurno')
+    await expect(page.getByTestId('tablero').first()).toHaveAttribute('data-fen', fen!)
+    expect(await page.getByTestId('narracion').innerText()).toBe(narracion)
+    await page.getByTestId('abrir-comentario').click()
+    await escribirYEnviar(page, 'No entiendo esta flecha.')
+    await expect(leccion(page)).toHaveAttribute('data-ply', '11')
+    const e = await comentario(f)
+    revisarLoComun(e, 'No entiendo esta flecha.')
+    expect(e.properties).toMatchObject({
+      pantalla_nombre: 'Lección del curso',
+      abierto_desde: 'barra',
+      curso: 'caro-kann-estructuras:b',
+      leccion: 'v:avance-tal',
+      vuelta: 'aprender',
+      momento: 'tuTurno',
+      ply: 11,
+      lado: 'negras',
+      fen,
+    })
+    expect(e.properties.jugadas).toHaveLength(11)
+    expect(String(e.properties.jugadas_en_pantalla)).toMatch(/^1\.e4 c6 2\.d4 d5 3\.e5 ♗f5/)
+    expect(String(e.properties.narracion).length).toBeGreaterThan(0)
+    guardarFoto(e, info, 'foto-leccion')
+  })
+
+  test('desde una partida: arriba a la derecha; con la caja abierta, el reloj se detiene', async ({ page }, info) => {
+    await page.goto(PARTIDA)
+    await expect(page.getByTestId('partida')).toBeVisible()
+    await posthogCargado(page)
+    const reloj = page.getByTestId('reloj-yo')
+    // mi reloj corre (es mi turno)
+    const t0 = await reloj.innerText()
+    await expect.poll(() => reloj.innerText(), { timeout: 5000 }).not.toBe(t0)
+    await capturaComentario(page, info, '07-partida-barra')
+    await page.getByTestId('abrir-comentario').click()
+    await expect(caja(page)).toBeVisible()
+    await page.waitForTimeout(300)
+    const t1 = await reloj.innerText()
+    await page.waitForTimeout(2200)
+    expect(await reloj.innerText(), 'con la caja abierta, el reloj no corre').toBe(t1)
+    await capturaComentario(page, info, '08-partida-caja')
+    await page.getByTestId('cerrar-comentario').click()
+    await expect(caja(page)).toBeHidden()
+    await expect.poll(() => reloj.innerText(), { timeout: 5000 }).not.toBe(t1)
+    await expect(page.getByTestId('partida')).toHaveAttribute('data-jugadas', 'e4 e5')
+    await page.getByTestId('abrir-comentario').click()
+    await escribirYEnviar(page, 'El bot tarda.')
+    const e = await comentario(f)
+    revisarLoComun(e, 'El bot tarda.')
+    expect(e.properties).toMatchObject({ pantalla_nombre: 'Partida', abierto_desde: 'barra', bot: 'brisa', lado: 'blancas', jugadas: ['e4', 'e5'], tiempo: '3+0' })
+    expect(String(e.properties.fen)).toContain('4p3/4P3')
+    guardarFoto(e, info, 'foto-partida')
+  })
+
+  test('sin internet: se guarda en el teléfono y sale al volver, también tras cerrar la app', async ({ page, context }) => {
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await page.waitForTimeout(2000) // la librería de la foto ya bajó
+    await context.setOffline(true)
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'Uno, sin internet.')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'sin_internet')
+    await expect(aviso(page)).toHaveText('Sin internet: tu comentario se guardó y se enviará cuando haya internet.')
+    expect(f.comentarios).toHaveLength(0)
+    const pendientes = () => page.evaluate(() => JSON.parse(localStorage.getItem('ajedrez.v1.comentarios-pendientes') ?? '[]').length as number)
+    expect(await pendientes()).toBe(1)
+    // vuelve el internet: sale solo
+    await context.setOffline(false)
+    const e = await comentario(f)
+    expect(e.properties.texto).toBe('Uno, sin internet.')
+    await expect.poll(pendientes).toBe(0)
+    // otro, sin internet, y la app se cierra antes de que vuelva
+    await context.setOffline(true)
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'Dos, y cierro la app.')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'sin_internet')
+    await page.close()
+    await context.setOffline(false)
+    const otra = await context.newPage()
+    await otra.goto('/#/')
+    const e2 = await comentario(f, 2)
+    expect(e2.properties.texto).toBe('Dos, y cierro la app.')
+    // el que llega tarde cae en su momento: la hora en que se escribió
+    expect(Date.parse(e2.timestamp)).toBeLessThan(Date.now() - 500)
+  })
+
+  test('con PostHog bloqueado o caído: la app funciona igual y el comentario se queda guardado', async ({ page }) => {
+    f.modo = 'caido'
+    await page.goto('/#/')
+    await page.getByRole('link', { name: 'Jugar' }).click()
+    await expect(page.getByRole('button', { name: /^Jugar/ }).last()).toBeVisible()
+    await page.goto(TAL)
+    await expect(leccion(page)).toHaveAttribute('data-momento', 'intro')
+    await page.getByTestId('empezar-vuelta').click()
+    await expect(leccion(page)).not.toHaveAttribute('data-momento', 'intro')
+    await page.getByTestId('abrir-comentario').click()
+    await escribirYEnviar(page, 'PostHog caído.')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'pendiente')
+    expect(f.comentarios).toHaveLength(0)
+    // PostHog vuelve: sale solo (al volver a la app, o a los 30 s)
+    f.modo = 'ok'
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
+    const e = await comentario(f)
+    expect(e.properties.texto).toBe('PostHog caído.')
+  })
+})

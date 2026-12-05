@@ -14,6 +14,8 @@ import { ListaJugadas } from '../componentes/ListaJugadas.tsx'
 import { IconoAtras, IconoFoco, IconoOjo } from '../componentes/Iconos.tsx'
 import { navegar } from '../ruta.ts'
 import { siguienteEnSesion, actualizarFalladas, leerFalladas, guardarFalladas } from '../cursos/sesion.ts'
+import { BotonComentario } from '../componentes/Comentario.tsx'
+import { usePantallaParaComentario } from '../comentarios/contexto.ts'
 
 const PAUSA_RIVAL_MS = 450
 
@@ -145,6 +147,21 @@ export function Practica({ curso, leccion, indice, repaso }: { curso: Curso; lec
       )
     ) : null
 
+  // "Enviar un comentario": lo que había en la lección en ese momento (specs/analitica.md)
+  usePantallaParaComentario({
+    curso: curso.id,
+    curso_nombre: curso.nombre,
+    leccion: leccion.id,
+    leccion_nombre: leccion.nombre,
+    repaso: repaso ? `${repaso.indice + 1} de ${repaso.total}` : undefined,
+    fase: estado.fase,
+    ply: enTablero,
+    lado: color === 'w' ? 'blancas' : 'negras',
+    fen: chess.fen(),
+    jugadas: leccion.jugadas.slice(0, enTablero),
+    aviso: aviso?.texto,
+  })
+
   return (
     <div className="leccion" data-testid="leccion-pantalla" data-fase={estado.fase}>
       <div className="leccion-columna">
@@ -161,6 +178,8 @@ export function Practica({ curso, leccion, indice, repaso }: { curso: Curso; lec
               <Info explicacion={COMO_FUNCIONA_REPASO} />
             </span>
           )}
+          {/* en el Repaso de hoy, la barra de abajo trae "Más" */}
+          {!repaso && <BotonComentario />}
         </div>
         <div className="partida-tablero">
           <TableroJugable

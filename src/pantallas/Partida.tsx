@@ -30,13 +30,19 @@ import { PanelGuia } from '../componentes/PanelGuia.tsx'
 import { Reloj } from '../componentes/Reloj.tsx'
 import { uciAObjeto } from '../ajedrez/reglas.ts'
 import { Chess } from 'chess.js'
+import { BotonComentario } from '../componentes/Comentario.tsx'
+import { usePantallaParaComentario } from '../comentarios/contexto.ts'
+import { useCajaAbierta } from '../comentarios/caja.ts'
+import { mostrarSan } from '../ajedrez/mostrar.ts'
 
 const TITULO = { gane: '¡Ganaste!', perdi: 'Perdiste', tablas: 'Tablas' } as const
 
 export function Partida() {
   // mi repertorio son las variantes de mis aperturas (con las favoritas prendidas, las de mis favoritas)
   const rep = useMiRepertorio()
-  const pb = usePartidaBot({ misLineas: (p) => (historia, azar, preferidas) => jugadaDeMisLineas(rep, p.colorHumano, historia, azar, preferidas) })
+  // con la caja de "Enviar un comentario" abierta, la partida se detiene: el reloj y el bot (como al salir de la app)
+  const cajaAbierta = useCajaAbierta()
+  const pb = usePartidaBot({ detenido: cajaAbierta, misLineas: (p) => (historia, azar, preferidas) => jugadaDeMisLineas(rep, p.colorHumano, historia, azar, preferidas) })
   const [confirmarRendirse, setConfirmarRendirse] = useState(false)
   const [ayuda, setAyuda] = useState<{ tipo: 'pista' | 'respuesta'; datos: Ayuda; ply: number } | null>(null)
   // ---- ayudas de chess.com (T15): barra, amenazas y sugerencia, con un motor aparte a toda fuerza
@@ -93,6 +99,21 @@ export function Partida() {
 
   const { partida, bot, chess } = pb
   const historia = useMemo(() => chess?.history() ?? [], [chess])
+  // "Enviar un comentario": lo que había en la partida en ese momento (specs/analitica.md)
+  usePantallaParaComentario({
+    bot: bot?.id,
+    bot_nombre: bot ? `${bot.nombre} (${bot.elo})` : undefined,
+    lado: partida ? (partida.colorHumano === 'w' ? 'blancas' : 'negras') : undefined,
+    fen: chess?.fen(),
+    jugadas: historia,
+    jugadas_en_pantalla: historia.map((s) => mostrarSan(s)).join(' '),
+    tiempo: partida?.reloj?.controlId ?? 'sin',
+    reloj_tuyo_ms: partida && pb.tiempos ? Math.round(pb.tiempos[partida.colorHumano]) : undefined,
+    reloj_rival_ms: partida && pb.tiempos ? Math.round(pb.tiempos[partida.colorHumano === 'w' ? 'b' : 'w']) : undefined,
+    guia: partida?.opciones.guia,
+    fin: partida?.fin ? partida.fin.nombre : undefined,
+    ayudas_abiertas: menuAyudas,
+  })
   if (!partida || !bot || !chess) {
     return (
       <div className="vacio">
@@ -187,6 +208,7 @@ export function Partida() {
             <IconoAtras />
           </a>
           {rivalArriba ? barraRival : barraYo}
+          <BotonComentario />
         </div>
         {errorMotor && (
           <div className="aviso-error" role="alert" data-testid="error-motor">

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { IconoCasa, IconoJugar, IconoLibro, IconoMas } from './Iconos.tsx'
+import { abrirComentario, hayComentarios } from '../comentarios/caja.ts'
 
 export interface EntradaMenu {
   ruta: string
@@ -62,6 +63,21 @@ export function Marco(props: { actual: string; secciones: EntradaMenu[]; mas: En
                 {m.nombre}
               </a>
             ))}
+            {/* "Enviar un comentario", al final, aparte: sin llave de PostHog no aparece (specs/ux.md) */}
+            {hayComentarios() && (
+              <button
+                type="button"
+                role="menuitem"
+                className="menu-mas-comentario"
+                onClick={() => {
+                  setAbierto(false)
+                  abrirComentario('mas')
+                }}
+                data-testid="mas-comentario"
+              >
+                Enviar un comentario
+              </button>
+            )}
           </div>
         </div>
       )}

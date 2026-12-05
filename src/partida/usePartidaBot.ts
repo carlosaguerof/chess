@@ -68,13 +68,18 @@ export function partidaEnCurso(): PartidaGuardada | null {
  * La partida contra el bot: guarda cada cambio en el navegador (recargar la deja igual),
  * y cuando le toca al bot, piensa (en el Web Worker) y juega entre 0.4 y 1.2 s después.
  */
-export function usePartidaBot(opciones: { misLineas?: (p: PartidaGuardada) => FuenteJugadas | null } = {}) {
+/**
+ * `detenido`: la partida se detiene mientras tanto, el reloj y el bot, como al salir de la app (con la caja de "Enviar un
+ * comentario" abierta, 2026-12-05). Al volver, todo sigue como estaba.
+ */
+export function usePartidaBot(opciones: { misLineas?: (p: PartidaGuardada) => FuenteJugadas | null; detenido?: boolean } = {}) {
   const [partida, setPartida] = useState<PartidaGuardada | null>(partidaGuardada)
   const [pensando, setPensando] = useState(false)
   const [motor, setMotor] = useState<EstadoMotor>(estadoMotor())
   const [reintento, setReintento] = useState(0)
   const opcionesRef = useRef(opciones)
   opcionesRef.current = opciones
+  const detenido = !!opciones.detenido
   const ultimaRef = useRef(partida)
   ultimaRef.current = partida
 
@@ -89,7 +94,7 @@ export function usePartidaBot(opciones: { misLineas?: (p: PartidaGuardada) => Fu
     const turno = ajedrezDe(p).turn()
     // corre el reloj del que tiene el turno, solo con la app a la vista y sin la pausa por desvío
     // (si el bot jugó con la app oculta, su jugada arrancó mi reloj: aquí se vuelve a pausar)
-    const debeCorrer = document.visibilityState === 'visible' && !p.pausa
+    const debeCorrer = document.visibilityState === 'visible' && !p.pausa && !detenido
     if (!debeCorrer && p.reloj!.corriendo) {
       cambiar({ ...p, reloj: pausar(p.reloj!, Date.now()) })
       return
@@ -115,7 +120,7 @@ export function usePartidaBot(opciones: { misLineas?: (p: PartidaGuardada) => Fu
       const actual = ultimaRef.current
       if (!actual?.reloj || actual.fin) return
       if (document.visibilityState === 'hidden') cambiar({ ...actual, reloj: pausar(actual.reloj, Date.now()) })
-      else if (!actual.pausa) cambiar({ ...actual, reloj: arrancar(actual.reloj, ajedrezDe(actual).turn(), Date.now()) })
+      else if (!actual.pausa && !opcionesRef.current.detenido) cambiar({ ...actual, reloj: arrancar(actual.reloj, ajedrezDe(actual).turn(), Date.now()) })
     }
     const alSalir = () => {
       const actual = ultimaRef.current
@@ -130,7 +135,7 @@ export function usePartidaBot(opciones: { misLineas?: (p: PartidaGuardada) => Fu
       window.removeEventListener('pagehide', alSalir)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [partida?.id, partida?.jugadas.length, partida?.fin, partida?.reloj?.corriendo, partida?.pausa])
+  }, [partida?.id, partida?.jugadas.length, partida?.fin, partida?.reloj?.corriendo, partida?.pausa, detenido])
 
   const cambiar = useCallback((p: PartidaGuardada | null) => {
     setPartida(p)
@@ -139,7 +144,7 @@ export function usePartidaBot(opciones: { misLineas?: (p: PartidaGuardada) => Fu
 
   const bot = personajePorId(partida?.botId)
   const chess = partida ? ajedrezDe(partida) : null
-  const turnoBot = !!partida && !partida.fin && !partida.pausa && !!chess && chess.turn() !== partida.colorHumano
+  const turnoBot = !!partida && !partida.fin && !partida.pausa && !detenido && !!chess && chess.turn() !== partida.colorHumano
 
   // el turno del bot
   useEffect(() => {

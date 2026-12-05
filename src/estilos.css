@@ -543,3 +543,23 @@ button.enlace { background: none; border: 0; cursor: pointer; width: 100%; }
 .pagina-curso .detalles dl div { margin-bottom: 8px; }
 /* C6: las figuras (♘f3) un poco más grandes: con Inter salen chicas junto a las letras */
 .figura { font-size: 1.22em; line-height: 0; vertical-align: -0.04em; }
+
+/* ---- "Enviar un comentario" (specs/ux.md, specs/analitica.md) */
+/* en la lección y la partida: un ícono gris, arriba a la derecha (el mismo botón que "salir") */
+.partida-arriba .boton-comentario { margin-left: auto; flex: none; }
+.partida-arriba .boton-comentario svg { width: 22px; height: 22px; }
+/* en "Más": al final, separado por una raya */
+.menu-mas .menu-mas-comentario { display: block; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-top: 1px solid var(--borde); border-radius: 0 0 6px 6px; margin-top: 4px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.menu-mas .menu-mas-comentario:hover { background: var(--fondo-hover); }
+/* la caja: en el celular, arriba (el teclado sale de abajo y nunca tapa "Enviar"); en la computadora, al centro */
+.comentario-fondo { z-index: 60; align-items: flex-start; padding-top: calc(12px + var(--seguro-arriba)); }
+.dialogo.comentario { max-height: calc(var(--alto-visible, 100dvh) - 24px - var(--seguro-arriba)); overflow-y: auto; gap: 10px; }
+.dialogo.comentario h2 { padding-right: 32px; }
+.dialogo.comentario textarea { width: 100%; min-height: 96px; resize: vertical; font: inherit; font-size: 16px; line-height: 1.4; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: var(--radio); padding: 10px 12px; }
+.dialogo.comentario textarea:focus { outline: 2px solid var(--acento); outline-offset: 0; border-color: transparent; }
+.dialogo.comentario .contador { margin-top: -4px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
+.dialogo.comentario .boton.primario { width: 100%; }
+@media (min-width: 900px) { .comentario-fondo { align-items: center; padding-top: 16px; } }
+/* el aviso de qué pasó al enviar: arriba, encima de todo, y se va solo */
+.aviso-comentario { position: fixed; z-index: 70; top: calc(12px + var(--seguro-arriba)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 32px), 420px); background: var(--fondo-panel-2); color: var(--texto); border-left: 4px solid var(--acento); border-radius: var(--radio); padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); font-weight: 600; line-height: 1.35; cursor: pointer; }
+.aviso-comentario.sin_internet, .aviso-comentario.pendiente { border-left-color: #e0b04c; }

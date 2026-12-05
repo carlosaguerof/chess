@@ -12,6 +12,7 @@ import { marcarPieza, useAvance, type AvanceCurso, type PiezaLeerId } from '../c
 import { formas, lineaHasta } from '../curso/textos.ts'
 import { soloPeones } from '../curso/pasos.ts'
 import { marcasNuevas } from '../curso/marcas.ts'
+import { usePantallaParaComentario } from '../comentarios/contexto.ts'
 
 /**
  * C6 (diseño §7): la página de un curso nuevo. Las piezas en orden (La idea, La estructura, las variantes, Errores y
@@ -56,6 +57,8 @@ export function CursoPagina({ id }: { id: string }) {
   const a = useAvance(c.id)
   const pasos = pasosDelCurso(c, a)
   const sigue = siguientePaso(c, a)
+  // "Enviar un comentario": de qué curso hablaba (specs/analitica.md)
+  usePantallaParaComentario({ curso: c.id, curso_nombre: c.nombre, siguiente_paso: sigue ? sigue.nombre : undefined })
   // una opcional a medias no cambia el botón grande: no es parte de terminar el curso
   const alguno = pasos.some((p) => p.hecho) || pasos.some((p) => p.id === a.enCurso?.linea)
   const estado = (p: Paso) => (p.hecho ? 'Hecha' : p.id.startsWith('v:') && a.variantes[p.id.slice(2)]?.aprendida ? 'Aprendida' : 'Pendiente')

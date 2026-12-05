@@ -20,6 +20,9 @@ import { flechasPrendidas } from '../curso/flechas.ts'
 import { BotonPasoAPaso, BotonVerQuePasa } from '../componentes/PasoAPaso.tsx'
 import { marcasDelMomento, marcasNuevas } from '../curso/marcas.ts'
 import { tramosDe, verDelError, verDespues, type VerDelMomento } from '../curso/ver.ts'
+import { BotonComentario } from '../componentes/Comentario.tsx'
+import { usePantallaParaComentario } from '../comentarios/contexto.ts'
+import { mostrarTexto } from '../ajedrez/mostrar.ts'
 
 /** El rival contesta "como un segundo después" (diseño §4). */
 const PAUSA_RIVAL_MS = 900
@@ -240,6 +243,25 @@ function Linea({ c, l }: { c: DatosCurso; l: LineaCurso }) {
   const urlCurso = `#/curso/${encodeURIComponent(c.id)}`
   const siguienteLinea = lista[indice + 1]
 
+  // "Enviar un comentario": lo que había en la lección en ese momento (specs/analitica.md)
+  usePantallaParaComentario({
+    curso: c.id,
+    curso_nombre: c.nombre,
+    leccion: l.id,
+    leccion_nombre: l.nombre,
+    leccion_tipo: esVariante ? (opcional ? 'opcional' : 'variante') : 'y_si',
+    leccion_numero: `${indice + 1} de ${lista.length}`,
+    vuelta: e.vuelta,
+    momento: e.momento,
+    paso: `Jugada ${n} de ${m}`,
+    ply: e.ply,
+    lado: l.lado === 'w' ? 'blancas' : 'negras',
+    fen: tablero.fen(),
+    jugadas: l.jugadas.slice(0, e.ply),
+    jugadas_en_pantalla: e.ply > 0 ? mostrarTexto(lineaHasta(l.jugadas, e.ply)) : '',
+    narracion: mensajes.map((x) => mostrarTexto([x.jugada, x.texto].filter(Boolean).join(' '))).join(' | ').slice(0, 1500),
+  })
+
   return (
     <div className="leccion leccion-curso" data-testid="leccion-curso" data-momento={e.momento} data-vuelta={e.vuelta} data-ply={e.ply}>
       <div className="leccion-columna">
@@ -253,6 +275,7 @@ function Linea({ c, l }: { c: DatosCurso; l: LineaCurso }) {
             </span>
             <strong data-testid="nombre-linea"><Texto t={l.nombre} /></strong>
           </div>
+          <BotonComentario />
         </div>
         <div className="partida-tablero">
           <TableroJugable chess={tablero} orientacion={orientacion} puedeMover={e.momento === 'tuTurno' ? orientacion : undefined} onJugada={alJugar} flechas={flechas} marcas={marcas} />
