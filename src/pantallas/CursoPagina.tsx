@@ -172,6 +172,8 @@ export function PiezaDeLeer({ id, pieza }: { id: string; pieza: PiezaLeerId }) {
   const pag: PaginaLeer = p.paginas[i]!
   const ultima = i === p.paginas.length - 1
   const sigue = siguientePaso(c, { ...a, piezas: { ...a.piezas, [pieza]: a.piezas[pieza] ?? 1 } })
+  // "Enviar un comentario": en qué página va, como dato
+  usePantallaParaComentario({ curso: c.id, curso_nombre: c.nombre, pieza, pieza_titulo: p.titulo, pagina: `${i + 1} de ${p.paginas.length}`, pagina_subtitulo: pag.subtitulo })
   const terminar = () => {
     marcarPieza(c.id, pieza)
     navegar(sigue ? sigue.url : url(c, ''))
@@ -244,6 +246,7 @@ export function ErroresDelCurso({ id }: { id: string }) {
   const c = cursoNuevo(id)!
   const a = useAvance(c.id)
   const errores = lineasDe(c).filter((l) => l.tipo === 'error')
+  usePantallaParaComentario({ curso: c.id, curso_nombre: c.nombre, pieza: 'errores', errores_hechos: `${errores.filter((l) => a.errores[l.error!.id]).length} de ${errores.length}` })
   return (
     <div className="pagina-apertura pieza-errores" data-testid="pieza-errores">
       <a className="volver" href={'#' + url(c, '')}>

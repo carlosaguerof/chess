@@ -7,6 +7,7 @@ import { marcasDelPaso, marcasNuevas } from '../curso/marcas.ts'
 import { posicion } from '../curso/textos.ts'
 import type { VerDelMomento } from '../curso/ver.ts'
 import type { PasoAPaso } from '../curso/tipos.ts'
+import { usePantallaParaComentario } from '../comentarios/contexto.ts'
 
 /** La última jugada de una línea, para el amarillo. */
 function ultimaDe(jugadas: string[]): [string, string] | undefined {
@@ -65,6 +66,14 @@ function VentanaPasoAPaso({ titulo, pa, inicio, orientacion, verQuePasa, onCerra
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
   }, [onCerrar])
+  // "Enviar un comentario": en qué paso va, como dato (no solo en la foto)
+  usePantallaParaComentario({
+    paso_a_paso: titulo,
+    paso_a_paso_tipo: verQuePasa ? 'ver qué pasaría' : 'paso a paso',
+    paso_a_paso_paso: `${i + 1} de ${pa.pasos.length}`,
+    paso_a_paso_frase: pa.pasos[i]?.frase,
+    paso_a_paso_fen: fotos[i] ? fenQueSeVe(fotos[i]) : undefined,
+  })
 
   // la última jugada en amarillo: la de este paso, o la del último paso que movió (el que solo explica no la borra; el
   // que quita las piezas, sí: el amarillo quedaría en casillas que ya no enseñan nada)
