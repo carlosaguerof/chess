@@ -344,6 +344,131 @@ test.describe('con PostHog (de mentira)', () => {
     expect(guardado[0].rechazos).toBe(1)
   })
 
+  // ---- segunda revisión (2026-12-05, nota 4) ----
+
+  test('si PostHog tarda más de 8 s: el aviso dice que está tardando, y luego que llegó; llega una sola vez', async ({ page }) => {
+    test.slow()
+    f.decidir = (t) => (t === 'Muy lento.' ? { demora: 10_000 } : undefined)
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'Muy lento.')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'enviando')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'tardando', { timeout: 10_000 })
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'enviado', { timeout: 10_000 })
+    await page.waitForTimeout(500)
+    expect(f.comentarios.map((e) => e.properties.texto)).toEqual(['Muy lento.'])
+  })
+
+  test('si mandas otro mientras el anterior sale y el anterior termina mal, se dice; el aviso de cuidado no es verde', async ({ page }) => {
+    f.decidir = (t) => (t === 'El primero.' ? { demora: 3000, estado: 403 } : undefined)
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'El primero.')
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'El segundo.')
+    // el segundo espera a que salga el primero (uno a la vez); el primero termina mal: se dice, y se queda a la vista
+    await expect(aviso(page)).toContainText('comentario anterior', { timeout: 8000 })
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'rechazado')
+    // el borde, del color de cuidado (no el verde de "enviado")
+    expect(await aviso(page).evaluate((el) => getComputedStyle(el).borderLeftColor)).toBe('rgb(224, 176, 76)')
+    await page.waitForTimeout(1000)
+    await expect(aviso(page)).toContainText('comentario anterior')
+    // y luego, el del último
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'enviado', { timeout: 8000 })
+    expect(f.comentarios.map((e) => e.properties.texto)).toEqual(['El segundo.'])
+  })
+
+  test('al cambiar de pantalla con la caja abierta (Atrás), la caja se cierra y lo escrito se queda de borrador', async ({ page }) => {
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await page.evaluate(() => void (location.hash = '#/licencias'))
+    await expect(page.getByRole('heading', { name: 'Código fuente y licencias' })).toBeVisible()
+    await abrirDesdeMas(page)
+    await caja(page).getByTestId('texto-comentario').fill('A medio escribir.')
+    await page.evaluate(() => history.back())
+    await expect(page).not.toHaveURL(/#\/licencias/)
+    await expect(caja(page)).toBeHidden()
+    expect(f.comentarios).toHaveLength(0)
+    await abrirDesdeMas(page)
+    await expect(caja(page).getByTestId('texto-comentario')).toHaveValue('A medio escribir.')
+    await page.getByTestId('enviar-comentario').click()
+    const e = await comentario(f)
+    expect(e.properties).toMatchObject({ texto: 'A medio escribir.', pantalla_nombre: 'Inicio' })
+    // ya enviado, la caja siguiente sale vacía
+    await abrirDesdeMas(page)
+    await expect(caja(page).getByTestId('texto-comentario')).toHaveValue('')
+  })
+
+  test('el paso a la vista, como dato, también en La idea, el Repaso y Errores y trampas', async ({ page }) => {
+    await page.goto(`${CURSO}/leer/idea`)
+    await posthogCargado(page)
+    for (const [ruta, pieza] of [
+      ['/leer/idea', 'idea'],
+      ['/leer/repaso', 'repaso'],
+    ] as const) {
+      await page.goto(CURSO + ruta)
+      await expect(page.getByTestId(`pieza-${pieza}`)).toBeVisible()
+      const antes = f.comentarios.length
+      await abrirDesdeMas(page)
+      await escribirYEnviar(page, `En ${pieza}.`)
+      const e = await comentario(f, antes + 1)
+      expect(e.properties).toMatchObject({ curso: 'caro-kann-estructuras:b', pieza })
+      expect(e.properties.pagina).toMatch(/^1 de \d+$/)
+    }
+    await page.goto(CURSO + '/errores')
+    await expect(page.getByTestId('pieza-errores')).toBeVisible()
+    const antes = f.comentarios.length
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'En errores.')
+    const e = await comentario(f, antes + 1)
+    expect(e.properties).toMatchObject({ curso: 'caro-kann-estructuras:b', pieza: 'errores' })
+    expect(e.properties.errores_hechos).toMatch(/^\d+ de \d+$/)
+  })
+
+  test('foto tardía: si la librería de la foto tarda, foto_tarde_ms lo dice, y el aviso "Enviando…" no sale en la foto', async ({ page }) => {
+    // la referencia: Inicio con la librería ya lista (sin aviso a la vista al tomar la foto)
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await page.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('html2canvas')))
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'Referencia.')
+    const ref = await comentario(f)
+    expect(ref.properties.foto_estado).toBe('ok')
+    expect(ref.properties.foto_tarde_ms).toBeUndefined()
+    // ahora, con la librería tardando 3 s: la caja se abre y se envía antes de que cargue
+    await page.route('**/*html2canvas*', async (r) => {
+      await new Promise((ok) => setTimeout(ok, 3000))
+      await r.continue()
+    })
+    await page.reload()
+    await posthogCargado(page)
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'Tardía.')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'enviando')
+    const zona = await aviso(page).boundingBox()
+    const e = await comentario(f, 2)
+    expect(e.properties.foto_estado).toBe('ok')
+    expect(Number(e.properties.foto_tarde_ms)).toBeGreaterThan(1000)
+    // mirando las dos fotos: donde estaba el aviso, la tardía se ve igual que la de referencia
+    const diferencia = await page.evaluate(
+      async ({ a, b, r }) => {
+        const cargar = (src: string) => new Promise<HTMLImageElement>((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src })
+        const [ia, ib] = await Promise.all([cargar(a), cargar(b)])
+        const k = ia.width / window.innerWidth
+        const x = Math.round(r.x * k), y = Math.round(r.y * k), w = Math.round(r.width * k), h = Math.round(r.height * k)
+        const pixeles = (i: HTMLImageElement) => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d')!; g.drawImage(i, 0, 0); return g.getImageData(x, y, w, h).data }
+        const pa = pixeles(ia), pb = pixeles(ib)
+        let suma = 0
+        for (let j = 0; j < pa.length; j += 4) suma += Math.abs(pa[j]! - pb[j]!) + Math.abs(pa[j + 1]! - pb[j + 1]!) + Math.abs(pa[j + 2]! - pb[j + 2]!)
+        return suma / (pa.length / 4) / 3
+      },
+      { a: String(ref.properties.foto), b: String(e.properties.foto), r: zona! },
+    )
+    expect(diferencia, 'el aviso no sale en la foto (diferencia media por canal, 0 a 255)').toBeLessThan(6)
+  })
+
   test('"Código fuente y licencias" dice que la app mide su uso y graba las visitas', async ({ page }) => {
     await page.goto('/#/licencias')
     await expect(page.getByTestId('aviso-medicion')).toContainText('graba las visitas con PostHog')

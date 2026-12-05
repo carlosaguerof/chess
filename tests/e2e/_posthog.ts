@@ -26,6 +26,8 @@ export interface PosthogFalso {
    */
   modo: 'ok' | 'caido' | 'lento' | 'rechaza'
   demora: number
+  /** para un comentario en particular (por su texto): cuánto tarda y qué contesta; gana a `modo` */
+  decidir?: (texto: string) => { demora?: number; estado?: number } | undefined
 }
 
 /**
@@ -41,6 +43,13 @@ export async function posthogFalso(page: Page | BrowserContext): Promise<Posthog
     const r = route.request()
     if (r.method() === 'POST' && new URL(r.url()).pathname === '/i/v0/e/') {
       const cuerpo = r.postDataJSON() as EventoRecibido & { api_key: string }
+      const d = cuerpo?.event === 'comentario_enviado' ? f.decidir?.(String(cuerpo.properties?.texto ?? '')) : undefined
+      if (d) {
+        if (d.demora) await new Promise((ok) => setTimeout(ok, d.demora))
+        if (d.estado && d.estado !== 200) return route.fulfill({ status: d.estado, body: '' })
+        f.comentarios.push(cuerpo)
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":1}' })
+      }
       if (cuerpo?.event === 'comentario_enviado' && f.modo === 'rechaza') return route.fulfill({ status: 403, body: '' })
       if (cuerpo?.event === 'comentario_enviado' && f.modo === 'lento') await new Promise((ok) => setTimeout(ok, f.demora))
       if (cuerpo?.event === 'comentario_enviado') f.comentarios.push(cuerpo)
