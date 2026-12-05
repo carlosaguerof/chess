@@ -18,3 +18,21 @@ El orchestrator le preguntó por qué el paso a paso casi no usa señales, le ex
 > **(A)** Solo en el paso a paso, cuando una frase nombra peones o piezas, se iluminan (verde los tuyos, rojo los del rival), y cada captura lleva su flecha de quién toma a quién. Se mantiene el máximo de dos marcas nuevas por frase.
 
 Quedó como las reglas v1.4 (`specs/cursos.md` §2.2).
+
+## 2026-12-04 — "No tenemos PostHog activado?"
+
+En la sesión "Air - chess", al ver que la app no mide nada:
+
+> No tenemos PostHog activado? Ahí te podrías dar cuenta de que uso. Eso sería lo ideal. Hay que hacerlo si aún no está.
+
+## 2026-12-05 — Un comentario desde cualquier pantalla
+
+En la sesión "Air - chess", con tres capturas de otra app como referencia (una de sudoku; no van al repo, que es público):
+
+> Te mando fotos de referencia. Me gustaría tener algo así. Que en cualquier momento pueda mandar un comentario de feedback y se quede registrado en que exacto momento lo puse es decir que esté claro qué era lo que yo veía en pantalla
+
+Y para que no esperara la ventana de trabajo de la semana:
+
+> Ya avanza con eso de posthog y poderte dejar comentarios. Lo demás sí que espere a la ventana acordada
+
+Quedó como "Enviar un comentario" (`specs/ux.md`) y la analítica con PostHog (`specs/analitica.md`).

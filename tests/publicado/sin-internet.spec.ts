@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './_prueba.ts'
 import { jugar } from '../e2e/_util.ts'
 
 test('R1 · instalable (manifiesto y service worker) y, sin red, la app carga y el bot juega', async ({ page, context }, info) => {

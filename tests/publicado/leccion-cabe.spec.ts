@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './_prueba.ts'
 
 /**
  * La lección del curso cabe en la pantalla del celular (2026-10-29): en la página publicada, a 402×874 (el iPhone 16 Pro de

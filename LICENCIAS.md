@@ -14,6 +14,8 @@ Por qué GPL: el tablero (chessground) y el motor (Stockfish) son GPL-3.0, y la 
 | react, react-dom | 19.3.1 | MIT | <https://github.com/facebook/react> | la interfaz |
 | @fontsource/inter (tipografía Inter, Rasmus Andersson) | 5.3.0 | OFL-1.1 | <https://github.com/fontsource/font-files> · <https://rsms.me/inter/> | la única letra de la interfaz (§3.6 de la limpieza), instalada en el proyecto |
 | @dicebear/core, @dicebear/toon-head, @dicebear/avataaars, @dicebear/open-peeps (DiceBear, Florian Körner) | 9.4.2 | MIT (el código; los dibujos, abajo) | <https://github.com/dicebear/dicebear> · <https://www.dicebear.com/licenses/> | dibujan en el navegador el retrato de cada personaje (L1) |
+| posthog-js (PostHog) | 1.453.2 | Apache-2.0 y MIT | <https://github.com/PostHog/posthog-js> | la analítica y las grabaciones (`specs/analitica.md`); se baja después de abrir la app, y solo en la página publicada. Lleva dentro: @posthog/core y @posthog/browser-common (MIT), core-js 3.51.0 (MIT), preact (MIT), fflate (MIT), query-selector-shadow-dom (MIT), dompurify (MPL-2.0 o Apache-2.0) y web-vitals (Apache-2.0). Lo que baja de PostHog al correr (la grabación) es del mismo paquete |
+| html2canvas-pro | 2.6.4 | MIT | <https://github.com/yorickshan/html2canvas-pro> | la foto de la pantalla que va con cada comentario (`specs/analitica.md`) |
 
 ## Herramientas (no van dentro de la app)
 

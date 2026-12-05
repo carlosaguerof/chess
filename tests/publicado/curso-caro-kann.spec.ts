@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './_prueba.ts'
 import { jugar } from '../e2e/_util.ts'
 
 /** C9 (2026-10-29): en la página publicada, el curso de la Caro-Kann abre y su lección se juega, de la tarjeta al plan. */

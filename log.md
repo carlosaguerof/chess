@@ -1050,3 +1050,76 @@ Tres subagentes nuevos, uno tras otro, revisaron los textos, las marcas, los pla
 - **Por qué esta entrada va aparte:** los números de las corridas y el `gh-pages` se conocen después de publicar, y las entradas de la bitácora no se reescriben.
 - **Quién:** Carlos, en la sesión "Air - chess" (2026-11-28): reportó que La estructura no se entendía ("toda la explicación casi no me sirve, sino me sirve más bien verla junto con el paso a paso… De repente ya no existen 2 peones… no entiendo por qué") y eligió "A" para las marcas. El orchestrator le dijo "Después va su revisión independiente, la integro y la publico", y Carlos no pidió detenerse; antes, el 2026-11-25, para este repo: "no te detengas hasta terminar todo lo pendiente" ("todo es reversible"). El orchestrator ("Air - chess") lo tomó como su "sí" y escribió la corrida; la sesión que publica la ejecutó.
 - **Dónde:** `gh-pages` `51c7ef8`; el instructivo, `00_corridas/chess/2026-11-28_PROMPT_publicar-estructura.md`; el reporte, `00_corridas/chess/2026-11-28_REPORTE_publicar-estructura.md`.
+
+## [2026-12-05] cambio | PostHog y "Enviar un comentario": qué usa Carlos de verdad, y un comentario desde cualquier pantalla con lo que había en ella
+
+- **Lo que dijo Carlos** (sesión "Air - chess"). El 2026-12-04, al ver que la app no mide nada: "No tenemos PostHog activado? Ahí te podrías dar cuenta de que uso. Eso sería lo ideal. Hay que hacerlo si aún no está." El 2026-12-05, con tres capturas de otra app como referencia: "Te mando fotos de referencia. Me gustaría tener algo así. Que en cualquier momento pueda mandar un comentario de feedback y se quede registrado en que exacto momento lo puse es decir que esté claro qué era lo que yo veía en pantalla". Y: "Ya avanza con eso de posthog y poderte dejar comentarios."
+- **Qué cambió:** PostHog con la receta de la dirección: visitas a cada pantalla (también al cambiar de `#/…`), autocaptura y grabaciones, sin identificar a nadie; lo de `localhost`, interno. "Enviar un comentario": en Más donde está la barra de abajo; un ícono gris arriba a la derecha en las dos lecciones y la partida; y encima de cualquier diálogo abierto. La caja se abre encima, y cada comentario llega a PostHog como un evento `comentario_enviado` con la pantalla, lo que había en ella (curso, lección, jugada, FEN, jugadas, reloj…), los ajustes, la versión, el tamaño, una foto de la pantalla y el enlace a la grabación de ese momento. Se guarda en el teléfono al tocar "Enviar" y se borra solo cuando PostHog contesta. Con la caja abierta, la partida y las lecciones esperan. Sin llave, no aparece. La llave pública va en `vite.config.ts` y entra solo al build de publicar.
+- **Por qué sale del parking lot** (`context/despues.md` decía "medir el uso tiene sentido con más de un usuario"): Carlos lo pidió para saber qué usa él, y los comentarios son el canal de su feedback al probar cada escalón: acortan la vuelta de probar y corregir. El aviso de cookies se queda en el parking lot: el único usuario es Carlos, que pidió la medición, y no se identifica a nadie.
+- **Cómo se comprobó:** `npm test` y `npm run build` en verde; pruebas nuevas con un PostHog de mentira (`tests/e2e/comentarios.spec.ts`, `tests/unit/comentarios.test.ts`): desde Inicio, la página de un curso, el paso a paso, una lección a media línea y una partida; sin internet (también tras cerrar la app); con PostHog caído; sin llave. `tests/publicado/` corta y cuenta cualquier petición a PostHog. Una sola prueba real desde `localhost` (autorizada por el orchestrator): el comentario llegó completo, con su foto y ligado a una grabación que sí quedó en el proyecto. Un pase adversarial con un subagente nuevo (2 hallazgos graves y 7 medianos, corregidos los que dejaban perder un comentario o no dejaban comentar). La corrida completa en GitHub, sobre la punta: en el reporte.
+- **Quién:** Carlos (lo que pide y que no espere la ventana); el orchestrator ("Air - chess") creó el proyecto de PostHog y escribió la corrida; el worker decidió dónde va la llave, dónde se abre en cada pantalla, que la partida se detenga con la caja abierta, la foto y la cola de pendientes, y con el pase, lo corregido.
+- **Dónde:** la rama `feat/posthog-comentarios`; las reglas, `specs/analitica.md` (nuevo), `specs/ux.md` ("Enviar un comentario") y `specs/publicacion.md` ("La llave de PostHog"); el código, `src/analitica/`, `src/comentarios/` y `src/componentes/Comentario.tsx`; las capturas, `iterations/v5/capturas/comentarios/`; las palabras de Carlos, `iterations/v5/feedback.md`; lo aprendido, `iterations/v5/learning.md` n.º 19 a 24; el instructivo, `00_corridas/chess/2026-12-05_PROMPT_posthog-y-comentarios.md`; el reporte, `00_corridas/chess/2026-12-05_REPORTE_posthog-y-comentarios.md`.
+
+## [2026-12-05] cambio | PostHog y "Enviar un comentario": la ronda de correcciones de su revisión
+
+- **Qué cambió:**
+  1. **Un comentario sale una vez y no pierde su foto.** Mientras la caja lo arma y lo manda, los reintentos de fondo no lo tocan. Cada copia lleva su número, y al llegar una se borran las guardadas con número igual o menor (`9438f20`, `c8b5423`).
+  2. **La cola no deja sin espacio al avance.** Su tope baja de 1.2 M a 250 000 caracteres (`9438f20`).
+  3. **Solo un 413 quita la foto.** Otro rechazo se cuenta, se espacia 25 s y a los 5 se deja de intentar. El aviso lo dice (`9438f20`, `c8b5423`).
+  4. **La foto y el aviso.** La foto nunca muestra el aviso, y `foto_tarde_ms` dice si se tomó tarde. El aviso de un comentario anterior no sale encima de la caja siguiente ni en lugar de su aviso; si esa caja se cierra sin enviar, sí sale (`9438f20`, `c8b5423`).
+  5. **El paso a la vista, como dato** en La idea, La estructura, el Repaso, Errores y trampas y el paso a paso (`ecc5986`).
+  6. **`npm run casa` construye sin la llave** (`e3c4892`).
+  7. **Lo escrito.** "Código fuente y licencias" dice que la app mide su uso y graba las visitas. `specs/analitica.md` suma la llave en cualquier build de producción, los campos tapados en la grabación y que los comentarios son texto de cualquiera. `AGENTS.md` dice cuál es la única llave (`3d8518e`).
+- **Por qué:** la revisión de dos capas (`00_corridas/chess/2026-12-05_REVISION_posthog-y-comentarios.md`). El evaluator dijo "entra así", y la revisión de código encontró dos cosas de peso: un comentario podía llegar dos veces o perder su foto, y la cola podía quitarle espacio al avance, que se guarda sin avisar si falla. El orchestrator pidió corregirlas, con los detalles, en la nota 3 del instructivo.
+- **Lo escogido:**
+  - En el punto 2, **bajar el tope, no mover la cola a IndexedDB.** Es un cambio chico que se prueba en Node, y una foto que no cabe deja su comentario completo, con el texto.
+  - En el punto 6, **`casa` va sin llave, no se marca `.local` como interno.** Así no le llega nada a PostHog, ni siquiera marcado, y no hay que tocar el filtro del proyecto.
+- **Cómo se comprobó:**
+  - `npm test`: 1250 pasan y 274 se saltan. `npm run build` trae la llave, y el build de `casa` no.
+  - Playwright en Chromium, en la Air, con el candado. La suite completa dio 287 pasan, 36 se saltan y 1 falla: una prueba de tiempo (casilla marcada en 130.8 ms contra 100), corrida mientras el pase adversarial usaba la máquina; sola, pasó. Después del pase se corrieron sus archivos.
+  - Cada prueba nueva se corrió también con su arreglo quitado, y falló.
+  - Un pase adversarial con un subagente nuevo, solo sobre lo cambiado. Encontró 4 cosas; las 4 quedaron corregidas en `c8b5423`, con su prueba.
+  - La corrida completa en GitHub, sobre la punta: en el reporte. No se mandó nada al PostHog real.
+- **Quién:** el orchestrator ("Air - chess") pidió la ronda y escogió la línea en "Código fuente y licencias" (la opción B del evaluator). El worker escogió cómo corregir el punto 2 y el punto 6.
+- **Dónde:**
+  - La rama `feat/posthog-comentarios`.
+  - Las reglas: `specs/analitica.md`, `specs/ux.md` ("Enviar un comentario") y `specs/publicacion.md`.
+  - Lo aprendido: `iterations/v5/learning.md`, n.º 25 a 29.
+  - El reporte: `00_corridas/chess/2026-12-05_REPORTE-correcciones_posthog-y-comentarios.md`.
+
+## [2026-12-05] cambio | PostHog y "Enviar un comentario": la última ronda, por la segunda revisión
+
+- **Qué cambió:**
+  1. **Dos pestañas no se pisan los comentarios.** Cada envío va con un candado entre pestañas (`navigator.locks`; sin él, el de la pestaña). En lo guardado, la marca de quién lo tiene (`tomado`, 3 min) evita que otra pestaña lo mande a medias (`909ed58`, `846e9b9`).
+  2. **Con el teléfono lleno, un rechazo respeta su tope y su espera.** Cuenta la versión de la memoria cuando trae más rechazos (`909ed58`).
+  3. **Un envío lento no sale dos veces.** La caja no lo corta a los 8 s: espera hasta 60 s, el aviso dice "Está tardando…" y luego lo que pasó (`909ed58`, `1220d00`).
+  4. **Lo rechazado 5 veces no se queda para siempre.** Cada versión de la app lleva su cuenta, y con una nueva se vuelve a intentar. El quinto aviso dice que se intentará con la próxima versión (`909ed58`, `846e9b9`).
+  5. **El resultado de un comentario anterior no se pierde.** Si terminó mal mientras salía otro, se dice ("Tu comentario anterior…"); los avisos van en fila (`1220d00`, `846e9b9`).
+  6. **Los detalles:**
+     - El aviso "rechazado" va con borde ámbar.
+     - El ícono de la barra ya no sale en la foto.
+     - Atrás con la caja abierta la cierra y guarda el borrador.
+     - Los pendientes salen después de cargar la app (`1220d00`).
+     - El ícono sobre los diálogos ya no vigila todo el documento: cada fondo de diálogo avisa con `ref={marcarDialogo}` (`11ab3ac`).
+     - Pruebas nuevas: la foto tardía mirando la foto, `errores_hechos`, La idea y el Repaso (`fc019e3`).
+  7. **La frase de "Código fuente y licencias", sin el nombre de Carlos** (nota 5): "…le llega a quien hace esta app, con lo que había en la pantalla." Regla nueva: Pantalla limpia n.º 10 (`765b462`).
+- **Por qué:** la segunda vuelta de revisión (`00_corridas/chess/2026-12-05_REVISION-2_posthog-y-comentarios.md`). El evaluator dijo "entra así"; la revisión de código encontró dos fallas con dos pestañas o con el teléfono lleno, y varios detalles. El orchestrator pidió corregirlo todo en una ronda corta (nota 4). La frase la pidió Carlos: "No pongas mi nombre".
+- **Lo escogido:**
+  - **Dos pestañas:** el candado del navegador y, además, la marca en lo guardado. Así funciona también en un Safari sin `navigator.locks`.
+  - **El borrador vive en la memoria de la app,** no en el teléfono. Sirve para Atrás y para deslizar en Safari, que es el caso pedido.
+  - **Diálogos:** un `ref` en cada fondo, no un vigilante. Una prueba exige el `ref` en cada fondo de diálogo nuevo.
+- **Una falla que no venía en la revisión:** un pedido de mandar que llegaba justo al cerrarse una vuelta de envíos se perdía (`909ed58`; `learning.md` n.º 32).
+- **Cómo se comprobó:**
+  - `npm test`: 92 archivos, 1264 pasan y 274 se saltan. `npm run build`, en verde.
+  - Cada prueba nueva se corrió con su arreglo quitado, y falló.
+  - Un pase adversarial con un subagente nuevo, sobre `16dfdaf..fc019e3`. Encontró 4 fallas; las 4 quedaron corregidas en `846e9b9`, con su prueba.
+  - Playwright en Chromium, en la Air, con el candado, sobre `765b462`: **293 pasan, 36 se saltan, 0 fallan** (12.4 min).
+  - La corrida de GitHub sobre la punta: en el reporte.
+  - No se mandó nada al PostHog real.
+- **Corrige la entrada anterior** ("la ronda de correcciones de su revisión"). Ahí dice que Chromium dio 287 pasan y 1 falla; esa corrida fue sobre `c35198c`. Sobre la punta de entonces, `16dfdaf`, dio **288 pasan, 36 se saltan y 0 fallan**, y GitHub [`47567056583`](https://github.com/carlosaguerof/chess/actions/runs/47567056583) dio 608 pasan y 0 fallan. Las entradas viejas no se reescriben: la corrección va aquí.
+- **Quién:** Carlos (la frase, sin su nombre); el orchestrator ("Air - chess") pidió la ronda; el worker escogió cómo resolver lo de las dos pestañas, el borrador y los diálogos.
+- **Dónde:**
+  - La rama `feat/posthog-comentarios`.
+  - Las reglas: `specs/analitica.md`, `specs/ux.md` ("Enviar un comentario" y Pantalla limpia n.º 10) y `specs/motor.md` (una referencia corre una línea).
+  - Lo aprendido: `iterations/v5/learning.md`, n.º 30 a 38.
+  - El reporte: `00_corridas/chess/2026-12-05_REPORTE-ronda3_posthog-y-comentarios.md`.
