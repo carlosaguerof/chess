@@ -136,7 +136,7 @@ function AvisoEnviado({ texto, resultado }: { texto: string; resultado: string }
     return () => clearTimeout(t)
   }, [texto, resultado])
   return (
-    <div className={`aviso-comentario ${resultado}`} role="status" data-testid="aviso-comentario" data-resultado={resultado}>
+    <div className={`aviso-comentario ${resultado}`} role="status" data-comentario="" data-testid="aviso-comentario" data-resultado={resultado}>
       {texto}
     </div>
   )

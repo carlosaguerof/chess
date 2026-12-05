@@ -35,9 +35,14 @@ export interface Foto {
   foto_ancho?: number
   foto_alto?: number
   foto_ms?: number
+  /**
+   * Si la librería no estaba lista al abrir la caja, la foto se tomó hasta que cargó: cuántos ms después. Para entonces
+   * la caja ya estaba abierta (no sale en la foto, ni el aviso), pero la partida ya se había detenido.
+   */
+  foto_tarde_ms?: number
 }
 
-/** Lo que nunca sale en la foto: el menú "Más" (se cierra al tocar) y la caja del comentario. */
+/** Lo que nunca sale en la foto: el menú "Más" (se cierra al tocar), la caja del comentario, su ícono y su aviso. */
 const fuera = (e: Element) => e.classList?.contains('menu-mas-fondo') || (e as HTMLElement).dataset?.comentario !== undefined
 
 /**
@@ -121,7 +126,12 @@ export function tomarFoto(): Promise<Foto> {
   }
   try {
     if (modulo) return dibujar(modulo)
-    return prepararFoto().then((m) => (m ? dibujar(m) : { foto_estado: 'no_se_pudo: la librería no cargó (¿sin internet?)' }))
+    const pedida = performance.now()
+    return prepararFoto().then(async (m) => {
+      if (!m) return { foto_estado: 'no_se_pudo: la librería no cargó (¿sin internet?)' }
+      const tarde = Math.round(performance.now() - pedida)
+      return { ...(await dibujar(m)), foto_tarde_ms: tarde }
+    })
   } catch (e) {
     return Promise.resolve({ foto_estado: `no_se_pudo: ${String((e as Error)?.message ?? e).slice(0, 120)}` })
   }

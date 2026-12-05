@@ -10,6 +10,10 @@ import type { ConfigPosthog } from '../analitica/posthog.ts'
  *
  * Si el teléfono no deja guardar (sin espacio, bloqueado), el comentario se queda en la memoria de la app y se sigue
  * intentando mientras esté abierta; el aviso lo dice (pase adversarial, 2026-12-05).
+ *
+ * Revisión del 2026-12-05: mientras la caja manda un comentario, los reintentos no lo tocan (`apartar`), y de lo guardado
+ * solo se borra la misma copia que llegó. La cola ocupa poco (`MAX_GUARDADO`): vive junto al avance de Carlos, que nunca
+ * se debe quedar sin espacio. Solo un 413 quita la foto; otro rechazo se reintenta unas veces y luego se deja guardado.
  */
 
 export const CLAVE_PENDIENTES = 'ajedrez.v1.comentarios-pendientes'
@@ -22,13 +26,30 @@ export interface EventoComentario {
   /** cuándo se escribió (no cuándo llegó): así cae en su lugar de la grabación */
   timestamp: string
   properties: Record<string, unknown>
+  /** cuántas veces PostHog lo rechazó (no se manda): a las `MAX_RECHAZOS`, se deja de intentar y se queda guardado */
+  rechazos?: number
 }
 
-/** `sin_guardar`: no llegó y el teléfono no dejó guardarlo; vive mientras la app siga abierta. */
-export type Resultado = 'enviado' | 'sin_internet' | 'pendiente' | 'sin_guardar'
+/**
+ * `sin_guardar`: no llegó y el teléfono no dejó guardarlo; vive mientras la app siga abierta. `rechazado`: PostHog dijo
+ * que no (no por tamaño); se queda guardado y se reintenta unas veces.
+ */
+export type Resultado = 'enviado' | 'sin_internet' | 'pendiente' | 'sin_guardar' | 'rechazado'
 
-/** Lo que cabe guardado en el teléfono, con las fotos: más que esto y las fotos de los más viejos se quitan (el texto, nunca). */
-const MAX_GUARDADO = 1_200_000
+/**
+ * Lo que puede ocupar la cola guardada, en caracteres: unas cuatro fotos y el texto de todos. El almacenamiento del
+ * navegador es de unos 5 MB por sitio y lo comparte con la partida y el avance; con esto, la cola nunca pasa de un 10 %.
+ * Más que esto y las fotos de los más viejos se quitan (el texto, nunca).
+ */
+export const MAX_GUARDADO = 250_000
+
+/** A los cuántos rechazos (que no son por tamaño) se deja de intentar. */
+export const MAX_RECHAZOS = 5
+
+/** Los que la caja está armando o mandando: los reintentos de fondo no los tocan. */
+const ocupados = new Set<string>()
+export const apartar = (uuid: string): void => void ocupados.add(uuid)
+export const soltar = (uuid: string): void => void ocupados.delete(uuid)
 
 const esEvento = (x: unknown): x is EventoComentario =>
   !!x && typeof x === 'object' && typeof (x as EventoComentario).uuid === 'string' && !!(x as EventoComentario).properties && typeof (x as EventoComentario).properties === 'object'
@@ -81,28 +102,36 @@ export function guardarPendiente(e: EventoComentario): boolean {
   return ok
 }
 
-function quitar(uuid: string): void {
-  enMemoria = enMemoria.filter((x) => x.uuid !== uuid)
+/** La misma copia: mismo id, mismo contenido (sin contar los rechazos). */
+const igual = (a: EventoComentario, b: EventoComentario): boolean =>
+  a.uuid === b.uuid && a.distinct_id === b.distinct_id && a.timestamp === b.timestamp && JSON.stringify(a.properties) === JSON.stringify(b.properties)
+
+/** Quita la copia que llegó. Si lo guardado ya es otra (más completa), se queda: nunca se borra lo que no llegó. */
+function quitar(llego: EventoComentario): void {
+  enMemoria = enMemoria.filter((x) => !igual(x, llego))
   const g = leerGuardados()
-  if (g.some((x) => x.uuid === uuid)) escribir(g.filter((x) => x.uuid !== uuid))
+  if (g.some((x) => igual(x, llego))) escribir(g.filter((x) => !igual(x, llego)))
 }
 
 const sinRed = () => typeof navigator !== 'undefined' && navigator.onLine === false
 
-/** Manda uno. 'ok' si PostHog lo recibió; 'grande' si no cabe; 'falla' en lo demás (se reintenta después). */
-async function mandarUno(c: ConfigPosthog, e: EventoComentario, ms: number): Promise<'ok' | 'grande' | 'falla'> {
+/**
+ * Manda uno. 'ok' si PostHog lo recibió; 'grande' si no cabe (413); 'rechazo' si dijo que no por otra cosa (otro 4xx
+ * que no sea por esperar); 'falla' en lo demás (sin red, caído, tardó): se reintenta después.
+ */
+async function mandarUno(c: ConfigPosthog, e: EventoComentario, ms: number): Promise<'ok' | 'grande' | 'rechazo' | 'falla'> {
   const ctl = typeof AbortController === 'undefined' ? null : new AbortController()
   const reloj = setTimeout(() => ctl?.abort(), ms)
   try {
     const r = await fetch(`${c.servidor}/i/v0/e/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ api_key: c.llave, ...e }),
+      body: JSON.stringify({ api_key: c.llave, uuid: e.uuid, event: e.event, distinct_id: e.distinct_id, timestamp: e.timestamp, properties: e.properties }),
       signal: ctl?.signal,
     })
     if (r.ok) return 'ok'
-    // 413: no cabe. Otro 4xx que no sea por esperar (429): algo del evento no le gustó; sin la foto va más ligero
-    if (r.status === 413 || (r.status >= 400 && r.status < 500 && r.status !== 429 && r.status !== 408)) return 'grande'
+    if (r.status === 413) return 'grande'
+    if (r.status >= 400 && r.status < 500 && r.status !== 429 && r.status !== 408) return 'rechazo'
     return 'falla'
   } catch {
     return 'falla'
@@ -111,29 +140,60 @@ async function mandarUno(c: ConfigPosthog, e: EventoComentario, ms: number): Pro
   }
 }
 
-/** Manda uno; si no cabe con la foto, va sin ella (el comentario es lo que no se puede perder). true si llegó. */
-async function mandarConRespaldo(c: ConfigPosthog, e: EventoComentario, ms: number): Promise<boolean> {
-  let r = await mandarUno(c, e, ms)
-  if (r === 'grande' && e.properties.foto) {
-    const ligero = sinFoto(e, 'no_cupo_en_posthog')
-    guardarPendiente(ligero)
-    r = await mandarUno(c, ligero, ms)
+/**
+ * Manda uno; si no cabe con la foto (413), va sin ella: el comentario es lo que no se puede perder. Lo guardado se toca
+ * solo para eso, para contar un rechazo o para quitar la copia que llegó.
+ */
+async function mandarConRespaldo(c: ConfigPosthog, e: EventoComentario, ms: number): Promise<'ok' | 'rechazo' | 'falla'> {
+  let actual = e
+  let r = await mandarUno(c, actual, ms)
+  if (r === 'grande' && actual.properties.foto) {
+    actual = sinFoto(actual, 'no_cupo_en_posthog')
+    guardarPendiente(actual)
+    r = await mandarUno(c, actual, ms)
   }
-  if (r === 'ok') quitar(e.uuid)
-  return r === 'ok'
+  if (r === 'ok') {
+    quitar(actual)
+    return 'ok'
+  }
+  if (r === 'rechazo' || r === 'grande') {
+    const contado = { ...actual, rechazos: (actual.rechazos ?? 0) + 1 }
+    // solo si lo guardado sigue siendo esta copia: no se pisa una más nueva
+    if (leerPendientes().some((x) => igual(x, actual))) guardarPendiente(contado)
+    return 'rechazo'
+  }
+  return 'falla'
 }
 
+/** Los que todavía se reintentan: ni los que la caja está mandando, ni los que PostHog ya rechazó varias veces. */
+const porMandar = (): EventoComentario[] => leerPendientes().filter((e) => !ocupados.has(e.uuid) && (e.rechazos ?? 0) < MAX_RECHAZOS)
+
 let enCurso: Promise<void> | null = null
+/** Alguien pidió mandar mientras ya se mandaba: al terminar, se da otra vuelta (con lo que haya entonces). */
+let otraVuelta = false
 
 /** Manda los que estén guardados, uno por uno. Nunca lanza. */
 export function enviarPendientes(c: ConfigPosthog | null, ms = 15000): Promise<void> {
   if (!c) return Promise.resolve()
-  if (enCurso) return enCurso
+  if (enCurso) {
+    otraVuelta = true
+    return enCurso
+  }
   enCurso = (async () => {
-    for (const e of leerPendientes()) {
-      if (sinRed()) return
-      await mandarConRespaldo(c, e, ms)
-    }
+    do {
+      otraVuelta = false
+      for (const e of porMandar()) {
+        if (sinRed()) return
+        // la caja pudo apartarlo mientras tanto
+        if (ocupados.has(e.uuid)) continue
+        ocupados.add(e.uuid)
+        try {
+          await mandarConRespaldo(c, e, ms)
+        } finally {
+          ocupados.delete(e.uuid)
+        }
+      }
+    } while (otraVuelta)
   })()
     .catch(() => undefined)
     .finally(() => {
@@ -144,18 +204,22 @@ export function enviarPendientes(c: ConfigPosthog | null, ms = 15000): Promise<v
 
 /**
  * Guarda y manda uno nuevo; dice la verdad de lo que pasó. El nuevo va primero, sin esperar a los de antes (que siguen
- * después, por su cuenta): así el aviso no tarda más de `ms`.
+ * después, por su cuenta): así el aviso no tarda más de `ms`. Mientras tanto, los reintentos no lo tocan.
  */
 export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms = 8000): Promise<Resultado> {
-  const guardado = guardarPendiente(e)
-  let llego = false
-  if (!sinRed()) llego = await mandarConRespaldo(c, e, ms).catch(() => false)
-  if (llego) {
+  apartar(e.uuid)
+  try {
+    const guardado = guardarPendiente(e)
+    let r: 'ok' | 'rechazo' | 'falla' = 'falla'
+    if (!sinRed()) r = await mandarConRespaldo(c, e, ms).catch((): 'falla' => 'falla')
+    if (r === 'ok') return 'enviado'
+    if (!guardado) return 'sin_guardar'
+    if (r === 'rechazo') return 'rechazado'
+    return sinRed() ? 'sin_internet' : 'pendiente'
+  } finally {
+    soltar(e.uuid)
     void enviarPendientes(c)
-    return 'enviado'
   }
-  if (!guardado) return 'sin_guardar'
-  return sinRed() ? 'sin_internet' : 'pendiente'
 }
 
 let vigilando = false
@@ -165,7 +229,7 @@ export function vigilarPendientes(c: ConfigPosthog | null): void {
   if (!c || vigilando || typeof window === 'undefined') return
   vigilando = true
   const intentar = () => {
-    if (leerPendientes().length > 0) void enviarPendientes(c)
+    if (porMandar().length > 0) void enviarPendientes(c)
   }
   try {
     window.addEventListener('online', intentar)

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { configPosthog, posthogListo, sesionActual, type Sesion } from '../analitica/posthog.ts'
 import { fechaLocal, tomarMomento, type Momento } from './contexto.ts'
 import { prepararFoto, tomarFoto, type Foto } from './foto.ts'
-import { enviarComentario, guardarPendiente, idNuevo, vigilarPendientes, type EventoComentario, type Resultado } from './pendientes.ts'
+import { apartar, enviarComentario, guardarPendiente, idNuevo, soltar, vigilarPendientes, type EventoComentario, type Resultado } from './pendientes.ts'
 import { guardar, leer } from '../estado/almacen.ts'
 
 /**
@@ -65,10 +65,15 @@ export function iniciarComentarios(): void {
 }
 
 /** Abre la caja. Lo que había en pantalla y la foto se toman aquí, antes de que la caja se vea. */
+/** El id del último comentario enviado: solo su resultado sale en el aviso (no el de uno anterior, que tardó más). */
+let ultimoEnvio: string | null = null
+
 export function abrirComentario(desde: 'mas' | 'barra' | 'dialogo'): void {
   if (!hayComentarios() || estado.abierta) return
   const momento = tomarMomento(desde)
   const foto = tomarFoto()
+  // el aviso de un comentario anterior ya no sale: la caja nueva es lo de ahora
+  ultimoEnvio = null
   cambiar({ abierta: true, momento, foto, sesion: {}, aviso: null })
   // la grabación, en este momento (si PostHog ya cargó; si no, al enviar)
   void posthogListo(0).then((p) => estado.momento === momento && cambiar({ sesion: sesionActual(p) }))
@@ -98,6 +103,7 @@ const TEXTOS: Record<Resultado | 'enviando', string> = {
   sin_internet: 'Sin internet: tu comentario se guardó y se enviará cuando haya internet.',
   pendiente: 'No se pudo enviar ahora: tu comentario se guardó y se enviará solo en cuanto se pueda.',
   sin_guardar: 'No se pudo enviar ni guardar en el teléfono: se seguirá intentando mientras la app esté abierta.',
+  rechazado: 'PostHog no aceptó tu comentario: se quedó guardado en el teléfono y se intentará otra vez.',
 }
 
 const zonaHoraria = () => {
@@ -154,7 +160,8 @@ export async function completarEvento(base: EventoComentario, foto: Promise<Foto
   const f: Foto = foto ? await Promise.race([foto, new Promise<Foto>((r) => setTimeout(() => r({ foto_estado: 'tardo_demasiado' }), 4000))]) : { foto_estado: 'no_se_tomo' }
   return {
     ...base,
-    distinct_id: sesion.distinct_id ?? base.distinct_id,
+    // el mismo de la copia ya guardada: si las dos llegaran, PostHog las junta por su id
+    distinct_id: base.distinct_id,
     properties: { ...base.properties, ...f, grabacion_url: sesion.grabacion_url, $session_id: sesion.session_id },
   }
 }
@@ -187,16 +194,21 @@ export async function enviar(texto: string): Promise<Resultado> {
       properties: { texto: t, abierto_en: momento.abierto_en, pantalla_ruta: momento.pantalla_ruta, pantalla_nombre: momento.pantalla_nombre, error_al_armar: String((err as Error)?.message ?? err).slice(0, 200), $process_person_profile: false },
     }
   }
-  guardarPendiente(base)
-  cerrarComentario()
-  cambiar({ aviso: { resultado: 'enviando', texto: TEXTOS.enviando } })
-  let resultado: Resultado
+  apartar(uuid)
+  ultimoEnvio = uuid
+  let resultado: Resultado = 'pendiente'
   try {
+    guardarPendiente(base)
+    cerrarComentario()
+    cambiar({ aviso: { resultado: 'enviando', texto: TEXTOS.enviando } })
     const completo = await completarEvento(base, foto, sesion).catch(() => base)
     resultado = await enviarComentario(c, completo)
   } catch {
     resultado = 'pendiente'
+  } finally {
+    soltar(uuid)
   }
-  cambiar({ aviso: { resultado, texto: TEXTOS[resultado] } })
+  // solo si sigue siendo lo de ahora: ni encima de una caja nueva ni en lugar del aviso de otro comentario
+  if (ultimoEnvio === uuid && !estado.abierta) cambiar({ aviso: { resultado, texto: TEXTOS[resultado] } })
   return resultado
 }
