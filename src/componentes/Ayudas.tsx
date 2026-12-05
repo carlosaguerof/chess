@@ -1,4 +1,5 @@
 import { guardar, leer } from '../estado/almacen.ts'
+import { marcarDialogo } from '../comentarios/dialogos.ts'
 
 /** Las ayudas de chess.com (T15), apagadas por defecto, desde un solo botón (N8). */
 export interface AjustesAyudas {
@@ -29,7 +30,7 @@ export function MenuAyudas(props: { ajustes: AjustesAyudas; onCambiar: (a: Ajust
     </label>
   )
   return (
-    <div className="dialogo-fondo" onClick={props.onCerrar}>
+    <div ref={marcarDialogo} className="dialogo-fondo" onClick={props.onCerrar}>
       <div className="dialogo" role="dialog" aria-modal="true" aria-label="Ayudas" onClick={(e) => e.stopPropagation()}>
         <h2>Ayudas</h2>
         {fila('barra', 'Barra de ventaja', 'Quién va ganando')}

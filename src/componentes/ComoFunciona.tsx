@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { IconoInfo } from './Iconos.tsx'
+import { marcarDialogo } from '../comentarios/dialogos.ts'
 
 /**
  * "Cómo funciona" (Nota 1 de los ajustes de la app, 2026-10-29): un ⓘ junto al título. Al tocarlo, un globito con un
@@ -116,7 +117,7 @@ function VentanaPasos({ explicacion, onCerrar }: { explicacion: Explicacion; onC
     return () => window.removeEventListener('keydown', tecla)
   }, [onCerrar])
   return createPortal(
-    <div className="dialogo-fondo" onClick={onCerrar} data-testid="como-funciona-fondo">
+    <div ref={marcarDialogo} className="dialogo-fondo" onClick={onCerrar} data-testid="como-funciona-fondo">
       <div className="dialogo como-funciona" role="dialog" aria-modal="true" aria-label={explicacion.titulo} onClick={(e) => e.stopPropagation()} data-testid="como-funciona" data-paso={i + 1}>
         <h2>{explicacion.titulo}</h2>
         <p className="como-funciona-paso" data-testid="como-funciona-paso">

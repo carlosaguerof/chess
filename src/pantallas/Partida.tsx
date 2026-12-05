@@ -34,6 +34,7 @@ import { BotonComentario } from '../componentes/Comentario.tsx'
 import { usePantallaParaComentario } from '../comentarios/contexto.ts'
 import { useCajaAbierta } from '../comentarios/caja.ts'
 import { mostrarSan } from '../ajedrez/mostrar.ts'
+import { marcarDialogo } from '../comentarios/dialogos.ts'
 
 const TITULO = { gane: '¡Ganaste!', perdi: 'Perdiste', tablas: 'Tablas' } as const
 
@@ -335,7 +336,7 @@ export function Partida() {
       )}
 
       {verAviso && resultado && (
-        <div className="dialogo-fondo">
+        <div ref={marcarDialogo} className="dialogo-fondo">
           <div className={`dialogo aviso-final ${resultado}`} role="dialog" aria-modal="true" aria-label="Fin de la partida" data-testid="aviso-final">
             <button type="button" className="cerrar" aria-label="Cerrar y ver el tablero" onClick={() => setAvisoCerrado(partida.id)}>
               <IconoCerrar />

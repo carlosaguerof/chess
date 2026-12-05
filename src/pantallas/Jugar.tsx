@@ -12,6 +12,7 @@ import { controlPorId } from '../reloj/reloj.ts'
 import { colorRecordado, empezarPartida, guardarColor, guardarOpciones, guardarTiempo, opcionesRecordadas, partidaEnCurso, tiempoRecordado } from '../partida/usePartidaBot.ts'
 import type { OpcionesPartida } from '../partida/modelo.ts'
 import { navegar } from '../ruta.ts'
+import { marcarDialogo } from '../comentarios/dialogos.ts'
 
 type Color = 'w' | 'azar' | 'b'
 
@@ -141,7 +142,7 @@ function HojaOpciones({ onCerrar }: { onCerrar: () => void }) {
   }
   return (
     <>
-      <div className="dialogo-fondo hoja-fondo" onClick={onCerrar}>
+      <div ref={marcarDialogo} className="dialogo-fondo hoja-fondo" onClick={onCerrar}>
         <div className="dialogo hoja" role="dialog" aria-modal="true" aria-label="Opciones" onClick={(e) => e.stopPropagation()}>
           <h2>Opciones</h2>
           <button type="button" className="fila-opcion" onClick={() => setEligiendoTiempo(true)} data-testid="elegir-tiempo">

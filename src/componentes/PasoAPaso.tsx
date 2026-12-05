@@ -8,6 +8,7 @@ import { posicion } from '../curso/textos.ts'
 import type { VerDelMomento } from '../curso/ver.ts'
 import type { PasoAPaso } from '../curso/tipos.ts'
 import { usePantallaParaComentario } from '../comentarios/contexto.ts'
+import { marcarDialogo } from '../comentarios/dialogos.ts'
 
 /** La última jugada de una línea, para el amarillo. */
 function ultimaDe(jugadas: string[]): [string, string] | undefined {
@@ -94,7 +95,7 @@ function VentanaPasoAPaso({ titulo, pa, inicio, orientacion, verQuePasa, onCerra
   // tablero baja un renglón en el paso que quita las piezas, que de todos modos cambia todo el tablero
 
   return createPortal(
-    <div className="dialogo-fondo" onClick={onCerrar} data-testid="paso-a-paso-fondo">
+    <div ref={marcarDialogo} className="dialogo-fondo" onClick={onCerrar} data-testid="paso-a-paso-fondo">
       <div className={`dialogo paso-a-paso ${verQuePasa ? 'ver-que-pasa' : ''}`} role="dialog" aria-modal="true" aria-label={`${titulo}, paso a paso`} onClick={(e) => e.stopPropagation()} data-testid="paso-a-paso" data-paso={i + 1}>
         <h2 data-testid="paso-a-paso-titulo">
           <Texto t={titulo} />
