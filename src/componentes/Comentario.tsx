@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { IconoCerrar, IconoComentario } from './Iconos.tsx'
-import { MAX_TEXTO, abrirComentario, cerrarComentario, enviar, hayComentarios, quitarAviso, useCaja } from '../comentarios/caja.ts'
+import { MAX_TEXTO, abrirComentario, anotarTexto, borradorGuardado, cerrarComentario, enCamino, enviar, hayComentarios, quitarAviso, useCaja } from '../comentarios/caja.ts'
+import { useHayDialogo } from '../comentarios/dialogos.ts'
 
 /**
  * "Enviar un comentario" (specs/ux.md): en las pantallas que cubren todo (la lección y la partida), un ícono gris en la
@@ -9,7 +10,8 @@ import { MAX_TEXTO, abrirComentario, cerrarComentario, enviar, hayComentarios, q
 export function BotonComentario() {
   if (!hayComentarios()) return null
   return (
-    <button type="button" className="salir boton-comentario" onClick={() => abrirComentario('barra')} aria-label="Enviar un comentario" title="Enviar un comentario" data-testid="abrir-comentario">
+    // fuera de la foto, como la caja y el aviso (data-comentario)
+    <button type="button" className="salir boton-comentario" data-comentario="" onClick={() => abrirComentario('barra')} aria-label="Enviar un comentario" title="Enviar un comentario" data-testid="abrir-comentario">
       <IconoComentario />
     </button>
   )
@@ -21,21 +23,8 @@ export function BotonComentario() {
  * adversarial, 2026-12-05). Fuera del diálogo, no se ve.
  */
 function BotonSobreDialogo() {
-  const [hay, setHay] = useState(false)
-  useEffect(() => {
-    let cuadro = 0
-    const revisar = () => {
-      cancelAnimationFrame(cuadro)
-      cuadro = requestAnimationFrame(() => setHay(!!document.querySelector('.dialogo-fondo:not([data-comentario])')))
-    }
-    const mira = new MutationObserver(revisar)
-    mira.observe(document.body, { childList: true, subtree: true })
-    revisar()
-    return () => {
-      cancelAnimationFrame(cuadro)
-      mira.disconnect()
-    }
-  }, [])
+  // los diálogos avisan al abrirse y al cerrarse (src/comentarios/dialogos.ts)
+  const hay = useHayDialogo()
   if (!hay) return null
   return (
     <button type="button" className="salir boton-comentario sobre-dialogo" data-comentario="" onClick={() => abrirComentario('dialogo')} aria-label="Enviar un comentario" title="Enviar un comentario" data-testid="abrir-comentario-dialogo">
@@ -58,7 +47,9 @@ export function CajaComentario() {
 }
 
 function Caja() {
-  const [texto, setTexto] = useState('')
+  // lo que quedó escrito al cambiar de pantalla con la caja abierta (specs/ux.md)
+  const [texto, setTexto] = useState(borradorGuardado)
+  useEffect(() => anotarTexto(texto), [texto])
   const [enviando, setEnviando] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
   const caja = useRef<HTMLDivElement>(null)
@@ -131,7 +122,7 @@ function Caja() {
  */
 function AvisoEnviado({ texto, resultado }: { texto: string; resultado: string }) {
   useEffect(() => {
-    if (resultado === 'enviando') return
+    if (enCamino(resultado as Parameters<typeof enCamino>[0])) return
     const t = setTimeout(quitarAviso, 5000)
     return () => clearTimeout(t)
   }, [texto, resultado])

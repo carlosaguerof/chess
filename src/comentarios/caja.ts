@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { configPosthog, posthogListo, sesionActual, type Sesion } from '../analitica/posthog.ts'
 import { fechaLocal, tomarMomento, type Momento } from './contexto.ts'
 import { prepararFoto, tomarFoto, type Foto } from './foto.ts'
-import { apartar, enviarComentario, guardarPendiente, idNuevo, soltar, vigilarPendientes, type EventoComentario, type Resultado } from './pendientes.ts'
+import { apartar, enviarComentario, guardarPendiente, idNuevo, soltar, tomar, vigilarPendientes, type EventoComentario, type Resultado } from './pendientes.ts'
 import { guardar, leer } from '../estado/almacen.ts'
 
 /**
@@ -15,10 +15,21 @@ export const hayComentarios = (): boolean => configPosthog() !== null
 
 export const MAX_TEXTO = 500
 
+/** Lo que dice el aviso: el resultado, o que se está mandando ("enviando", y "tardando" pasados 8 s). */
+export type EstadoAviso = Resultado | 'enviando' | 'tardando'
+
+/** Mientras se manda, el aviso no se va solo. */
+export const enCamino = (r: EstadoAviso | null | undefined): boolean => r === 'enviando' || r === 'tardando'
+
 export interface Aviso {
-  resultado: Resultado | 'enviando'
+  resultado: EstadoAviso
   texto: string
+  /** es de un comentario anterior: se queda sus 5 s, aunque mientras tanto llegue lo del último */
+  anterior?: boolean
 }
+
+/** A los cuántos ms de "Enviando…" el aviso dice que está tardando (el envío sigue). */
+export const AVISO_TARDANDO_MS = 8000
 
 interface Estado {
   abierta: boolean
@@ -52,51 +63,85 @@ export const useCajaAbierta = (): boolean => useCaja().abierta
 export function iniciarComentarios(): void {
   const c = configPosthog()
   if (!c) return
-  vigilarPendientes(c)
   try {
-    const despues = () => setTimeout(() => void prepararFoto(), 1500)
+    // lo pendiente sale después de que la app cargó, como PostHog: no compite con la primera pantalla
+    const despues = () => {
+      vigilarPendientes(c)
+      setTimeout(() => void prepararFoto(), 1500)
+    }
     if (document.readyState === 'complete') despues()
     else window.addEventListener('load', despues, { once: true })
-    // el aviso es de la pantalla donde se escribió: al cambiar de pantalla se va (no tapa la barra de la siguiente)
-    window.addEventListener('hashchange', () => estado.aviso && estado.aviso.resultado !== 'enviando' && quitarAviso())
+    window.addEventListener('hashchange', () => {
+      // Atrás (o deslizar en Safari) con la caja abierta: la caja era de la pantalla de antes; se cierra, y lo escrito
+      // se queda como borrador para la próxima vez que se abra (specs/ux.md)
+      if (estado.abierta) cerrarComentario(true)
+      // el aviso es de la pantalla donde se escribió: al cambiar de pantalla se va (no tapa la barra de la siguiente)
+      else if (estado.aviso && !enCamino(estado.aviso.resultado)) quitarAviso()
+    })
   } catch {
     /* la app sigue */
   }
 }
 
-/** Abre la caja. Lo que había en pantalla y la foto se toman aquí, antes de que la caja se vea. */
-/** El id del último comentario enviado: solo su resultado sale en el aviso (no el de uno anterior, que tardó más). */
+/** El id del último comentario enviado: su aviso es el que se ve. */
 let ultimoEnvio: string | null = null
 /**
- * Lo del último comentario que todavía no se ha visto: "enviando" mientras se manda, o su resultado si llegó con otra caja
- * abierta. Si esa caja se cierra sin enviar, sale.
+ * Lo del último comentario que todavía no se ha visto: "enviando" o "tardando" mientras se manda, o su resultado si
+ * llegó con otra caja abierta. Al cerrarse esa caja, sale.
  */
-let sinVer: Resultado | 'enviando' | null = null
+let sinVer: EstadoAviso | null = null
+/** El resultado de un comentario anterior que terminó mal mientras salía otro: se dice, no se pierde. */
+let anterior: Resultado | null = null
 
-const mostrar = (r: Resultado | 'enviando') => cambiar({ aviso: { resultado: r, texto: TEXTOS[r] } })
+const mostrar = (r: EstadoAviso, texto = TEXTOS[r], deAnterior = false) => cambiar({ aviso: { resultado: r, texto, anterior: deAnterior || undefined } })
 
+/** Pone el aviso que toca, si la caja está cerrada: primero lo malo de uno anterior, luego lo del último. */
+function refrescar(): void {
+  // nunca encima de la caja, ni en lugar del aviso de un anterior que todavía se lee (al irse, sale lo que siga)
+  if (estado.abierta || estado.aviso?.anterior) return
+  if (anterior) {
+    const r = anterior
+    anterior = null
+    mostrar(r, TEXTOS_ANTERIOR[r], true)
+    return
+  }
+  if (sinVer) {
+    mostrar(sinVer)
+    if (!enCamino(sinVer)) sinVer = null
+  }
+}
+
+/** Lo escrito en la caja abierta, y lo que quedó de borrador al cambiar de pantalla con ella abierta. */
+let textoEnCaja = ''
+let borrador = ''
+export const anotarTexto = (t: string): void => void (textoEnCaja = t)
+export const borradorGuardado = (): string => borrador
+
+/** Abre la caja. Lo que había en pantalla y la foto se toman aquí, antes de que la caja se vea. */
 export function abrirComentario(desde: 'mas' | 'barra' | 'dialogo'): void {
   if (!hayComentarios() || estado.abierta) return
   const momento = tomarMomento(desde)
   const foto = tomarFoto()
-  // el aviso de un comentario anterior no sale encima de la caja nueva (si se cierra sin enviar, regresa)
+  textoEnCaja = borrador
+  // ningún aviso encima de la caja (lo que no se vio, sale al cerrarla)
   cambiar({ abierta: true, momento, foto, sesion: {}, aviso: null })
   // la grabación, en este momento (si PostHog ya cargó; si no, al enviar)
   void posthogListo(0).then((p) => estado.momento === momento && cambiar({ sesion: sesionActual(p) }))
 }
 
-export function cerrarComentario(): void {
+/** Cierra la caja. Con `guardarBorrador` (al cambiar de pantalla), lo escrito se queda para la próxima vez. */
+export function cerrarComentario(guardarBorrador = false): void {
   if (!estado.abierta) return
+  borrador = guardarBorrador && textoEnCaja.trim() ? textoEnCaja : ''
+  textoEnCaja = ''
   cambiar({ abierta: false, momento: null, foto: null, sesion: {} })
-  // lo del comentario anterior que no se vio por tener la caja abierta: "enviando", o cómo le fue
-  if (sinVer) {
-    mostrar(sinVer)
-    if (sinVer !== 'enviando') sinVer = null
-  }
+  refrescar()
 }
 
 export function quitarAviso(): void {
   cambiar({ aviso: null })
+  // si algo sigue en camino, o hay algo que no se ha visto, sale
+  refrescar()
 }
 
 /** Quien comenta, si PostHog no cargó: un id propio, guardado en el teléfono. */
@@ -109,13 +154,25 @@ function idPropio(): string {
   return id
 }
 
-const TEXTOS: Record<Resultado | 'enviando', string> = {
+const TEXTOS: Record<EstadoAviso, string> = {
   enviando: 'Enviando tu comentario…',
   enviado: 'Comentario enviado.',
   sin_internet: 'Sin internet: tu comentario se guardó y se enviará cuando haya internet.',
   pendiente: 'No se pudo enviar ahora: tu comentario se guardó y se enviará solo en cuanto se pueda.',
   sin_guardar: 'No se pudo enviar ni guardar en el teléfono: se seguirá intentando mientras la app esté abierta.',
   rechazado: 'PostHog no aceptó tu comentario: se quedó guardado en el teléfono y se intentará unas veces más.',
+  rechazado_final: 'PostHog no aceptó tu comentario: se quedó guardado en el teléfono y se volverá a intentar con la próxima versión de la app.',
+  tardando: 'Está tardando: tu comentario ya está guardado en el teléfono y sigue enviándose.',
+}
+
+/** De un comentario anterior, que terminó mal mientras salía otro. */
+const TEXTOS_ANTERIOR: Record<Resultado, string> = {
+  enviado: 'Tu comentario anterior llegó.',
+  sin_internet: 'Tu comentario anterior no se pudo enviar (sin internet): se guardó y se enviará cuando haya internet.',
+  pendiente: 'Tu comentario anterior no se pudo enviar todavía: se guardó y se enviará solo en cuanto se pueda.',
+  sin_guardar: 'Tu comentario anterior no se pudo enviar ni guardar en el teléfono: se seguirá intentando mientras la app esté abierta.',
+  rechazado: 'PostHog no aceptó tu comentario anterior: se quedó guardado en el teléfono y se intentará unas veces más.',
+  rechazado_final: 'PostHog no aceptó tu comentario anterior: se quedó guardado en el teléfono y se volverá a intentar con la próxima versión de la app.',
 }
 
 const zonaHoraria = () => {
@@ -210,8 +267,15 @@ export async function enviar(texto: string): Promise<Resultado> {
   ultimoEnvio = uuid
   sinVer = 'enviando'
   let resultado: Resultado = 'pendiente'
+  // si PostHog tarda, el aviso lo dice (el envío sigue: no se corta, y nadie más lo toca mientras)
+  const reloj = setTimeout(() => {
+    if (ultimoEnvio !== uuid || sinVer !== 'enviando') return
+    sinVer = 'tardando'
+    if (estado.aviso?.resultado === 'enviando') mostrar('tardando')
+  }, AVISO_TARDANDO_MS)
   try {
-    guardarPendiente(base)
+    // marcado como de esta pestaña: otra pestaña no lo manda a medias
+    guardarPendiente(tomar(base))
     cerrarComentario() // muestra "Enviando tu comentario…"
     // la copia completa es la 1: al llegar, se lleva también la 0 que se guardó al tocar "Enviar"
     const completo = { ...(await completarEvento(base, foto, sesion).catch(() => base)), copia: 1 }
@@ -219,15 +283,17 @@ export async function enviar(texto: string): Promise<Resultado> {
   } catch {
     resultado = 'pendiente'
   } finally {
+    clearTimeout(reloj)
     soltar(uuid)
   }
-  // solo si sigue siendo el último comentario (no en lugar del aviso de otro), y nunca encima de una caja abierta
   if (ultimoEnvio === uuid) {
-    if (estado.abierta) sinVer = resultado
-    else {
-      sinVer = null
-      mostrar(resultado)
-    }
+    // el último: su resultado, nunca encima de una caja abierta (sale al cerrarla)
+    sinVer = resultado
+    refrescar()
+  } else if (resultado !== 'enviado') {
+    // uno anterior que terminó mal mientras salía otro: se dice
+    anterior = resultado
+    refrescar()
   }
   return resultado
 }

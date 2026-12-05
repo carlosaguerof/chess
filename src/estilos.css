@@ -562,8 +562,9 @@ button.enlace { background: none; border: 0; cursor: pointer; width: 100%; }
 @media (min-width: 900px) { .comentario-fondo { align-items: center; padding-top: 16px; } }
 /* el aviso de qué pasó al enviar: arriba, encima de todo, y se va solo */
 .aviso-comentario { position: fixed; z-index: 70; top: calc(12px + var(--seguro-arriba)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 32px), 420px); background: var(--fondo-panel-2); color: var(--texto); border-left: 4px solid var(--acento); border-radius: var(--radio); padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); font-weight: 600; line-height: 1.35; pointer-events: none; }
-.aviso-comentario.sin_internet, .aviso-comentario.pendiente, .aviso-comentario.sin_guardar { border-left-color: #e0b04c; }
-.aviso-comentario.enviando { border-left-color: var(--texto-apagado, #8b8987); }
+/* lo que no llegó (todavía): el color de cuidado; nunca el verde de "enviado" */
+.aviso-comentario.sin_internet, .aviso-comentario.pendiente, .aviso-comentario.sin_guardar, .aviso-comentario.rechazado, .aviso-comentario.rechazado_final { border-left-color: #e0b04c; }
+.aviso-comentario.enviando, .aviso-comentario.tardando { border-left-color: var(--texto-apagado, #8b8987); }
 /* con un diálogo abierto, el ícono sale arriba a la derecha, encima de lo oscuro (specs/ux.md, "Enviar un comentario") */
 .boton-comentario.sobre-dialogo { position: fixed; z-index: 55; top: calc(6px + var(--seguro-arriba)); right: 6px; }
 .boton-comentario.sobre-dialogo svg { width: 22px; height: 22px; }
