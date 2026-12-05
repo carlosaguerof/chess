@@ -8,6 +8,15 @@
 - `npm run publicar` construye con la ruta base `/chess/` (`npm run build:pages` → `dist-pages/`) y sube el sitio construido a la rama **`gh-pages`** como un commit encima del anterior, con un push normal (nunca forzado). `npm run publicar -- --prueba` lista lo que subiría sin subir nada. Script: `scripts/publicar.mjs`.
 - Pages sirve la rama `gh-pages` desde la raíz.
 
+## La llave de PostHog
+
+Desde la vuelta 5 (`specs/analitica.md`).
+- **Vive en `vite.config.ts`** (`POSTHOG_LLAVE`, con el servidor y el número del proyecto). Entra al build solo con `mode === 'production'` (`npm run build`, `npm run build:pages` y `npm run publicar`), como `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN`, `VITE_PUBLIC_POSTHOG_HOST` y `VITE_PUBLIC_POSTHOG_PROJECT_ID`. Así `npm run publicar` la trae desde cualquier Mac, sin un archivo que solo exista en una.
+- **Es pública por diseño:** la llave `phc_…` de un proyecto solo sirve para mandarle eventos, y queda en la página de todos modos. La personal de la API de PostHog sí es secreta y no se usa aquí.
+- **No va en `.env.production`:** `.env*` está en `.gitignore` (no llegaría a otra Mac) y en las reglas de Carlos un `.env*` es secreto.
+- Para cambiarla, o para un build sin medir nada: la variable de entorno gana (`VITE_PUBLIC_POSTHOG_PROJECT_TOKEN= npm run build:pages` la deja vacía, y sin llave no se mide nada).
+- `npm run dev` no la trae: lo de desarrollo y las pruebas no le mandan nada a PostHog.
+
 ## Cuándo
 
 - Solo con **`npm test` y `npm run e2e` en verde**, y solo si `gh repo view carlosaguerof/chess --json visibility` dice `PUBLIC` (el script lo revisa).
@@ -17,7 +26,7 @@
 ## Comprobación después de publicar
 
 1. `curl -sI https://carlosaguerof.github.io/chess/` da 200, y el `.wasm` del motor sale como `application/wasm`.
-2. **Playwright contra la página publicada corre en GitHub,** con `.github/workflows/pagina-publicada.yml`, los dos perfiles: `npm run e2e:pages` (`playwright.publicado.config.ts`) con `SITIO=https://carlosaguerof.github.io/chess/`, y el iPhone en WebKit, que en la Air no se corre. Abre la app y el bot juega; y sin internet la app carga y el bot juega (service worker). Se lanza a mano después de publicar (`AGENTS.md`), prueba la página con las pruebas de `main`, no hace commits ni publica nada, y deja `test-results-publicado/` en un artefacto de 14 días. **Esas pruebas no corren con `npm test` ni con `npm run e2e`:** al cambiar algo que la app lista (tarjetas, conteos), se busca también en `tests/publicado/`, antes de publicar. Si solo cae una prueba de esa carpeta y el `trace` muestra que la página está bien, se corrige la prueba y no se vuelve a publicar.
+2. **Playwright contra la página publicada corre en GitHub,** con `.github/workflows/pagina-publicada.yml`, los dos perfiles: `npm run e2e:pages` (`playwright.publicado.config.ts`) con `SITIO=https://carlosaguerof.github.io/chess/`, y el iPhone en WebKit, que en la Air no se corre. Abre la app y el bot juega; y sin internet la app carga y el bot juega (service worker). Se lanza a mano después de publicar (`AGENTS.md`), prueba la página con las pruebas de `main`, no hace commits ni publica nada, y deja `test-results-publicado/` en un artefacto de 14 días. **Esas pruebas no corren con `npm test` ni con `npm run e2e`:** al cambiar algo que la app lista (tarjetas, conteos), se busca también en `tests/publicado/`, antes de publicar. Si solo cae una prueba de esa carpeta y el `trace` muestra que la página está bien, se corrige la prueba y no se vuelve a publicar. **Esas pruebas no le mandan nada a PostHog,** aunque la página trae su llave: cada una importa `test` de `tests/publicado/_prueba.ts`, que corta las peticiones a PostHog y falla si la app intentó alguna (`specs/analitica.md`). Una prueba nueva en esa carpeta importa de ahí, no de `@playwright/test`.
 
 ## Licencia (GPL)
 

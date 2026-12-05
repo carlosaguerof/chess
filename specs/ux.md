@@ -81,3 +81,19 @@ Decidido por Carlos el 2026-10-28 (punto 5 de los ajustes de la app). En Más �
 ## Respaldo (Ajustes)
 
 Decidido por Carlos el 2026-10-29 (opción A del punto 4). Exportar e Importar juntos, en Ajustes → "Respaldo", con tres frases: el avance vive solo en esta app, en este teléfono, sin nube; Exportar guarda todo en un archivo (a iCloud Drive o a Archivos); Importar lo carga de vuelta (después de borrar la app, en un teléfono nuevo o para pasar el avance de Safari a la app instalada). **Importar reemplaza:** antes pregunta y dice qué trae el archivo (N5); un archivo ajeno dice qué pasó, sin preguntar (N9). Abierta como app, Exportar ofrece compartir el archivo si el teléfono puede; si no, lo descarga. Código: `src/componentes/SeccionRespaldo.tsx`, `src/estado/respaldo.ts`.
+
+## "Enviar un comentario"
+
+Desde la vuelta 5 (2026-12-05; Carlos: "Que en cualquier momento pueda mandar un comentario de feedback y se quede registrado en que exacto momento lo puse"). Lo que queda con cada comentario y a dónde va: `specs/analitica.md`.
+
+1. **Dónde se abre, sin un botón nuevo que compita con la acción principal** (Pantalla limpia, regla 1):
+   - **Con la barra de abajo** (Inicio, Jugar, Aprender, la página de un curso, el Repaso, Refuerza, Ajustes…): **Más → "Enviar un comentario"**, el último del menú, separado por una línea. Dos toques.
+   - **En la lección del curso, la lección de práctica y la partida** (cubren toda la pantalla, sin barra de abajo): **un ícono gris de globo de diálogo arriba a la derecha**, del color de "salir", sin texto. Un toque. Ahí no hay "Más", y el menú de ayudas de la partida es de la partida, no de la app. Es del tamaño de "salir" y del mismo gris, para no competir con el tablero ni con los botones de abajo.
+   - **Con un diálogo abierto** (el paso a paso, las ayudas o el fin de la partida, una confirmación, las opciones de Jugar): la barra de arriba y "Más" quedan debajo de lo oscuro, así que el mismo ícono gris sale **arriba a la derecha, encima de lo oscuro**. Un toque, y el comentario dice qué diálogo era. Al cerrar el diálogo, se va.
+   - Capturas: `iterations/v5/capturas/comentarios/` (`escritorio/` a 1440, `chromium-390/` y `iphone/` a 390).
+2. **La caja se abre encima,** sin cambiar de pantalla: "Enviar un comentario", la línea "Se guarda junto con lo que tenías en pantalla.", el cuadro "¿Qué viste?" con su contador (hasta 500), el botón verde "Enviar" (gris hasta que hay texto) y la X. En el teléfono va arriba, para que el teclado no tape "Enviar"; en la computadora, al centro.
+3. **Cerrar:** la X, Esc, o tocar afuera si el cuadro está vacío (con texto, tocar afuera no lo borra). Esc cierra solo la caja: el diálogo de abajo sigue. Al cerrar o enviar se queda todo donde estaba: la lección en su jugada, la partida en su posición, el paso a paso en su paso. Al tocar "Enviar", la caja se cierra de una vez: no se espera a que llegue.
+4. **La partida y las lecciones se detienen con la caja abierta:** el reloj no corre, el bot no juega y el rival de la lección no contesta, como al salir de la app. Al cerrar la caja siguen. Un comentario no cuesta tiempo de la partida.
+5. **El aviso, arriba:** "Enviando tu comentario…" y luego, 5 segundos, "Comentario enviado." o, si no llegó, que se guardó y se enviará solo (borde ámbar). Nunca dice "enviado" si no llegó. No recibe toques (lo de debajo sigue funcionando) y se va al cambiar de pantalla.
+6. **Sin la llave de PostHog no aparece** (ni en Más ni el ícono): no se ofrece lo que no puede llegar.
+7. Código: `src/componentes/Comentario.tsx`, `src/comentarios/`. Pruebas: `tests/e2e/comentarios.spec.ts`.
