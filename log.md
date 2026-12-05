@@ -1059,3 +1059,30 @@ Tres subagentes nuevos, uno tras otro, revisaron los textos, las marcas, los pla
 - **Cómo se comprobó:** `npm test` y `npm run build` en verde; pruebas nuevas con un PostHog de mentira (`tests/e2e/comentarios.spec.ts`, `tests/unit/comentarios.test.ts`): desde Inicio, la página de un curso, el paso a paso, una lección a media línea y una partida; sin internet (también tras cerrar la app); con PostHog caído; sin llave. `tests/publicado/` corta y cuenta cualquier petición a PostHog. Una sola prueba real desde `localhost` (autorizada por el orchestrator): el comentario llegó completo, con su foto y ligado a una grabación que sí quedó en el proyecto. Un pase adversarial con un subagente nuevo (2 hallazgos graves y 7 medianos, corregidos los que dejaban perder un comentario o no dejaban comentar). La corrida completa en GitHub, sobre la punta: en el reporte.
 - **Quién:** Carlos (lo que pide y que no espere la ventana); el orchestrator ("Air - chess") creó el proyecto de PostHog y escribió la corrida; el worker decidió dónde va la llave, dónde se abre en cada pantalla, que la partida se detenga con la caja abierta, la foto y la cola de pendientes, y con el pase, lo corregido.
 - **Dónde:** la rama `feat/posthog-comentarios`; las reglas, `specs/analitica.md` (nuevo), `specs/ux.md` ("Enviar un comentario") y `specs/publicacion.md` ("La llave de PostHog"); el código, `src/analitica/`, `src/comentarios/` y `src/componentes/Comentario.tsx`; las capturas, `iterations/v5/capturas/comentarios/`; las palabras de Carlos, `iterations/v5/feedback.md`; lo aprendido, `iterations/v5/learning.md` n.º 19 a 24; el instructivo, `00_corridas/chess/2026-12-05_PROMPT_posthog-y-comentarios.md`; el reporte, `00_corridas/chess/2026-12-05_REPORTE_posthog-y-comentarios.md`.
+
+## [2026-12-05] cambio | PostHog y "Enviar un comentario": la ronda de correcciones de su revisión
+
+- **Qué cambió:**
+  1. **Un comentario sale una vez y no pierde su foto.** Mientras la caja lo arma y lo manda, los reintentos de fondo no lo tocan. Cada copia lleva su número, y al llegar una se borran las guardadas con número igual o menor (`9438f20`, `c8b5423`).
+  2. **La cola no deja sin espacio al avance.** Su tope baja de 1.2 M a 250 000 caracteres (`9438f20`).
+  3. **Solo un 413 quita la foto.** Otro rechazo se cuenta, se espacia 25 s y a los 5 se deja de intentar. El aviso lo dice (`9438f20`, `c8b5423`).
+  4. **La foto y el aviso.** La foto nunca muestra el aviso, y `foto_tarde_ms` dice si se tomó tarde. El aviso de un comentario anterior no sale encima de la caja siguiente ni en lugar de su aviso; si esa caja se cierra sin enviar, sí sale (`9438f20`, `c8b5423`).
+  5. **El paso a la vista, como dato** en La idea, La estructura, el Repaso, Errores y trampas y el paso a paso (`ecc5986`).
+  6. **`npm run casa` construye sin la llave** (`e3c4892`).
+  7. **Lo escrito.** "Código fuente y licencias" dice que la app mide su uso y graba las visitas. `specs/analitica.md` suma la llave en cualquier build de producción, los campos tapados en la grabación y que los comentarios son texto de cualquiera. `AGENTS.md` dice cuál es la única llave (`3d8518e`).
+- **Por qué:** la revisión de dos capas (`00_corridas/chess/2026-12-05_REVISION_posthog-y-comentarios.md`). El evaluator dijo "entra así", y la revisión de código encontró dos cosas de peso: un comentario podía llegar dos veces o perder su foto, y la cola podía quitarle espacio al avance, que se guarda sin avisar si falla. El orchestrator pidió corregirlas, con los detalles, en la nota 3 del instructivo.
+- **Lo escogido:**
+  - En el punto 2, **bajar el tope, no mover la cola a IndexedDB.** Es un cambio chico que se prueba en Node, y una foto que no cabe deja su comentario completo, con el texto.
+  - En el punto 6, **`casa` va sin llave, no se marca `.local` como interno.** Así no le llega nada a PostHog, ni siquiera marcado, y no hay que tocar el filtro del proyecto.
+- **Cómo se comprobó:**
+  - `npm test`: 1250 pasan y 274 se saltan. `npm run build` trae la llave, y el build de `casa` no.
+  - Playwright en Chromium, en la Air, con el candado. La suite completa dio 287 pasan, 36 se saltan y 1 falla: una prueba de tiempo (casilla marcada en 130.8 ms contra 100), corrida mientras el pase adversarial usaba la máquina; sola, pasó. Después del pase se corrieron sus archivos.
+  - Cada prueba nueva se corrió también con su arreglo quitado, y falló.
+  - Un pase adversarial con un subagente nuevo, solo sobre lo cambiado. Encontró 4 cosas; las 4 quedaron corregidas en `c8b5423`, con su prueba.
+  - La corrida completa en GitHub, sobre la punta: en el reporte. No se mandó nada al PostHog real.
+- **Quién:** el orchestrator ("Air - chess") pidió la ronda y escogió la línea en "Código fuente y licencias" (la opción B del evaluator). El worker escogió cómo corregir el punto 2 y el punto 6.
+- **Dónde:**
+  - La rama `feat/posthog-comentarios`.
+  - Las reglas: `specs/analitica.md`, `specs/ux.md` ("Enviar un comentario") y `specs/publicacion.md`.
+  - Lo aprendido: `iterations/v5/learning.md`, n.º 25 a 29.
+  - El reporte: `00_corridas/chess/2026-12-05_REPORTE-correcciones_posthog-y-comentarios.md`.
