@@ -21,13 +21,15 @@ export type DatosPantalla = Record<string, string | number | boolean | null | un
  * Lo que dice cada parte de la pantalla, en el orden en que aparecieron: la pantalla y, encima, lo que se abra sobre
  * ella (el paso a paso dice en qué paso va). Al juntarse, lo de encima gana.
  */
-const capas = new Map<object, DatosPantalla>()
+const capas = new Map<{ orden: number }, DatosPantalla>()
+/** El orden de pintada: la pantalla se pinta antes que lo que abre encima (sus efectos corren al revés, por eso no se usan). */
+let pintadas = 0
 
 /**
  * Una pantalla (o un diálogo) con algo que contar lo deja aquí en cada pintada. Al irse, lo quita.
  */
 export function usePantallaParaComentario(datos: DatosPantalla): void {
-  const [clave] = useState(() => ({}))
+  const [clave] = useState(() => ({ orden: pintadas++ }))
   useEffect(() => {
     capas.set(clave, datos)
   })
@@ -36,7 +38,8 @@ export function usePantallaParaComentario(datos: DatosPantalla): void {
 
 /** Todo lo que dicen las partes de la pantalla en este momento. */
 export function datosDeLaPantalla(): DatosPantalla {
-  return Object.assign({}, ...capas.values()) as DatosPantalla
+  const orden = [...capas.entries()].sort(([a], [b]) => a.orden - b.orden).map(([, d]) => d)
+  return Object.assign({}, ...orden) as DatosPantalla
 }
 
 /** El nombre de la pantalla, como lo ve Carlos, según su dirección. */

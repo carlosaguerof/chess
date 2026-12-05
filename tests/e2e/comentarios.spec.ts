@@ -318,7 +318,12 @@ test.describe('con PostHog (de mentira)', () => {
       expect(await aviso(page).count(), 'ningún aviso encima de la caja abierta').toBe(0)
       await page.waitForTimeout(250)
     }
+    // si esa caja se cierra sin enviar, el resultado del primero sí sale (no se pierde)
+    await page.getByTestId('cerrar-comentario').click()
+    await expect(caja(page)).toBeHidden()
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'enviado')
     f.modo = 'ok'
+    await abrirDesdeMas(page)
     await escribirYEnviar(page, 'Segundo.')
     await expect(aviso(page)).toHaveAttribute('data-resultado', 'enviado')
     expect(f.comentarios.map((e) => e.properties.texto)).toEqual(['Primero, lento.', 'Segundo.'])
@@ -334,7 +339,9 @@ test.describe('con PostHog (de mentira)', () => {
     const guardado = await page.evaluate(() => JSON.parse(localStorage.getItem('ajedrez.v1.comentarios-pendientes') ?? '[]'))
     expect(guardado).toHaveLength(1)
     expect(guardado[0].properties.texto).toBe('Me rechazan.')
-    expect(guardado[0].properties.foto_estado).not.toBe('no_cupo_en_posthog')
+    expect(guardado[0].properties.foto_estado).toBe('ok')
+    expect(String(guardado[0].properties.foto)).toMatch(/^data:image\/jpeg;base64,/)
+    expect(guardado[0].rechazos).toBe(1)
   })
 
   test('"Código fuente y licencias" dice que la app mide su uso y graba las visitas', async ({ page }) => {

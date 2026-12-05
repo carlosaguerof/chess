@@ -28,6 +28,13 @@ export interface EventoComentario {
   properties: Record<string, unknown>
   /** cuántas veces PostHog lo rechazó (no se manda): a las `MAX_RECHAZOS`, se deja de intentar y se queda guardado */
   rechazos?: number
+  /** cuándo fue el último rechazo (ms; no se manda): el siguiente intento espera `ESPERA_RECHAZO` */
+  rechazado_en?: number
+  /**
+   * Qué copia es (no se manda): 0 la que se guarda al tocar "Enviar", 1 la completa, con la foto. Quitarle la foto no
+   * cambia el número. Al llegar una copia, se borran las guardadas del mismo comentario con número igual o menor.
+   */
+  copia?: number
 }
 
 /**
@@ -45,6 +52,9 @@ export const MAX_GUARDADO = 250_000
 
 /** A los cuántos rechazos (que no son por tamaño) se deja de intentar. */
 export const MAX_RECHAZOS = 5
+
+/** Entre un rechazo y el siguiente intento, al menos esto (ms): así los 5 intentos duran unos minutos, no un instante. */
+export const ESPERA_RECHAZO = 25_000
 
 /** Los que la caja está armando o mandando: los reintentos de fondo no los tocan. */
 const ocupados = new Set<string>()
@@ -68,8 +78,14 @@ function leerGuardados(): EventoComentario[] {
 /** Los que no se pudieron guardar en el teléfono: siguen aquí mientras la app esté abierta. */
 let enMemoria: EventoComentario[] = []
 
+const numero = (e: EventoComentario): number => e.copia ?? 0
+
+/** Lo guardado y, si la memoria tiene una copia más completa de alguno (no cupo en el teléfono), esa. */
 export const leerPendientes = (): EventoComentario[] => {
-  const g = leerGuardados()
+  const g = leerGuardados().map((x) => {
+    const m = enMemoria.find((y) => y.uuid === x.uuid)
+    return m && numero(m) > numero(x) ? m : x
+  })
   return [...g, ...enMemoria.filter((m) => !g.some((x) => x.uuid === m.uuid))]
 }
 
@@ -96,21 +112,22 @@ function escribir(lista: EventoComentario[]): boolean {
 
 /** Guarda (o reemplaza) el comentario. Es lo primero que pasa al tocar Enviar. Dice si quedó en el teléfono. */
 export function guardarPendiente(e: EventoComentario): boolean {
-  const ok = escribir([...leerGuardados().filter((x) => x.uuid !== e.uuid), e])
+  // si ya estaba, se queda en su lugar (no pasa a ser el más nuevo: las fotos se quitan de los más viejos)
+  const g = leerGuardados()
+  const ok = escribir(g.some((x) => x.uuid === e.uuid) ? g.map((x) => (x.uuid === e.uuid ? e : x)) : [...g, e])
   enMemoria = enMemoria.filter((x) => x.uuid !== e.uuid)
   if (!ok) enMemoria.push(e)
   return ok
 }
 
-/** La misma copia: mismo id, mismo contenido (sin contar los rechazos). */
-const igual = (a: EventoComentario, b: EventoComentario): boolean =>
-  a.uuid === b.uuid && a.distinct_id === b.distinct_id && a.timestamp === b.timestamp && JSON.stringify(a.properties) === JSON.stringify(b.properties)
+/** Una copia que ya no hace falta si `llego` llegó: del mismo comentario y no más completa (con o sin su foto). */
+const cubierta = (x: EventoComentario, llego: EventoComentario): boolean => x.uuid === llego.uuid && numero(x) <= numero(llego)
 
-/** Quita la copia que llegó. Si lo guardado ya es otra (más completa), se queda: nunca se borra lo que no llegó. */
+/** Quita lo que la copia que llegó ya cubre. Si lo guardado es una copia más completa, se queda: nunca se borra lo que no llegó. */
 function quitar(llego: EventoComentario): void {
-  enMemoria = enMemoria.filter((x) => !igual(x, llego))
+  enMemoria = enMemoria.filter((x) => !cubierta(x, llego))
   const g = leerGuardados()
-  if (g.some((x) => igual(x, llego))) escribir(g.filter((x) => !igual(x, llego)))
+  if (g.some((x) => cubierta(x, llego))) escribir(g.filter((x) => !cubierta(x, llego)))
 }
 
 const sinRed = () => typeof navigator !== 'undefined' && navigator.onLine === false
@@ -157,16 +174,17 @@ async function mandarConRespaldo(c: ConfigPosthog, e: EventoComentario, ms: numb
     return 'ok'
   }
   if (r === 'rechazo' || r === 'grande') {
-    const contado = { ...actual, rechazos: (actual.rechazos ?? 0) + 1 }
-    // solo si lo guardado sigue siendo esta copia: no se pisa una más nueva
-    if (leerPendientes().some((x) => igual(x, actual))) guardarPendiente(contado)
+    // se cuenta sobre lo guardado (con o sin su foto), si sigue siendo esta copia o una menos completa: no se pisa una más nueva
+    const g = leerPendientes().find((x) => cubierta(x, actual))
+    if (g) guardarPendiente({ ...g, rechazos: (g.rechazos ?? 0) + 1, rechazado_en: Date.now() })
     return 'rechazo'
   }
   return 'falla'
 }
 
 /** Los que todavía se reintentan: ni los que la caja está mandando, ni los que PostHog ya rechazó varias veces. */
-const porMandar = (): EventoComentario[] => leerPendientes().filter((e) => !ocupados.has(e.uuid) && (e.rechazos ?? 0) < MAX_RECHAZOS)
+const porMandar = (): EventoComentario[] =>
+  leerPendientes().filter((e) => !ocupados.has(e.uuid) && (e.rechazos ?? 0) < MAX_RECHAZOS && Date.now() - (e.rechazado_en ?? 0) >= ESPERA_RECHAZO)
 
 let enCurso: Promise<void> | null = null
 /** Alguien pidió mandar mientras ya se mandaba: al terminar, se da otra vuelta (con lo que haya entonces). */
@@ -209,7 +227,8 @@ export function enviarPendientes(c: ConfigPosthog | null, ms = 15000): Promise<v
 export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms = 8000): Promise<Resultado> {
   apartar(e.uuid)
   try {
-    const guardado = guardarPendiente(e)
+    // si la copia completa no cupo, la que se guardó al tocar "Enviar" sí está: el texto no se pierde
+    const guardado = guardarPendiente(e) || leerGuardados().some((x) => x.uuid === e.uuid)
     let r: 'ok' | 'rechazo' | 'falla' = 'falla'
     if (!sinRed()) r = await mandarConRespaldo(c, e, ms).catch((): 'falla' => 'falla')
     if (r === 'ok') return 'enviado'

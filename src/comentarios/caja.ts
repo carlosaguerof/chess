@@ -67,20 +67,32 @@ export function iniciarComentarios(): void {
 /** Abre la caja. Lo que había en pantalla y la foto se toman aquí, antes de que la caja se vea. */
 /** El id del último comentario enviado: solo su resultado sale en el aviso (no el de uno anterior, que tardó más). */
 let ultimoEnvio: string | null = null
+/**
+ * Lo del último comentario que todavía no se ha visto: "enviando" mientras se manda, o su resultado si llegó con otra caja
+ * abierta. Si esa caja se cierra sin enviar, sale.
+ */
+let sinVer: Resultado | 'enviando' | null = null
+
+const mostrar = (r: Resultado | 'enviando') => cambiar({ aviso: { resultado: r, texto: TEXTOS[r] } })
 
 export function abrirComentario(desde: 'mas' | 'barra' | 'dialogo'): void {
   if (!hayComentarios() || estado.abierta) return
   const momento = tomarMomento(desde)
   const foto = tomarFoto()
-  // el aviso de un comentario anterior ya no sale: la caja nueva es lo de ahora
-  ultimoEnvio = null
+  // el aviso de un comentario anterior no sale encima de la caja nueva (si se cierra sin enviar, regresa)
   cambiar({ abierta: true, momento, foto, sesion: {}, aviso: null })
   // la grabación, en este momento (si PostHog ya cargó; si no, al enviar)
   void posthogListo(0).then((p) => estado.momento === momento && cambiar({ sesion: sesionActual(p) }))
 }
 
 export function cerrarComentario(): void {
+  if (!estado.abierta) return
   cambiar({ abierta: false, momento: null, foto: null, sesion: {} })
+  // lo del comentario anterior que no se vio por tener la caja abierta: "enviando", o cómo le fue
+  if (sinVer) {
+    mostrar(sinVer)
+    if (sinVer !== 'enviando') sinVer = null
+  }
 }
 
 export function quitarAviso(): void {
@@ -103,7 +115,7 @@ const TEXTOS: Record<Resultado | 'enviando', string> = {
   sin_internet: 'Sin internet: tu comentario se guardó y se enviará cuando haya internet.',
   pendiente: 'No se pudo enviar ahora: tu comentario se guardó y se enviará solo en cuanto se pueda.',
   sin_guardar: 'No se pudo enviar ni guardar en el teléfono: se seguirá intentando mientras la app esté abierta.',
-  rechazado: 'PostHog no aceptó tu comentario: se quedó guardado en el teléfono y se intentará otra vez.',
+  rechazado: 'PostHog no aceptó tu comentario: se quedó guardado en el teléfono y se intentará unas veces más.',
 }
 
 const zonaHoraria = () => {
@@ -196,19 +208,26 @@ export async function enviar(texto: string): Promise<Resultado> {
   }
   apartar(uuid)
   ultimoEnvio = uuid
+  sinVer = 'enviando'
   let resultado: Resultado = 'pendiente'
   try {
     guardarPendiente(base)
-    cerrarComentario()
-    cambiar({ aviso: { resultado: 'enviando', texto: TEXTOS.enviando } })
-    const completo = await completarEvento(base, foto, sesion).catch(() => base)
+    cerrarComentario() // muestra "Enviando tu comentario…"
+    // la copia completa es la 1: al llegar, se lleva también la 0 que se guardó al tocar "Enviar"
+    const completo = { ...(await completarEvento(base, foto, sesion).catch(() => base)), copia: 1 }
     resultado = await enviarComentario(c, completo)
   } catch {
     resultado = 'pendiente'
   } finally {
     soltar(uuid)
   }
-  // solo si sigue siendo lo de ahora: ni encima de una caja nueva ni en lugar del aviso de otro comentario
-  if (ultimoEnvio === uuid && !estado.abierta) cambiar({ aviso: { resultado, texto: TEXTOS[resultado] } })
+  // solo si sigue siendo el último comentario (no en lugar del aviso de otro), y nunca encima de una caja abierta
+  if (ultimoEnvio === uuid) {
+    if (estado.abierta) sinVer = resultado
+    else {
+      sinVer = null
+      mostrar(resultado)
+    }
+  }
   return resultado
 }

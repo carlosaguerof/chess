@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { instalarLocalStorage } from './memoria-navegador.ts'
-import { CLAVE_PENDIENTES, MAX_GUARDADO, MAX_RECHAZOS, apartar, enviarComentario, enviarPendientes, guardarPendiente, leerPendientes, idNuevo, soltar, type EventoComentario } from '../../src/comentarios/pendientes.ts'
+import { CLAVE_PENDIENTES, ESPERA_RECHAZO, MAX_GUARDADO, MAX_RECHAZOS, apartar, enviarComentario, enviarPendientes, guardarPendiente, leerPendientes, idNuevo, soltar, type EventoComentario } from '../../src/comentarios/pendientes.ts'
 import { guardar, leer } from '../../src/estado/almacen.ts'
 import { nombreDePantalla, fechaLocal } from '../../src/comentarios/contexto.ts'
 import { textoDelRespaldo } from '../../src/estado/respaldo.ts'
@@ -138,7 +138,7 @@ describe('los comentarios pendientes', () => {
     guardarPendiente(base)
     const mandando = enviarPendientes(C) // se manda la copia sin foto…
     await Promise.resolve()
-    const completo = { ...base, properties: { ...base.properties, foto: 'data:image/jpeg;base64,AAAA', foto_estado: 'ok' } }
+    const completo = { ...base, copia: 1, properties: { ...base.properties, foto: 'data:image/jpeg;base64,AAAA', foto_estado: 'ok' } }
     guardarPendiente(completo) // …y mientras tanto queda guardada la completa
     soltarFetch(new Response('{"status":1}', { status: 200 }))
     await mandando
@@ -148,15 +148,70 @@ describe('los comentarios pendientes', () => {
   it('un rechazo que no es por tamaño no quita la foto; a los 5 se deja de intentar, y el texto sigue guardado', async () => {
     const f = vi.fn(() => respuesta(403))
     vi.stubGlobal('fetch', f)
+    vi.useFakeTimers({ toFake: ['Date'] })
     const e = evento('rechazado', 'data:image/jpeg;base64,AAAA')
     expect(await enviarComentario(C, e)).toBe('rechazado')
-    for (let i = 0; i < 8; i++) await enviarPendientes(C)
+    await enviarPendientes(C) // al instante (como el envío que sigue al de la caja): no se vuelve a intentar todavía
+    expect(f).toHaveBeenCalledTimes(1)
+    for (let i = 0; i < 8; i++) {
+      vi.setSystemTime(Date.now() + ESPERA_RECHAZO)
+      await enviarPendientes(C)
+    }
+    vi.useRealTimers()
     expect(f).toHaveBeenCalledTimes(MAX_RECHAZOS)
     const [g] = leerPendientes()
     expect(g!.properties).toMatchObject({ texto: 'rechazado', foto: 'data:image/jpeg;base64,AAAA', foto_estado: 'ok' })
     expect(g!.rechazos).toBe(MAX_RECHAZOS)
     // lo que se manda nunca lleva el conteo
     expect(JSON.parse(String((f.mock.calls[0] as unknown as [string, RequestInit])[1].body))).not.toHaveProperty('rechazos')
+  })
+
+  it('si a lo guardado le quitaron la foto mientras se mandaba la completa, al llegar esta se borran las dos: no sale otra vez', async () => {
+    const mandados: string[] = []
+    let soltarFetch: (r: Response) => void = () => undefined
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_: string, init: RequestInit) => {
+        const b = JSON.parse(String(init.body))
+        mandados.push(`${b.properties.texto}:${b.properties.foto ? 'foto' : '-'}`)
+        return mandados.length === 1 ? new Promise<Response>((r) => (soltarFetch = r)) : respuesta(200)
+      }),
+    )
+    const foto = 'data:image/jpeg;base64,' + 'A'.repeat(59_000)
+    for (let i = 0; i < 4; i++) guardarPendiente(evento(`x${i}`, foto))
+    const mandando = enviarPendientes(C) // sale x0, con su foto…
+    await Promise.resolve()
+    guardarPendiente(evento('nuevo', foto)) // …y con el nuevo, la cola se pasa del tope: a x0 guardado le quitan la foto
+    expect(leerPendientes()[0]!.properties.foto_estado).toBe('no_cupo_en_el_telefono')
+    soltarFetch(new Response('{"status":1}', { status: 200 }))
+    await mandando
+    await enviarPendientes(C)
+    expect(mandados.filter((m) => m.startsWith('x0'))).toEqual(['x0:foto'])
+    expect(leerPendientes()).toEqual([])
+  })
+
+  it('la copia completa que no cupo en el teléfono: se manda esa (no la del toque), y el aviso no dice "sin guardar"', async () => {
+    const m = instalarLocalStorage()
+    const setItem = localStorage.setItem.bind(localStorage)
+    // cabe la copia del toque, pero no la completa (ni sin su foto: trae más datos)
+    localStorage.setItem = (k: string, v: string) => {
+      if (k === CLAVE_PENDIENTES && v.length > 400) throw new DOMException('lleno', 'QuotaExceededError')
+      setItem(k, v)
+    }
+    const base = evento('del toque')
+    expect(guardarPendiente(base)).toBe(true)
+    const completo = { ...base, copia: 1, properties: { ...base.properties, sesion: 'x'.repeat(500), foto: 'data:image/jpeg;base64,AAAA', foto_estado: 'ok' } }
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+    expect(await enviarComentario(C, completo)).toBe('pendiente')
+    expect(leerPendientes()).toHaveLength(1)
+    expect(leerPendientes()[0]!.copia).toBe(1)
+    const mandados: string[] = []
+    vi.stubGlobal('fetch', vi.fn((_: string, init: RequestInit) => (mandados.push(JSON.parse(String(init.body)).properties.foto_estado), respuesta(200))))
+    await enviarPendientes(C)
+    await enviarPendientes(C)
+    expect(mandados).toEqual(['ok'])
+    expect(leerPendientes()).toEqual([])
+    expect(m.get(CLAVE_PENDIENTES)).toBe('[]')
   })
 
   it('con la cola llena, el avance se sigue guardando', () => {
