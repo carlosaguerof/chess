@@ -1086,3 +1086,40 @@ Tres subagentes nuevos, uno tras otro, revisaron los textos, las marcas, los pla
   - Las reglas: `specs/analitica.md`, `specs/ux.md` ("Enviar un comentario") y `specs/publicacion.md`.
   - Lo aprendido: `iterations/v5/learning.md`, n.º 25 a 29.
   - El reporte: `00_corridas/chess/2026-12-05_REPORTE-correcciones_posthog-y-comentarios.md`.
+
+## [2026-12-05] cambio | PostHog y "Enviar un comentario": la última ronda, por la segunda revisión
+
+- **Qué cambió:**
+  1. **Dos pestañas no se pisan los comentarios.** Cada envío va con un candado entre pestañas (`navigator.locks`; sin él, el de la pestaña). En lo guardado, la marca de quién lo tiene (`tomado`, 3 min) evita que otra pestaña lo mande a medias (`909ed58`, `846e9b9`).
+  2. **Con el teléfono lleno, un rechazo respeta su tope y su espera.** Cuenta la versión de la memoria cuando trae más rechazos (`909ed58`).
+  3. **Un envío lento no sale dos veces.** La caja no lo corta a los 8 s: espera hasta 60 s, el aviso dice "Está tardando…" y luego lo que pasó (`909ed58`, `1220d00`).
+  4. **Lo rechazado 5 veces no se queda para siempre.** Cada versión de la app lleva su cuenta, y con una nueva se vuelve a intentar. El quinto aviso dice que se intentará con la próxima versión (`909ed58`, `846e9b9`).
+  5. **El resultado de un comentario anterior no se pierde.** Si terminó mal mientras salía otro, se dice ("Tu comentario anterior…"); los avisos van en fila (`1220d00`, `846e9b9`).
+  6. **Los detalles:**
+     - El aviso "rechazado" va con borde ámbar.
+     - El ícono de la barra ya no sale en la foto.
+     - Atrás con la caja abierta la cierra y guarda el borrador.
+     - Los pendientes salen después de cargar la app (`1220d00`).
+     - El ícono sobre los diálogos ya no vigila todo el documento: cada fondo de diálogo avisa con `ref={marcarDialogo}` (`11ab3ac`).
+     - Pruebas nuevas: la foto tardía mirando la foto, `errores_hechos`, La idea y el Repaso (`fc019e3`).
+  7. **La frase de "Código fuente y licencias", sin el nombre de Carlos** (nota 5): "…le llega a quien hace esta app, con lo que había en la pantalla." Regla nueva: Pantalla limpia n.º 10 (`765b462`).
+- **Por qué:** la segunda vuelta de revisión (`00_corridas/chess/2026-12-05_REVISION-2_posthog-y-comentarios.md`). El evaluator dijo "entra así"; la revisión de código encontró dos fallas con dos pestañas o con el teléfono lleno, y varios detalles. El orchestrator pidió corregirlo todo en una ronda corta (nota 4). La frase la pidió Carlos: "No pongas mi nombre".
+- **Lo escogido:**
+  - **Dos pestañas:** el candado del navegador y, además, la marca en lo guardado. Así funciona también en un Safari sin `navigator.locks`.
+  - **El borrador vive en la memoria de la app,** no en el teléfono. Sirve para Atrás y para deslizar en Safari, que es el caso pedido.
+  - **Diálogos:** un `ref` en cada fondo, no un vigilante. Una prueba exige el `ref` en cada fondo de diálogo nuevo.
+- **Una falla que no venía en la revisión:** un pedido de mandar que llegaba justo al cerrarse una vuelta de envíos se perdía (`909ed58`; `learning.md` n.º 32).
+- **Cómo se comprobó:**
+  - `npm test`: 92 archivos, 1264 pasan y 274 se saltan. `npm run build`, en verde.
+  - Cada prueba nueva se corrió con su arreglo quitado, y falló.
+  - Un pase adversarial con un subagente nuevo, sobre `16dfdaf..fc019e3`. Encontró 4 fallas; las 4 quedaron corregidas en `846e9b9`, con su prueba.
+  - Playwright en Chromium, en la Air, con el candado, sobre `765b462`: CHROMIUM_PENDIENTE.
+  - La corrida de GitHub sobre la punta: en el reporte.
+  - No se mandó nada al PostHog real.
+- **Corrige la entrada anterior** ("la ronda de correcciones de su revisión"). Ahí dice que Chromium dio 287 pasan y 1 falla; esa corrida fue sobre `c35198c`. Sobre la punta de entonces, `16dfdaf`, dio **288 pasan, 36 se saltan y 0 fallan**, y GitHub [`47567056583`](https://github.com/carlosaguerof/chess/actions/runs/47567056583) dio 608 pasan y 0 fallan. Las entradas viejas no se reescriben: la corrección va aquí.
+- **Quién:** Carlos (la frase, sin su nombre); el orchestrator ("Air - chess") pidió la ronda; el worker escogió cómo resolver lo de las dos pestañas, el borrador y los diálogos.
+- **Dónde:**
+  - La rama `feat/posthog-comentarios`.
+  - Las reglas: `specs/analitica.md`, `specs/ux.md` ("Enviar un comentario" y Pantalla limpia n.º 10) y `specs/motor.md` (una referencia corre una línea).
+  - Lo aprendido: `iterations/v5/learning.md`, n.º 30 a 38.
+  - El reporte: `00_corridas/chess/2026-12-05_REPORTE-ronda3_posthog-y-comentarios.md`.
