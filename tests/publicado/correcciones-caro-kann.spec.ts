@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './_prueba.ts'
 import { jugar } from '../e2e/_util.ts'
 
 /**

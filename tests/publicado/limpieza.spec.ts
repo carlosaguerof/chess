@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './_prueba.ts'
 
 /** L6: la página publicada ya es la de la limpieza visual (Jugar como "Play Bots", "Aperturas y defensas", los retratos). */
 test('el sitio publicado trae Jugar con los 47 retratos y la sección "Aperturas y defensas"', async ({ page }) => {
