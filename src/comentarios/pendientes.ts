@@ -1,4 +1,8 @@
 import type { ConfigPosthog } from '../analitica/posthog.ts'
+import { idNuevo } from './id.ts'
+import { versionApp } from './version.ts'
+
+export { idNuevo }
 
 /**
  * Nunca se pierde un comentario (specs/analitica.md): primero se guarda en el teléfono y después se manda. Solo se borra
@@ -14,6 +18,11 @@ import type { ConfigPosthog } from '../analitica/posthog.ts'
  * Revisión del 2026-12-05: mientras la caja manda un comentario, los reintentos no lo tocan (`apartar`), y de lo guardado
  * solo se borra la misma copia que llegó. La cola ocupa poco (`MAX_GUARDADO`): vive junto al avance de Carlos, que nunca
  * se debe quedar sin espacio. Solo un 413 quita la foto; otro rechazo se reintenta unas veces y luego se deja guardado.
+ *
+ * Segunda revisión (2026-12-05): con la app abierta en dos pestañas, cada envío va con un candado entre pestañas
+ * (`navigator.locks`), y la pestaña que arma un comentario lo marca como suyo (`tomado`) para que la otra no lo mande a
+ * medias. La caja no corta su envío a los 8 s: lo deja terminar, y el comentario sigue apartado mientras tanto. Lo que
+ * PostHog rechazó 5 veces se vuelve a intentar con una versión nueva de la app.
  */
 
 export const CLAVE_PENDIENTES = 'ajedrez.v1.comentarios-pendientes'
@@ -35,13 +44,17 @@ export interface EventoComentario {
    * cambia el número. Al llegar una copia, se borran las guardadas del mismo comentario con número igual o menor.
    */
   copia?: number
+  /** en qué versión de la app se contaron los rechazos (no se manda): con una versión nueva, se vuelve a intentar */
+  rechazos_version?: string
+  /** la pestaña que lo está armando o mandando, y desde cuándo (ms; no se manda): las demás no lo tocan un rato */
+  tomado?: { pestana: string; en: number }
 }
 
 /**
  * `sin_guardar`: no llegó y el teléfono no dejó guardarlo; vive mientras la app siga abierta. `rechazado`: PostHog dijo
  * que no (no por tamaño); se queda guardado y se reintenta unas veces.
  */
-export type Resultado = 'enviado' | 'sin_internet' | 'pendiente' | 'sin_guardar' | 'rechazado'
+export type Resultado = 'enviado' | 'sin_internet' | 'pendiente' | 'sin_guardar' | 'rechazado' | 'rechazado_final'
 
 /**
  * Lo que puede ocupar la cola guardada, en caracteres: unas cuatro fotos y el texto de todos. El almacenamiento del
@@ -55,6 +68,41 @@ export const MAX_RECHAZOS = 5
 
 /** Entre un rechazo y el siguiente intento, al menos esto (ms): así los 5 intentos duran unos minutos, no un instante. */
 export const ESPERA_RECHAZO = 25_000
+
+/** Lo que una pestaña aparta para sí (`tomado`) dura esto: si se cerró a medias, después lo manda otra. */
+export const TOMADO_MS = 90_000
+
+/** Lo más que se espera a PostHog en un envío (ms): la caja no corta antes; su aviso dice "está tardando" a los 8 s. */
+export const ESPERA_ENVIO = 60_000
+
+/** Esta pestaña. */
+const PESTANA = idNuevo()
+
+/**
+ * Un candado entre pestañas para cada envío (y lo que guarda alrededor): dos pestañas nunca mandan el mismo comentario a
+ * la vez ni se pisan la cola. Sin `navigator.locks` (Safari antes de 15.4), solo dentro de la pestaña; entre pestañas
+ * queda la marca `tomado`.
+ */
+let cadena: Promise<unknown> = Promise.resolve()
+export function conCandado<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined
+    if (locks?.request) return locks.request('ajedrez.v1.comentarios', fn) as Promise<T>
+  } catch {
+    /* sin candado del navegador: el de la pestaña */
+  }
+  const r = cadena.then(fn, fn)
+  cadena = r.catch(() => undefined)
+  return r
+}
+
+/** Lo marca como de esta pestaña (al guardarlo), para que otra no lo mande a medias. */
+export const tomar = (e: EventoComentario): EventoComentario => ({ ...e, tomado: { pestana: PESTANA, en: Date.now() } })
+const soltarMarca = (e: EventoComentario): EventoComentario => {
+  const { tomado: _, ...libre } = e
+  return libre
+}
+const deOtraPestana = (e: EventoComentario): boolean => !!e.tomado && e.tomado.pestana !== PESTANA && Date.now() - e.tomado.en < TOMADO_MS
 
 /** Los que la caja está armando o mandando: los reintentos de fondo no los tocan. */
 const ocupados = new Set<string>()
@@ -80,11 +128,15 @@ let enMemoria: EventoComentario[] = []
 
 const numero = (e: EventoComentario): number => e.copia ?? 0
 
-/** Lo guardado y, si la memoria tiene una copia más completa de alguno (no cupo en el teléfono), esa. */
+/** La de memoria gana si es más completa, o la misma copia con más rechazos contados (el teléfono no dejó guardarlos). */
+const ganaMemoria = (m: EventoComentario, x: EventoComentario): boolean =>
+  numero(m) > numero(x) || (numero(m) === numero(x) && ((m.rechazos ?? 0) > (x.rechazos ?? 0) || (m.rechazado_en ?? 0) > (x.rechazado_en ?? 0)))
+
+/** Lo guardado y, si la memoria tiene una versión más al día de alguno (no cupo en el teléfono), esa. */
 export const leerPendientes = (): EventoComentario[] => {
   const g = leerGuardados().map((x) => {
     const m = enMemoria.find((y) => y.uuid === x.uuid)
-    return m && numero(m) > numero(x) ? m : x
+    return m && ganaMemoria(m, x) ? m : x
   })
   return [...g, ...enMemoria.filter((m) => !g.some((x) => x.uuid === m.uuid))]
 }
@@ -161,12 +213,12 @@ async function mandarUno(c: ConfigPosthog, e: EventoComentario, ms: number): Pro
  * Manda uno; si no cabe con la foto (413), va sin ella: el comentario es lo que no se puede perder. Lo guardado se toca
  * solo para eso, para contar un rechazo o para quitar la copia que llegó.
  */
-async function mandarConRespaldo(c: ConfigPosthog, e: EventoComentario, ms: number): Promise<'ok' | 'rechazo' | 'falla'> {
+async function mandarConRespaldo(c: ConfigPosthog, e: EventoComentario, ms: number): Promise<'ok' | 'rechazo' | 'rechazo_final' | 'falla'> {
   let actual = e
   let r = await mandarUno(c, actual, ms)
   if (r === 'grande' && actual.properties.foto) {
     actual = sinFoto(actual, 'no_cupo_en_posthog')
-    guardarPendiente(actual)
+    guardarPendiente(tomar(actual))
     r = await mandarUno(c, actual, ms)
   }
   if (r === 'ok') {
@@ -175,41 +227,67 @@ async function mandarConRespaldo(c: ConfigPosthog, e: EventoComentario, ms: numb
   }
   if (r === 'rechazo' || r === 'grande') {
     // se cuenta sobre lo guardado (con o sin su foto), si sigue siendo esta copia o una menos completa: no se pisa una más nueva
+    // los de una versión anterior empiezan de nuevo
     const g = leerPendientes().find((x) => cubierta(x, actual))
-    if (g) guardarPendiente({ ...g, rechazos: (g.rechazos ?? 0) + 1, rechazado_en: Date.now() })
-    return 'rechazo'
+    if (!g) return 'rechazo'
+    const v = versionApp()
+    const rechazos = g.rechazos_version === v ? (g.rechazos ?? 0) + 1 : 1
+    guardarPendiente(soltarMarca({ ...g, rechazos, rechazos_version: v, rechazado_en: Date.now() }))
+    return rechazos >= MAX_RECHAZOS ? 'rechazo_final' : 'rechazo'
   }
   return 'falla'
 }
 
-/** Los que todavía se reintentan: ni los que la caja está mandando, ni los que PostHog ya rechazó varias veces. */
-const porMandar = (): EventoComentario[] =>
-  leerPendientes().filter((e) => !ocupados.has(e.uuid) && (e.rechazos ?? 0) < MAX_RECHAZOS && Date.now() - (e.rechazado_en ?? 0) >= ESPERA_RECHAZO)
+/**
+ * Si todavía se reintenta: no lo está mandando esta pestaña ni lo tiene otra, no se acaba de rechazar, y no llegó a los
+ * `MAX_RECHAZOS` en esta versión de la app.
+ */
+const sePuedeMandar = (e: EventoComentario): boolean =>
+  !ocupados.has(e.uuid) &&
+  !deOtraPestana(e) &&
+  !((e.rechazos ?? 0) >= MAX_RECHAZOS && e.rechazos_version === versionApp()) &&
+  Date.now() - (e.rechazado_en ?? 0) >= ESPERA_RECHAZO
+
+const porMandar = (): EventoComentario[] => leerPendientes().filter(sePuedeMandar)
+
+/** Lo que no llegó queda libre para los reintentos, de esta pestaña o de otra. */
+function liberar(uuid: string): void {
+  const g = leerPendientes().find((x) => x.uuid === uuid)
+  if (g?.tomado) guardarPendiente(soltarMarca(g))
+}
 
 let enCurso: Promise<void> | null = null
 /** Alguien pidió mandar mientras ya se mandaba: al terminar, se da otra vuelta (con lo que haya entonces). */
 let otraVuelta = false
 
-/** Manda los que estén guardados, uno por uno. Nunca lanza. */
-export function enviarPendientes(c: ConfigPosthog | null, ms = 15000): Promise<void> {
+/** Manda los que estén guardados, uno por uno, cada uno con el candado entre pestañas. Nunca lanza. */
+export function enviarPendientes(c: ConfigPosthog | null, ms = 30_000): Promise<void> {
   if (!c) return Promise.resolve()
   if (enCurso) {
     otraVuelta = true
-    return enCurso
+    // si la vuelta en curso ya no alcanza a verlo (terminó y solo falta cerrarse), se da otra al cerrarse
+    return enCurso.then(() => (otraVuelta ? enviarPendientes(c, ms) : undefined))
   }
   enCurso = (async () => {
     do {
       otraVuelta = false
-      for (const e of porMandar()) {
+      for (const { uuid } of porMandar()) {
         if (sinRed()) return
-        // la caja pudo apartarlo mientras tanto
-        if (ocupados.has(e.uuid)) continue
-        ocupados.add(e.uuid)
-        try {
-          await mandarConRespaldo(c, e, ms)
-        } finally {
-          ocupados.delete(e.uuid)
-        }
+        await conCandado(async () => {
+          // ya con el candado, se vuelve a leer: otra pestaña (o la caja) pudo mandarlo o tomarlo mientras tanto
+          const e = leerPendientes().find((x) => x.uuid === uuid)
+          if (!e || !sePuedeMandar(e)) return
+          ocupados.add(uuid)
+          // marcado como de esta pestaña mientras sale (por si el navegador no tiene candado entre pestañas)
+          guardarPendiente(tomar(e))
+          let r: 'ok' | 'rechazo' | 'rechazo_final' | 'falla' = 'falla'
+          try {
+            r = await mandarConRespaldo(c, e, ms)
+          } finally {
+            if (r === 'falla') liberar(uuid)
+            ocupados.delete(uuid)
+          }
+        })
       }
     } while (otraVuelta)
   })()
@@ -222,19 +300,27 @@ export function enviarPendientes(c: ConfigPosthog | null, ms = 15000): Promise<v
 
 /**
  * Guarda y manda uno nuevo; dice la verdad de lo que pasó. El nuevo va primero, sin esperar a los de antes (que siguen
- * después, por su cuenta): así el aviso no tarda más de `ms`. Mientras tanto, los reintentos no lo tocan.
+ * después, por su cuenta). No se corta a los pocos segundos: si PostHog tarda, la caja dice "está tardando" y esto
+ * espera hasta `ms`; mientras, el comentario sigue apartado y ningún reintento lo toca, en esta pestaña ni en otra.
  */
-export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms = 8000): Promise<Resultado> {
+export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms = ESPERA_ENVIO): Promise<Resultado> {
   apartar(e.uuid)
   try {
-    // si la copia completa no cupo, la que se guardó al tocar "Enviar" sí está: el texto no se pierde
-    const guardado = guardarPendiente(e) || leerGuardados().some((x) => x.uuid === e.uuid)
-    let r: 'ok' | 'rechazo' | 'falla' = 'falla'
-    if (!sinRed()) r = await mandarConRespaldo(c, e, ms).catch((): 'falla' => 'falla')
-    if (r === 'ok') return 'enviado'
-    if (!guardado) return 'sin_guardar'
-    if (r === 'rechazo') return 'rechazado'
-    return sinRed() ? 'sin_internet' : 'pendiente'
+    return await conCandado(async () => {
+      // si la copia completa no cupo, la que se guardó al tocar "Enviar" sí está: el texto no se pierde
+      const guardado = guardarPendiente(tomar(e)) || leerGuardados().some((x) => x.uuid === e.uuid)
+      let r: 'ok' | 'rechazo' | 'rechazo_final' | 'falla' = 'falla'
+      try {
+        if (!sinRed()) r = await mandarConRespaldo(c, e, ms).catch((): 'falla' => 'falla')
+      } finally {
+        if (r === 'falla') liberar(e.uuid)
+      }
+      if (r === 'ok') return 'enviado'
+      if (!guardado) return 'sin_guardar'
+      if (r === 'rechazo') return 'rechazado'
+      if (r === 'rechazo_final') return 'rechazado_final'
+      return sinRed() ? 'sin_internet' : 'pendiente'
+    })
   } finally {
     soltar(e.uuid)
     void enviarPendientes(c)
@@ -258,19 +344,4 @@ export function vigilarPendientes(c: ConfigPosthog | null): void {
   } catch {
     /* la app sigue */
   }
-}
-
-/** Un id único (para el evento y, si PostHog no cargó, para quien comenta). */
-export function idNuevo(): string {
-  try {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-  } catch {
-    /* sin crypto */
-  }
-  const h = (n: number) =>
-    Array.from({ length: n }, () =>
-      Math.floor(Math.random() * 16)
-        .toString(16),
-    ).join('')
-  return `${h(8)}-${h(4)}-4${h(3)}-${'89ab'[Math.floor(Math.random() * 4)]}${h(3)}-${h(12)}`
 }

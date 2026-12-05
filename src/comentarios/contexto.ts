@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { versionApp } from './version.ts'
 import { leerRuta } from '../ruta.ts'
 import { notacion } from '../ajedrez/mostrar.ts'
 import { flechasPrendidas } from '../curso/flechas.ts'
@@ -85,7 +86,6 @@ export function fechaLocal(d = new Date()): string {
 }
 
 /** El commit con que se construyó la app: lo pone vite.config.ts (`define`); en los guiones de Node no existe. */
-declare const __VERSION_APP__: string | undefined
 
 const seguro = <T,>(f: () => T, porDefecto: T): T => {
   try {
@@ -129,7 +129,7 @@ export function tomarMomento(desde: 'mas' | 'barra' | 'dialogo'): Momento {
       repaso: seguro(() => repasoActivo(), false),
       estilo_personajes: seguro(() => estiloRetratos(), ''),
     },
-    version: typeof __VERSION_APP__ === 'string' ? __VERSION_APP__ : 'sin-version',
+    version: versionApp(),
     pantalla_ancho: window.innerWidth,
     pantalla_alto: window.innerHeight,
     pixeles_por_punto: window.devicePixelRatio || 1,
