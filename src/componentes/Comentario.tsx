@@ -15,11 +15,42 @@ export function BotonComentario() {
   )
 }
 
+/**
+ * Con un diálogo abierto (el paso a paso, las ayudas, el fin de la partida, una confirmación…), la barra de arriba y "Más"
+ * quedan debajo de lo oscuro: el mismo ícono gris sale arriba a la derecha, encima, para comentar justo eso (pase
+ * adversarial, 2026-12-05). Fuera del diálogo, no se ve.
+ */
+function BotonSobreDialogo() {
+  const [hay, setHay] = useState(false)
+  useEffect(() => {
+    let cuadro = 0
+    const revisar = () => {
+      cancelAnimationFrame(cuadro)
+      cuadro = requestAnimationFrame(() => setHay(!!document.querySelector('.dialogo-fondo:not([data-comentario])')))
+    }
+    const mira = new MutationObserver(revisar)
+    mira.observe(document.body, { childList: true, subtree: true })
+    revisar()
+    return () => {
+      cancelAnimationFrame(cuadro)
+      mira.disconnect()
+    }
+  }, [])
+  if (!hay) return null
+  return (
+    <button type="button" className="salir boton-comentario sobre-dialogo" data-comentario="" onClick={() => abrirComentario('dialogo')} aria-label="Enviar un comentario" title="Enviar un comentario" data-testid="abrir-comentario-dialogo">
+      <IconoComentario />
+    </button>
+  )
+}
+
 /** La caja, encima de lo que estaba, y el aviso de qué pasó al enviar. Vive una sola vez, fuera de las pantallas. */
 export function CajaComentario() {
   const caja = useCaja()
+  if (!hayComentarios()) return null
   return (
     <>
+      {!caja.abierta && <BotonSobreDialogo />}
       {caja.abierta && <Caja />}
       {caja.aviso && <AvisoEnviado texto={caja.aviso.texto} resultado={caja.aviso.resultado} />}
     </>
@@ -35,11 +66,15 @@ function Caja() {
   // en la computadora se escribe de una vez; en el iPhone el teclado sale al tocar el cuadro
   useEffect(() => area.current?.focus({ preventScroll: true }), [])
 
-  // Esc cierra (sin enviar)
+  // Esc cierra la caja (sin enviar), y solo la caja: el diálogo de abajo, si lo había, sigue abierto
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && !enviando && cerrarComentario()
-    window.addEventListener('keydown', tecla)
-    return () => window.removeEventListener('keydown', tecla)
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopImmediatePropagation()
+      if (!enviando) cerrarComentario()
+    }
+    window.addEventListener('keydown', tecla, true)
+    return () => window.removeEventListener('keydown', tecla, true)
   }, [enviando])
 
   // en el iPhone, el teclado achica lo visible: la caja nunca pasa de ahí, para que "Enviar" quede a la vista
@@ -90,14 +125,18 @@ function Caja() {
   )
 }
 
-/** Dice la verdad: enviado, o guardado para después. Se va solo a los 5 s, o al tocarlo. */
+/**
+ * Dice la verdad: enviando, enviado, o guardado para después. Se va solo a los 5 s (o al cambiar de pantalla). No recibe
+ * toques: lo que está debajo (la barra de la partida) sigue funcionando.
+ */
 function AvisoEnviado({ texto, resultado }: { texto: string; resultado: string }) {
   useEffect(() => {
+    if (resultado === 'enviando') return
     const t = setTimeout(quitarAviso, 5000)
     return () => clearTimeout(t)
-  }, [texto])
+  }, [texto, resultado])
   return (
-    <div className={`aviso-comentario ${resultado}`} role="status" onClick={quitarAviso} data-testid="aviso-comentario" data-resultado={resultado}>
+    <div className={`aviso-comentario ${resultado}`} role="status" data-testid="aviso-comentario" data-resultado={resultado}>
       {texto}
     </div>
   )

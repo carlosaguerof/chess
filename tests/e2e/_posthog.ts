@@ -31,7 +31,7 @@ export interface PosthogFalso {
 export async function posthogFalso(page: Page | BrowserContext): Promise<PosthogFalso> {
   const f: PosthogFalso = { comentarios: [], modo: 'ok' }
   const ctx = 'context' in page ? page.context() : page
-  await ctx.addInitScript((servidor) => localStorage.setItem('prueba-posthog', JSON.stringify({ llave: 'phc_prueba', servidor })), SERVIDOR_FALSO)
+  await ctx.addInitScript((servidor) => localStorage.setItem('prueba-posthog', JSON.stringify({ llave: 'phc_prueba', servidor, proyecto: '1' })), SERVIDOR_FALSO)
   await ctx.route(`${SERVIDOR_FALSO}/**`, async (route) => {
     if (f.modo === 'caido') return route.abort('connectionrefused')
     const r = route.request()

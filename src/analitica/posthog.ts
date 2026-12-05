@@ -15,6 +15,8 @@ import type { PostHog } from 'posthog-js'
 export interface ConfigPosthog {
   llave: string
   servidor: string
+  /** el número del proyecto (793136), para el enlace a la grabación */
+  proyecto?: string
 }
 
 /** Solo en desarrollo: la llave y el servidor que ponen las pruebas (tests/e2e/comentarios.spec.ts). */
@@ -25,11 +27,11 @@ function leerConfig(): ConfigPosthog | null {
     if (import.meta.env.DEV) {
       const t = localStorage.getItem(CLAVE_PRUEBA)
       const c = t ? (JSON.parse(t) as Partial<ConfigPosthog>) : null
-      return c?.llave && c.servidor ? { llave: c.llave, servidor: c.servidor.replace(/\/$/, '') } : null
+      return c?.llave && c.servidor ? { llave: c.llave, servidor: c.servidor.replace(/\/$/, ''), proyecto: c.proyecto } : null
     }
     const llave = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN
     if (!llave || navigator.webdriver) return null
-    return { llave, servidor: (import.meta.env.VITE_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com').replace(/\/$/, '') }
+    return { llave, servidor: (import.meta.env.VITE_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com').replace(/\/$/, ''), proyecto: import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_ID }
   } catch {
     return null
   }
@@ -69,6 +71,8 @@ export function iniciarAnalitica(): void {
           internal_or_test_user_hostname: /^(localhost|127\.0\.0\.1)$/,
           // las grabaciones, encendidas (Carlos, 2026-10-27); los campos de texto van tapados, como viene de fábrica
           disable_session_recording: false,
+          // la copia de la página que arma la foto de un comentario (un iframe escondido) no va a la grabación
+          session_recording: { blockSelector: '.html2canvas-container' },
           // posthog-js tira todo lo que viene de un navegador manejado por un programa (Playwright): un candado más. Solo
           // en desarrollo, donde la llave y el servidor son de mentira, se apaga, para probar las visitas
           opt_out_useragent_filter: import.meta.env.DEV,
@@ -116,8 +120,11 @@ export function sesionActual(p: PostHog | null): Sesion {
     /* sin sesión */
   }
   try {
-    // la grabación abre unos segundos antes de este momento
-    r.grabacion_url = p.get_session_replay_url({ withTimestamp: true, timestampLookBack: 10 })
+    // la grabación abre unos segundos antes de este momento. La librería pone la llave donde va el número del proyecto
+    // (`/project/phc_…/replay/…`); con el número, es el enlace de siempre de PostHog
+    const url = p.get_session_replay_url({ withTimestamp: true, timestampLookBack: 10 })
+    const proyecto = configPosthog()?.proyecto
+    r.grabacion_url = proyecto ? url.replace(/\/project\/[^/]+\/replay\//, `/project/${proyecto}/replay/`) : url
   } catch {
     /* sin grabación */
   }

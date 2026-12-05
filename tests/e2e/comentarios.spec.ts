@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { posthogFalso, vigilarPosthogReal, guardarFoto, capturaComentario, type EventoRecibido, type PosthogFalso } from './_posthog.ts'
 
@@ -52,7 +53,7 @@ function revisarLoComun(e: EventoRecibido, texto: string) {
   expect(p.pantalla_alto).toBeGreaterThan(0)
   // ligado a la grabación: la sesión de PostHog y el enlace a ese momento
   expect(typeof p.$session_id).toBe('string')
-  expect(String(p.grabacion_url)).toContain(String(p.$session_id))
+  expect(String(p.grabacion_url)).toContain(`/project/1/replay/${String(p.$session_id)}`)
   expect(p.$process_person_profile).toBe(false)
   // la foto de la pantalla, chica
   expect(p.foto_estado).toBe('ok')
@@ -153,6 +154,35 @@ test.describe('con PostHog (de mentira)', () => {
     revisarLoComun(e, 'Este curso va bien.')
     expect(e.properties).toMatchObject({ pantalla_ruta: '#/curso/caro-kann-estructuras%3Ab', pantalla_nombre: 'Página del curso', curso: 'caro-kann-estructuras:b' })
     guardarFoto(e, info, 'foto-curso')
+  })
+
+  test('con un diálogo abierto (el paso a paso): el ícono sale encima; Esc cierra solo la caja; queda cuál diálogo era', async ({ page }, info) => {
+    await page.goto(`${CURSO}/leer/estructura`)
+    await posthogCargado(page)
+    await expect(page.getByTestId('abrir-comentario-dialogo')).toHaveCount(0)
+    await page.getByTestId('ver-paso-a-paso').first().click()
+    const pap = page.getByTestId('paso-a-paso')
+    await expect(pap).toBeVisible()
+    await page.getByTestId('pap-siguiente').click()
+    await expect(pap).toHaveAttribute('data-paso', '2')
+    await page.getByTestId('abrir-comentario-dialogo').click()
+    await expect(caja(page)).toBeVisible()
+    await capturaComentario(page, info, '09-paso-a-paso-caja')
+    await page.keyboard.press('Escape')
+    await expect(caja(page)).toBeHidden()
+    await expect(pap).toBeVisible() // el paso a paso sigue abierto, en su paso
+    await expect(pap).toHaveAttribute('data-paso', '2')
+    await page.getByTestId('abrir-comentario-dialogo').click()
+    await escribirYEnviar(page, 'No entiendo este paso.')
+    await expect(pap).toHaveAttribute('data-paso', '2')
+    const e = await comentario(f)
+    revisarLoComun(e, 'No entiendo este paso.')
+    expect(e.properties.abierto_desde).toBe('dialogo')
+    expect(String((e.properties.dialogo_abierto as string[])[0])).toContain('paso a paso')
+    guardarFoto(e, info, 'foto-paso-a-paso')
+    await page.keyboard.press('Escape')
+    await expect(pap).toBeHidden()
+    await expect(page.getByTestId('abrir-comentario-dialogo')).toHaveCount(0)
   })
 
   test('desde una lección a media línea: arriba a la derecha; al cerrar, sigue en su jugada', async ({ page }, info) => {
@@ -277,5 +307,63 @@ test.describe('con PostHog (de mentira)', () => {
     await page.evaluate(() => window.dispatchEvent(new Event('online')))
     const e = await comentario(f)
     expect(e.properties.texto).toBe('PostHog caído.')
+  })
+})
+
+/**
+ * Las capturas a 390 de ancho hechas en la Air (Chromium con pantalla de iPhone), para revisar sin esperar a GitHub:
+ * `npx playwright test --project=escritorio --grep @capturas tests/e2e/comentarios.spec.ts`. Las del iPhone de verdad
+ * (WebKit) salen de la corrida de GitHub, en iphone/.
+ */
+test.describe('capturas a 390 (Chromium) @capturas', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })
+  test('dónde se abre y la caja, en cada tipo de pantalla', async ({ page }, info) => {
+    test.skip(info.project.name !== 'escritorio', 'el perfil del iPhone ya es de 390')
+    const f = await posthogFalso(page)
+    const dir = 'iterations/v5/capturas/comentarios/chromium-390'
+    const foto = (nombre: string) => page.screenshot({ path: `${dir}/${nombre}.png` })
+    const guardar = (e: EventoRecibido, nombre: string) => {
+      const m = /^data:image\/jpeg;base64,(.+)$/.exec(String(e.properties.foto ?? ''))
+      if (m) writeFileSync(`${dir}/${nombre}.jpg`, Buffer.from(m[1]!, 'base64'))
+    }
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await page.getByRole('button', { name: 'Más' }).click()
+    await foto('01-inicio-mas')
+    await page.getByTestId('mas-comentario').click()
+    await foto('02-inicio-caja')
+    await page.getByTestId('texto-comentario').fill('El botón Seguir no se ve.')
+    await page.getByTestId('enviar-comentario').click()
+    await expect(aviso(page)).toBeVisible()
+    await foto('03-inicio-enviado')
+    guardar(await comentario(f), 'foto-inicio')
+    await page.goto(CURSO)
+    await abrirDesdeMas(page)
+    await foto('04-curso-caja')
+    await page.goto('/#/')
+    await page.evaluate(() => localStorage.setItem('ajedrez.v1.curso:caro-kann-estructuras:b', JSON.stringify({ piezas: {}, variantes: {}, errores: {}, enCurso: { linea: 'v:avance-tal', vuelta: 'aprender', ply: 11, fecha: Date.now() } })))
+    await page.goto(TAL)
+    await page.reload()
+    await expect(leccion(page)).toHaveAttribute('data-momento', 'tuTurno', { timeout: 10_000 })
+    await foto('05-leccion-barra')
+    await page.getByTestId('abrir-comentario').click()
+    await foto('06-leccion-caja')
+    await page.getByTestId('texto-comentario').fill('No entiendo esta flecha.')
+    await page.getByTestId('enviar-comentario').click()
+    guardar(await comentario(f, 2), 'foto-leccion')
+    // el aviso de "enviado" dura 5 s y taparía la barra de arriba de la partida
+    await expect(aviso(page)).toBeHidden({ timeout: 8_000 })
+    await page.goto(PARTIDA)
+    await expect(page.getByTestId('partida')).toBeVisible()
+    await foto('07-partida-barra')
+    await page.getByTestId('abrir-comentario').click()
+    await foto('08-partida-caja')
+    await page.getByTestId('cerrar-comentario').click()
+    await page.goto(`${CURSO}/leer/estructura`)
+    await page.getByTestId('ver-paso-a-paso').first().click()
+    await expect(page.getByTestId('paso-a-paso')).toBeVisible()
+    await foto('09-paso-a-paso-icono')
+    await page.getByTestId('abrir-comentario-dialogo').click()
+    await foto('10-paso-a-paso-caja')
   })
 })

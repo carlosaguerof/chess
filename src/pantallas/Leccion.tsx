@@ -16,6 +16,7 @@ import { navegar } from '../ruta.ts'
 import { siguienteEnSesion, actualizarFalladas, leerFalladas, guardarFalladas } from '../cursos/sesion.ts'
 import { BotonComentario } from '../componentes/Comentario.tsx'
 import { usePantallaParaComentario } from '../comentarios/contexto.ts'
+import { useCajaAbierta } from '../comentarios/caja.ts'
 
 const PAUSA_RIVAL_MS = 450
 
@@ -68,13 +69,14 @@ export function Practica({ curso, leccion, indice, repaso }: { curso: Curso; lec
     }
   }, [estado.fase, fasePrevia, leccion])
 
-  // las jugadas del rival se ven una por una
+  // las jugadas del rival se ven una por una (con la caja de "Enviar un comentario" abierta, esperan)
+  const cajaAbierta = useCajaAbierta()
   useEffect(() => {
     const meta = estado.fase === 'terminada' ? leccion.jugadas.length : estado.ply
-    if (enTablero >= meta) return
+    if (enTablero >= meta || cajaAbierta) return
     const t = setTimeout(() => setEnTablero((n) => n + 1), enTablero === 0 && estado.fase === 'preguntar' ? 900 : PAUSA_RIVAL_MS)
     return () => clearTimeout(t)
-  }, [enTablero, estado, leccion])
+  }, [enTablero, estado, leccion, cajaAbierta])
 
   const chess = useMemo(() => posicion(leccion, enTablero), [leccion, enTablero])
   const listo = estado.fase !== 'terminada' && enTablero === estado.ply

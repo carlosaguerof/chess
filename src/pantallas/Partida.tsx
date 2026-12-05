@@ -113,6 +113,12 @@ export function Partida() {
     guia: partida?.opciones.guia,
     fin: partida?.fin ? partida.fin.nombre : undefined,
     ayudas_abiertas: menuAyudas,
+    orientacion: partida?.orientacion,
+    ayuda_barra: ajustes.barra,
+    ayuda_amenazas: ajustes.amenazas,
+    ayuda_sugerencia: ajustes.sugerencia,
+    pista_o_respuesta: ayuda ? ayuda.tipo : undefined,
+    confirmar_rendirse: confirmarRendirse || undefined,
   })
   if (!partida || !bot || !chess) {
     return (

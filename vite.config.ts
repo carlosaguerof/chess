@@ -12,6 +12,8 @@ import react from '@vitejs/plugin-react'
  */
 const POSTHOG_LLAVE = 'phc_yXu9cewh6eR9jSfBPTUWpauR5W2Mj3hrSnobmviRZTfg'
 const POSTHOG_SERVIDOR = 'https://us.i.posthog.com'
+/** El número del proyecto: para que el enlace a la grabación de cada comentario abra directo (`…/project/793136/replay/…`). */
+const POSTHOG_PROYECTO = '793136'
 
 /** La versión de la app (el commit), para cada comentario. */
 function versionDeLaApp(): string {
@@ -26,6 +28,7 @@ export default defineConfig(({ mode }) => {
   if (mode === 'production') {
     process.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN ??= POSTHOG_LLAVE
     process.env.VITE_PUBLIC_POSTHOG_HOST ??= POSTHOG_SERVIDOR
+    process.env.VITE_PUBLIC_POSTHOG_PROJECT_ID ??= POSTHOG_PROYECTO
   }
   return {
     plugins: [react()],

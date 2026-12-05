@@ -91,7 +91,7 @@ export interface Momento {
   abierto_en: string
   pantalla_ruta: string
   pantalla_nombre: string
-  abierto_desde: 'mas' | 'barra'
+  abierto_desde: 'mas' | 'barra' | 'dialogo'
   dialogo_abierto: string[]
   datos: DatosPantalla
   ajustes: Record<string, string | boolean>
@@ -102,7 +102,7 @@ export interface Momento {
   como_app: boolean
 }
 
-export function tomarMomento(desde: 'mas' | 'barra'): Momento {
+export function tomarMomento(desde: 'mas' | 'barra' | 'dialogo'): Momento {
   const ruta = leerRuta()
   return {
     abierto_en: fechaLocal(),

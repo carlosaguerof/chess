@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { instalarLocalStorage } from './memoria-navegador.ts'
-import { enviarComentario, enviarPendientes, leerPendientes, idNuevo, type EventoComentario } from '../../src/comentarios/pendientes.ts'
+import { enviarComentario, enviarPendientes, guardarPendiente, leerPendientes, idNuevo, type EventoComentario } from '../../src/comentarios/pendientes.ts'
 import { nombreDePantalla, fechaLocal } from '../../src/comentarios/contexto.ts'
 import { textoDelRespaldo } from '../../src/estado/respaldo.ts'
 
@@ -63,6 +63,45 @@ describe('los comentarios pendientes', () => {
     expect(await enviarComentario(C, evento('con foto', 'data:image/jpeg;base64,AAAA'))).toBe('enviado')
     expect(f).toHaveBeenCalledTimes(2)
     expect(JSON.parse(String(f.mock.calls[1]![1].body)).properties).toMatchObject({ texto: 'con foto', foto_estado: 'no_cupo_en_posthog' })
+  })
+
+  it('si el teléfono no deja guardar, no dice "se guardó" y se sigue intentando mientras la app esté abierta', async () => {
+    const real = localStorage.setItem.bind(localStorage)
+    vi.spyOn(localStorage, 'setItem').mockImplementation((k: string, v: string) => {
+      if (k.includes('comentarios-pendientes')) throw new DOMException('lleno', 'QuotaExceededError')
+      real(k, v)
+    })
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+    expect(await enviarComentario(C, evento('sin espacio'))).toBe('sin_guardar')
+    expect(leerPendientes().map((e) => e.properties.texto)).toEqual(['sin espacio']) // en la memoria de la app
+    vi.stubGlobal('fetch', vi.fn(() => respuesta(200)))
+    await enviarPendientes(C)
+    expect(leerPendientes()).toEqual([])
+    vi.restoreAllMocks()
+  })
+
+  it('nunca dice "enviado" si ese comentario no llegó, aunque otro sí', async () => {
+    vi.stubGlobal('fetch', vi.fn((_: string, init: RequestInit) => respuesta(String(init.body).includes('"nuevo"') ? 500 : 200)))
+    guardarPendiente(evento('viejo'))
+    expect(await enviarComentario(C, evento('nuevo'))).toBe('pendiente')
+    await enviarPendientes(C)
+    expect(leerPendientes().map((e) => e.properties.texto)).toEqual(['nuevo'])
+  })
+
+  it('lo guardado dañado no tumba los envíos', async () => {
+    localStorage.setItem('ajedrez.v1.comentarios-pendientes', '{"no":"es una lista"}')
+    vi.stubGlobal('fetch', vi.fn(() => respuesta(200)))
+    expect(leerPendientes()).toEqual([])
+    expect(await enviarComentario(C, evento('después del daño'))).toBe('enviado')
+  })
+
+  it('si no cabe en el teléfono con las fotos, se quitan las fotos de los más viejos y nunca el texto', () => {
+    const foto = 'data:image/jpeg;base64,' + 'A'.repeat(59_000)
+    for (let i = 0; i < 25; i++) expect(guardarPendiente(evento(`c${i}`, foto))).toBe(true)
+    const p = leerPendientes()
+    expect(p.map((e) => e.properties.texto)).toEqual(Array.from({ length: 25 }, (_, i) => `c${i}`))
+    expect(p.at(-1)!.properties.foto).toBe(foto) // el más nuevo conserva su foto
+    expect(p[0]!.properties.foto_estado).toBe('no_cupo_en_el_telefono')
   })
 
   it('el respaldo no se lleva los comentarios por mandar', () => {

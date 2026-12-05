@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { configPosthog, posthogListo, sesionActual, type Sesion } from '../analitica/posthog.ts'
 import { fechaLocal, tomarMomento, type Momento } from './contexto.ts'
 import { prepararFoto, tomarFoto, type Foto } from './foto.ts'
-import { enviarComentario, idNuevo, vigilarPendientes, type EventoComentario, type Resultado } from './pendientes.ts'
+import { enviarComentario, guardarPendiente, idNuevo, vigilarPendientes, type EventoComentario, type Resultado } from './pendientes.ts'
 import { guardar, leer } from '../estado/almacen.ts'
 
 /**
@@ -16,7 +16,7 @@ export const hayComentarios = (): boolean => configPosthog() !== null
 export const MAX_TEXTO = 500
 
 export interface Aviso {
-  resultado: Resultado
+  resultado: Resultado | 'enviando'
   texto: string
 }
 
@@ -57,13 +57,15 @@ export function iniciarComentarios(): void {
     const despues = () => setTimeout(() => void prepararFoto(), 1500)
     if (document.readyState === 'complete') despues()
     else window.addEventListener('load', despues, { once: true })
+    // el aviso es de la pantalla donde se escribió: al cambiar de pantalla se va (no tapa la barra de la siguiente)
+    window.addEventListener('hashchange', () => estado.aviso && estado.aviso.resultado !== 'enviando' && quitarAviso())
   } catch {
     /* la app sigue */
   }
 }
 
 /** Abre la caja. Lo que había en pantalla y la foto se toman aquí, antes de que la caja se vea. */
-export function abrirComentario(desde: 'mas' | 'barra'): void {
+export function abrirComentario(desde: 'mas' | 'barra' | 'dialogo'): void {
   if (!hayComentarios() || estado.abierta) return
   const momento = tomarMomento(desde)
   const foto = tomarFoto()
@@ -90,23 +92,31 @@ function idPropio(): string {
   return id
 }
 
-const TEXTOS: Record<Resultado, string> = {
+const TEXTOS: Record<Resultado | 'enviando', string> = {
+  enviando: 'Enviando tu comentario…',
   enviado: 'Comentario enviado.',
   sin_internet: 'Sin internet: tu comentario se guardó y se enviará cuando haya internet.',
   pendiente: 'No se pudo enviar ahora: tu comentario se guardó y se enviará solo en cuanto se pueda.',
+  sin_guardar: 'No se pudo enviar ni guardar en el teléfono: se seguirá intentando mientras la app esté abierta.',
 }
 
-/** Arma el evento `comentario_enviado` con todo lo de este momento. */
-export async function armarEvento(texto: string, momento: Momento, foto: Promise<Foto> | null, sesionAlAbrir: Sesion): Promise<EventoComentario> {
-  const ph = await posthogListo(1500)
-  const ahora = sesionActual(ph)
-  const sesion = { ...ahora, ...Object.fromEntries(Object.entries(sesionAlAbrir).filter(([, v]) => v)) }
-  // la foto tarda poco; si se pasa de 4 s, el comentario va sin ella
-  const f: Foto = foto ? await Promise.race([foto, new Promise<Foto>((r) => setTimeout(() => r({ foto_estado: 'tardo_demasiado' }), 4000))]) : { foto_estado: 'no_se_tomo' }
+const zonaHoraria = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * El evento `comentario_enviado` con lo que ya se sabe al tocar Enviar (todo menos la foto y, si PostHog no había
+ * cargado, la sesión). No espera nada: se guarda en el teléfono en ese mismo instante.
+ */
+export function eventoBase(uuid: string, texto: string, momento: Momento, sesion: Sesion): EventoComentario {
   const { datos, ajustes, abierto_en, ...resto } = momento
   const ajustesPlanos = Object.fromEntries(Object.entries(ajustes).map(([k, v]) => [`ajuste_${k}`, v]))
   return {
-    uuid: idNuevo(),
+    uuid,
     event: 'comentario_enviado',
     distinct_id: sesion.distinct_id ?? idPropio(),
     // en la línea de tiempo (y en la grabación) cae cuando abrí la caja: lo que veía
@@ -115,17 +125,11 @@ export async function armarEvento(texto: string, momento: Momento, foto: Promise
       texto,
       abierto_en,
       enviado_en: fechaLocal(),
-      zona_horaria: (() => {
-        try {
-          return Intl.DateTimeFormat().resolvedOptions().timeZone
-        } catch {
-          return ''
-        }
-      })(),
+      zona_horaria: zonaHoraria(),
       ...resto,
       ...datos,
       ...ajustesPlanos,
-      ...f,
+      foto_estado: 'no_se_tomo',
       grabacion_url: sesion.grabacion_url,
       navegador: navigator.userAgent,
       $session_id: sesion.session_id,
@@ -143,27 +147,56 @@ export async function armarEvento(texto: string, momento: Momento, foto: Promise
   }
 }
 
-/** Manda el comentario escrito; la caja se cierra y el aviso dice lo que pasó. */
+/** Le suma la foto y la sesión (si PostHog carga en 1.5 s; la foto, si llega en 4 s). */
+export async function completarEvento(base: EventoComentario, foto: Promise<Foto> | null, sesionAlAbrir: Sesion): Promise<EventoComentario> {
+  const ph = await posthogListo(1500)
+  const sesion = { ...sesionActual(ph), ...Object.fromEntries(Object.entries(sesionAlAbrir).filter(([, v]) => v)) }
+  const f: Foto = foto ? await Promise.race([foto, new Promise<Foto>((r) => setTimeout(() => r({ foto_estado: 'tardo_demasiado' }), 4000))]) : { foto_estado: 'no_se_tomo' }
+  return {
+    ...base,
+    distinct_id: sesion.distinct_id ?? base.distinct_id,
+    properties: { ...base.properties, ...f, grabacion_url: sesion.grabacion_url, $session_id: sesion.session_id },
+  }
+}
+
+/** Para las pruebas de unidad: el evento completo de una vez. */
+export async function armarEvento(texto: string, momento: Momento, foto: Promise<Foto> | null, sesionAlAbrir: Sesion): Promise<EventoComentario> {
+  return completarEvento(eventoBase(idNuevo(), texto, momento, sesionAlAbrir), foto, sesionAlAbrir)
+}
+
+/**
+ * Manda el comentario escrito. Al tocar Enviar, el texto se guarda en el teléfono en ese instante y la caja se cierra:
+ * regresas a donde estabas sin esperar. El aviso dice "Enviando…" y luego lo que de verdad pasó.
+ */
 export async function enviar(texto: string): Promise<Resultado> {
   const c = configPosthog()
   const { momento, foto, sesion } = estado
   if (!c || !momento) return 'pendiente'
-  let resultado: Resultado
+  const uuid = idNuevo()
+  const t = texto.slice(0, MAX_TEXTO)
+  let base: EventoComentario
   try {
-    const e = await armarEvento(texto.slice(0, MAX_TEXTO), momento, foto, sesion)
-    resultado = await enviarComentario(c, e)
+    base = eventoBase(uuid, t, momento, sesion)
   } catch (err) {
     // si algo falló al armarlo, el texto no se pierde: va con lo mínimo
-    const minimo: EventoComentario = {
-      uuid: idNuevo(),
+    base = {
+      uuid,
       event: 'comentario_enviado',
       distinct_id: idPropio(),
       timestamp: new Date().toISOString(),
-      properties: { texto: texto.slice(0, MAX_TEXTO), abierto_en: momento.abierto_en, pantalla_ruta: momento.pantalla_ruta, pantalla_nombre: momento.pantalla_nombre, error_al_armar: String((err as Error)?.message ?? err).slice(0, 200), $process_person_profile: false },
+      properties: { texto: t, abierto_en: momento.abierto_en, pantalla_ruta: momento.pantalla_ruta, pantalla_nombre: momento.pantalla_nombre, error_al_armar: String((err as Error)?.message ?? err).slice(0, 200), $process_person_profile: false },
     }
-    resultado = await enviarComentario(c, minimo).catch((): Resultado => 'pendiente')
   }
+  guardarPendiente(base)
   cerrarComentario()
+  cambiar({ aviso: { resultado: 'enviando', texto: TEXTOS.enviando } })
+  let resultado: Resultado
+  try {
+    const completo = await completarEvento(base, foto, sesion).catch(() => base)
+    resultado = await enviarComentario(c, completo)
+  } catch {
+    resultado = 'pendiente'
+  }
   cambiar({ aviso: { resultado, texto: TEXTOS[resultado] } })
   return resultado
 }

@@ -22,6 +22,7 @@ import { marcasDelMomento, marcasNuevas } from '../curso/marcas.ts'
 import { tramosDe, verDelError, verDespues, type VerDelMomento } from '../curso/ver.ts'
 import { BotonComentario } from '../componentes/Comentario.tsx'
 import { usePantallaParaComentario } from '../comentarios/contexto.ts'
+import { useCajaAbierta } from '../comentarios/caja.ts'
 import { mostrarTexto } from '../ajedrez/mostrar.ts'
 
 /** El rival contesta "como un segundo después" (diseño §4). */
@@ -89,11 +90,13 @@ function Linea({ c, l }: { c: DatosCurso; l: LineaCurso }) {
   const mia = esperada ? textoMio(c, l.jugadas, e.ply) : undefined
 
   // la máquina juega la del rival, como un segundo después
+  // (con la caja de "Enviar un comentario" abierta, espera: al cerrarla, todo sigue donde estaba)
+  const cajaAbierta = useCajaAbierta()
   useEffect(() => {
-    if (e.momento !== 'rival') return
+    if (e.momento !== 'rival' || cajaAbierta) return
     const t = setTimeout(() => setE((x) => jugarRival(l, x)), PAUSA_RIVAL_MS)
     return () => clearTimeout(t)
-  }, [e.momento, e.ply, l])
+  }, [e.momento, e.ply, l, cajaAbierta])
 
   // en el iPhone la narración tiene altura fija y se desplaza: cada momento nuevo se lee desde arriba,
   // y la ayuda que pides (Pista, Otra pista, Respuesta) se lleva a la vista
