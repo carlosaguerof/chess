@@ -1113,7 +1113,7 @@ Tres subagentes nuevos, uno tras otro, revisaron los textos, las marcas, los pla
   - `npm test`: 92 archivos, 1264 pasan y 274 se saltan. `npm run build`, en verde.
   - Cada prueba nueva se corrió con su arreglo quitado, y falló.
   - Un pase adversarial con un subagente nuevo, sobre `16dfdaf..fc019e3`. Encontró 4 fallas; las 4 quedaron corregidas en `846e9b9`, con su prueba.
-  - Playwright en Chromium, en la Air, con el candado, sobre `765b462`: CHROMIUM_PENDIENTE.
+  - Playwright en Chromium, en la Air, con el candado, sobre `765b462`: **293 pasan, 36 se saltan, 0 fallan** (12.4 min).
   - La corrida de GitHub sobre la punta: en el reporte.
   - No se mandó nada al PostHog real.
 - **Corrige la entrada anterior** ("la ronda de correcciones de su revisión"). Ahí dice que Chromium dio 287 pasan y 1 falla; esa corrida fue sobre `c35198c`. Sobre la punta de entonces, `16dfdaf`, dio **288 pasan, 36 se saltan y 0 fallan**, y GitHub [`47567056583`](https://github.com/carlosaguerof/chess/actions/runs/47567056583) dio 608 pasan y 0 fallan. Las entradas viejas no se reescriben: la corrección va aquí.
