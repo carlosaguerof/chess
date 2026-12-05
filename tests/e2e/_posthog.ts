@@ -20,8 +20,12 @@ export interface EventoRecibido {
 export interface PosthogFalso {
   /** los comentarios que llegaron (con api_key) */
   comentarios: EventoRecibido[]
-  /** 'ok': contesta 200; 'caido': no contesta (como si estuviera bloqueado o caído) */
-  modo: 'ok' | 'caido'
+  /**
+   * 'ok': contesta 200; 'caido': no contesta (como si estuviera bloqueado o caído); 'lento': los comentarios tardan
+   * `demora` ms en llegar; 'rechaza': contesta 403 a los comentarios
+   */
+  modo: 'ok' | 'caido' | 'lento' | 'rechaza'
+  demora: number
 }
 
 /**
@@ -29,7 +33,7 @@ export interface PosthogFalso {
  * volver a abrir la app). Llamar antes del primer `goto`.
  */
 export async function posthogFalso(page: Page | BrowserContext): Promise<PosthogFalso> {
-  const f: PosthogFalso = { comentarios: [], modo: 'ok' }
+  const f: PosthogFalso = { comentarios: [], modo: 'ok', demora: 3000 }
   const ctx = 'context' in page ? page.context() : page
   await ctx.addInitScript((servidor) => localStorage.setItem('prueba-posthog', JSON.stringify({ llave: 'phc_prueba', servidor, proyecto: '1' })), SERVIDOR_FALSO)
   await ctx.route(`${SERVIDOR_FALSO}/**`, async (route) => {
@@ -37,6 +41,8 @@ export async function posthogFalso(page: Page | BrowserContext): Promise<Posthog
     const r = route.request()
     if (r.method() === 'POST' && new URL(r.url()).pathname === '/i/v0/e/') {
       const cuerpo = r.postDataJSON() as EventoRecibido & { api_key: string }
+      if (cuerpo?.event === 'comentario_enviado' && f.modo === 'rechaza') return route.fulfill({ status: 403, body: '' })
+      if (cuerpo?.event === 'comentario_enviado' && f.modo === 'lento') await new Promise((ok) => setTimeout(ok, f.demora))
       if (cuerpo?.event === 'comentario_enviado') f.comentarios.push(cuerpo)
       return route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":1}' })
     }

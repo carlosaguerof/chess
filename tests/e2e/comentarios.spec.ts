@@ -76,6 +76,10 @@ test.describe('sin llave de PostHog', () => {
     await page.goto(PARTIDA)
     await expect(page.getByTestId('partida')).toBeVisible()
     await expect(page.getByTestId('abrir-comentario')).toHaveCount(0)
+    // sin llave no se mide nada, y "Código fuente y licencias" no lo dice
+    await page.goto('/#/licencias')
+    await expect(page.getByRole('heading', { name: 'Código fuente y licencias' })).toBeVisible()
+    await expect(page.getByTestId('aviso-medicion')).toHaveCount(0)
     await page.waitForTimeout(1500)
     expect(await page.evaluate(() => 'posthog-js cargado: ' + !!(window as unknown as { __posthogPrueba?: unknown }).__posthogPrueba)).toBe('posthog-js cargado: false')
     expect(cualquiera).toEqual([])
@@ -179,6 +183,12 @@ test.describe('con PostHog (de mentira)', () => {
     revisarLoComun(e, 'No entiendo este paso.')
     expect(e.properties.abierto_desde).toBe('dialogo')
     expect(String((e.properties.dialogo_abierto as string[])[0])).toContain('paso a paso')
+    // el paso a la vista, como dato (revisión del 2026-12-05): el del diálogo y la página de la pieza
+    expect(e.properties.paso_a_paso_paso).toMatch(/^2 de \d+$/)
+    expect(e.properties.paso_a_paso_tipo).toBe('paso a paso')
+    expect(String(e.properties.paso_a_paso_fen)).toMatch(/^[\w/]+ [wb] /)
+    expect(e.properties).toMatchObject({ pieza: 'estructura', curso: 'caro-kann-estructuras:b' })
+    expect(e.properties.pagina).toMatch(/^1 de \d+$/)
     guardarFoto(e, info, 'foto-paso-a-paso')
     await page.keyboard.press('Escape')
     await expect(pap).toBeHidden()
@@ -287,6 +297,49 @@ test.describe('con PostHog (de mentira)', () => {
     expect(e2.properties.texto).toBe('Dos, y cierro la app.')
     // el que llega tarde cae en su momento: la hora en que se escribió
     expect(Date.parse(e2.timestamp)).toBeLessThan(Date.now() - 500)
+  })
+
+  test('el aviso de un comentario lento no sale encima de la caja del siguiente, ni en su lugar', async ({ page }) => {
+    f.modo = 'lento'
+    f.demora = 4000
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'Primero, lento.')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'enviando')
+    // el aviso nunca sale en la foto: va marcado como parte del comentario
+    await expect(aviso(page)).toHaveAttribute('data-comentario', '')
+    await abrirDesdeMas(page)
+    await expect(caja(page)).toBeVisible()
+    await expect(aviso(page)).toHaveCount(0)
+    await expect.poll(() => f.comentarios.length, { timeout: 10_000 }).toBe(1) // el primero llegó con la caja abierta…
+    // …y su resultado no sale encima (se mira al instante: el aviso se va solo, y esperar a que no esté no prueba nada)
+    for (let k = 0; k < 6; k++) {
+      expect(await aviso(page).count(), 'ningún aviso encima de la caja abierta').toBe(0)
+      await page.waitForTimeout(250)
+    }
+    f.modo = 'ok'
+    await escribirYEnviar(page, 'Segundo.')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'enviado')
+    expect(f.comentarios.map((e) => e.properties.texto)).toEqual(['Primero, lento.', 'Segundo.'])
+  })
+
+  test('si PostHog lo rechaza (no por tamaño): el aviso lo dice y el comentario se queda guardado con su foto', async ({ page }) => {
+    f.modo = 'rechaza'
+    await page.goto('/#/')
+    await posthogCargado(page)
+    await abrirDesdeMas(page)
+    await escribirYEnviar(page, 'Me rechazan.')
+    await expect(aviso(page)).toHaveAttribute('data-resultado', 'rechazado')
+    const guardado = await page.evaluate(() => JSON.parse(localStorage.getItem('ajedrez.v1.comentarios-pendientes') ?? '[]'))
+    expect(guardado).toHaveLength(1)
+    expect(guardado[0].properties.texto).toBe('Me rechazan.')
+    expect(guardado[0].properties.foto_estado).not.toBe('no_cupo_en_posthog')
+  })
+
+  test('"Código fuente y licencias" dice que la app mide su uso y graba las visitas', async ({ page }) => {
+    await page.goto('/#/licencias')
+    await expect(page.getByTestId('aviso-medicion')).toContainText('graba las visitas con PostHog')
   })
 
   test('con PostHog bloqueado o caído: la app funciona igual y el comentario se queda guardado', async ({ page }) => {
