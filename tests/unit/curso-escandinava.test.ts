@@ -13,6 +13,7 @@ import { lineasDe as lineasDeFavorita, repertorioCompleto } from '../../src/apre
 import { cursos } from '../../src/cursos/datos.ts'
 import { LECCIONES_ESCANDINAVA, pasarEscandinava } from '../../src/aprender/migracion.ts'
 import type { LineaCurso } from '../../src/curso/tipos.ts'
+import { cadaTerminoSeExplica } from './estructura-comun.ts'
 
 /**
  * El curso de la captura contra la Escandinava, por estructuras (2026-11-25; `specs/cursos.md` §6). Las reglas de
@@ -452,5 +453,14 @@ describe('El curso de la Escandinava · lo guardado de antes', () => {
     for (const nueva of Object.values(LECCIONES_ESCANDINAVA)) expect(ids.has(nueva), nueva).toBe(true)
     const r = pasarEscandinava({ 'escandinava:w/w:escandinava/da5-grunfeld': { escalon: 2 } })
     expect(r).toEqual({ 'escandinava:w/w:escandinava/da5-grunfeld': { escalon: 2 } })
+  })
+})
+
+// La estructura, de la partida real a los peones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; specs/cursos.md
+// §2.1, punto 5): cada término se explica la primera vez que sale, en el orden en que se lee, o se cambia por palabras simples.
+// La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
+describe('La estructura de la Escandinava · cada término se explica la primera vez que sale', () => {
+  it('cada término común que usa, y "estructura de peones" en El mapa', () => {
+    cadaTerminoSeExplica(c, {})
   })
 })

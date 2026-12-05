@@ -17,6 +17,7 @@ import { cursoQueQueda } from '../../src/curso/queda.ts'
 import { jugadasDeMiRepertorio, jugadasFalladas } from '../../src/registro/refuerza.ts'
 import { fenCorto } from '../../src/registro/registro.ts'
 import type { CapaCurso, LineaCurso, PaginaLeer } from '../../src/curso/tipos.ts'
+import { cadaTerminoSeExplica, TERMINOS_COMUNES } from './estructura-comun.ts'
 
 /**
  * El curso de la Caro-Kann por estructuras (`specs/cursos.md` §6): las mismas jugadas con otra organización, para que
@@ -336,6 +337,8 @@ describe('El curso por estructuras · los textos', () => {
     // cada término quiere decir una sola cosa: "casilla clave" es una casilla vacía (no un peón), y "cadena" son los peones de blancas
     for (const f of todas.filter((x) => /casilla clave/i.test(x))) expect(f, f).not.toMatch(/d4/)
     expect(todas.filter((x) => /cadena de tus peones|tu cadena/i.test(x))).toEqual([])
+    // y con la tabla común de los ocho cursos (2026-12-04): la misma medida que corre en los otros siete
+    cadaTerminoSeExplica(nuevo, Object.fromEntries(TERMINOS.map(([re, e]) => [Object.entries(TERMINOS_COMUNES).find(([, r]) => String(r) === String(re))![0], e])))
   })
 
   it('El mapa: qué es una estructura de peones y por qué importa, la pregunta, y las cuatro respuestas en el tablero', () => {

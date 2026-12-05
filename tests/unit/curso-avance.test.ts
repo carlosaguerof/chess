@@ -9,6 +9,7 @@ import { cursos } from '../../src/cursos/datos.ts'
 import { repertorioCompleto } from '../../src/aprender/favoritas.ts'
 import { LECCIONES_AVANCE, pasarAvance } from '../../src/aprender/migracion.ts'
 import type { DatosCurso, LineaCurso } from '../../src/curso/tipos.ts'
+import { cadaTerminoSeExplica } from './estructura-comun.ts'
 
 /**
  * Los cursos del Avance contra la Caro-Kann y contra la Francesa, por estructuras (2026-11-25; `specs/cursos.md` §6). Las
@@ -315,5 +316,23 @@ describe('Los cursos del Avance · lo guardado, el Repaso y Refuerza', () => {
     const deNegras = rep.lineas.filter((l) => l.apertura === 'caro-kann' && l.color === 'b').map((l) => l.claveBase!.split('/')[1])
     expect(deNegras.length).toBeGreaterThan(0)
     for (const b of deNegras) expect(negras.variantes.some((v) => v.base === b && !opcionales(negras).includes(v)), b).toBe(true)
+  })
+})
+
+// La estructura, de la partida real a los peones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; specs/cursos.md
+// §2.1, punto 5): cada término se explica la primera vez que sale, en el orden en que se lee, o se cambia por palabras simples.
+// La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
+describe('La estructura de el Avance contra la Caro-Kann · cada término se explica la primera vez que sale', () => {
+  it('cada término común que usa, y "estructura de peones" en El mapa', () => {
+    cadaTerminoSeExplica(CK, {})
+  })
+})
+
+// La estructura, de la partida real a los peones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; specs/cursos.md
+// §2.1, punto 5): cada término se explica la primera vez que sale, en el orden en que se lee, o se cambia por palabras simples.
+// La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
+describe('La estructura de el Avance contra la Francesa · cada término se explica la primera vez que sale', () => {
+  it('cada término común que usa, y "estructura de peones" en El mapa', () => {
+    cadaTerminoSeExplica(FR, {})
   })
 })

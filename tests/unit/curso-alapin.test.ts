@@ -6,6 +6,7 @@ import { repertorioCompleto } from '../../src/aprender/favoritas.ts'
 import { cursos } from '../../src/cursos/datos.ts'
 import { BASE } from '../../src/base/base.ts'
 import { readFileSync } from 'node:fs'
+import { cadaTerminoSeExplica } from './estructura-comun.ts'
 
 /** Las frecuencias del curso (`conocimiento/frecuencias/README.md`): por banda, el porcentaje (null: sin datos) y las partidas. */
 const BANDAS = ['600-1000', '1000-1400'] as const
@@ -267,5 +268,14 @@ describe('La Alapin · lo guardado de antes', () => {
     expect(Object.values(LECCIONES_ALAPIN).filter((b) => b.includes('centro'))).toEqual([])
     // y todas las demás lecciones del curso sí reciben lo de una lección vieja
     for (const v of c.variantes.filter((x) => !x.id.startsWith('centro-'))) expect(Object.values(LECCIONES_ALAPIN).map((b) => P + b)).toContain(leccionIdDe(c, v))
+  })
+})
+
+// La estructura, de la partida real a los peones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; specs/cursos.md
+// §2.1, punto 5): cada término se explica la primera vez que sale, en el orden en que se lee, o se cambia por palabras simples.
+// La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
+describe('La estructura de la Alapin · cada término se explica la primera vez que sale', () => {
+  it('cada término común que usa, y "estructura de peones" en El mapa', () => {
+    cadaTerminoSeExplica(c, {})
   })
 })

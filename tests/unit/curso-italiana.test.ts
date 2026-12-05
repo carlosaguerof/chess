@@ -14,6 +14,7 @@ import { cursos } from '../../src/cursos/datos.ts'
 import { LECCIONES_ITALIANA, pasarItaliana } from '../../src/aprender/migracion.ts'
 import { sanAEspanol } from '../../src/ajedrez/notacion.ts'
 import type { LineaCurso } from '../../src/curso/tipos.ts'
+import { cadaTerminoSeExplica } from './estructura-comun.ts'
 
 /**
  * El curso de la Italiana por estructuras (2026-11-25; `specs/cursos.md` §6 y su apartado de la Italiana). Las reglas de
@@ -293,5 +294,14 @@ describe('La Italiana por estructuras · lo que "Ver qué pasaría" dice que se 
     expect(d5.findPiece({ type: 'n', color: 'b' })).toHaveLength(1)
     const trampa = final('No tomes en e5')
     expect(valor(trampa, 'b') - valor(trampa, 'w')).toBe(1)
+  })
+})
+
+// La estructura, de la partida real a los peones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; specs/cursos.md
+// §2.1, punto 5): cada término se explica la primera vez que sale, en el orden en que se lee, o se cambia por palabras simples.
+// La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
+describe('La estructura de la Italiana · cada término se explica la primera vez que sale', () => {
+  it('cada término común que usa, y "estructura de peones" en El mapa', () => {
+    cadaTerminoSeExplica(c, {})
   })
 })

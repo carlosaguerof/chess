@@ -10,6 +10,7 @@ import { MIS_APERTURAS } from '../../src/aprender/interruptores.ts'
 import { cursos } from '../../src/cursos/datos.ts'
 import { LECCIONES_OTROS_NEGRAS, pasarEslavaYOtrosNegras } from '../../src/aprender/migracion.ts'
 import type { LineaCurso } from '../../src/curso/tipos.ts'
+import { cadaTerminoSeExplica } from './estructura-comun.ts'
 
 /**
  * "...c6 + ...d5 contra lo demás", por estructuras (2026-11-25, `specs/cursos.md` §6): lo propio de este curso. Las reglas
@@ -157,5 +158,14 @@ describe('...c6 + ...d5 · lo guardado y el Repaso', () => {
     const cu = cursos().find((x) => x.id === 'otros-negras:b')!
     expect(cu.lecciones.filter((l) => !l.opcional).map((l) => l.id)).toEqual(obligatorias(c).map((v) => leccionIdDe(c, v)))
     expect(cu.lecciones.filter((l) => l.opcional).map((l) => l.id)).toEqual(opcionales(c).map((v) => leccionIdDe(c, v)))
+  })
+})
+
+// La estructura, de la partida real a los peones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; specs/cursos.md
+// §2.1, punto 5): cada término se explica la primera vez que sale, en el orden en que se lee, o se cambia por palabras simples.
+// La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
+describe('La estructura de Otras aperturas de blancas · cada término se explica la primera vez que sale', () => {
+  it('cada término común que usa, y "estructura de peones" en El mapa', () => {
+    cadaTerminoSeExplica(c, {})
   })
 })
