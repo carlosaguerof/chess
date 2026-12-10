@@ -3,6 +3,7 @@ import { instalarLocalStorage } from './memoria-navegador.ts'
 import { CLAVE_PENDIENTES, ESPERA_RECHAZO, MAX_GUARDADO, MAX_RECHAZOS, apartar, enviarComentario, enviarPendientes, guardarPendiente, leerPendientes, idNuevo, soltar, type EventoComentario } from '../../src/comentarios/pendientes.ts'
 import { guardar, leer } from '../../src/estado/almacen.ts'
 import { nombreDePantalla, fechaLocal } from '../../src/comentarios/contexto.ts'
+import { cursoNuevo } from '../../src/curso/datos.ts'
 import { textoDelRespaldo } from '../../src/estado/respaldo.ts'
 
 /** "Enviar un comentario": nunca se pierde uno (specs/analitica.md). Lo de la pantalla, en tests/e2e/comentarios.spec.ts. */
@@ -259,6 +260,12 @@ describe('lo que queda con cada comentario', () => {
     expect(nombreDePantalla(['leccion', 'italiana:w', '2'])).toBe('Lección del curso')
     // la lección de antes (un curso que no es de los nuevos) sigue siendo "Lección"
     expect(nombreDePantalla(['leccion', 'curso-de-antes', '0'])).toBe('Lección')
+  })
+  it('un nombre heredado de los objetos no es un curso nuevo (revisión de los detalles, 2026-12-10)', () => {
+    for (const nombre of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
+      expect(cursoNuevo(nombre), nombre).toBeUndefined()
+      expect(nombreDePantalla(['leccion', nombre, '0'])).toBe('Lección')
+    }
   })
   it('la fecha con la hora de aquí', () => {
     expect(fechaLocal(new Date(2026, 11, 5, 13, 4, 9))).toMatch(/^2026-12-05T13:04:09[+-]\d\d:\d\d$/)

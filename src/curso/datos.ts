@@ -42,7 +42,8 @@ export const CURSOS_NUEVOS: Record<string, DatosCurso> = {
   'escandinava:w': escandinava as unknown as DatosCurso,
 }
 
-export const cursoNuevo = (id: string): DatosCurso | undefined => CURSOS_NUEVOS[id]
+/** Solo los cursos de la lista: un nombre heredado de los objetos (`toString`, `constructor`) no es un curso (2026-12-10). */
+export const cursoNuevo = (id: string): DatosCurso | undefined => (Object.hasOwn(CURSOS_NUEVOS, id) ? CURSOS_NUEVOS[id] : undefined)
 
 /**
  * La dirección de un curso que dejó de verse, en el curso que queda (`queda.ts`): "#/curso/<antes>/…" y
