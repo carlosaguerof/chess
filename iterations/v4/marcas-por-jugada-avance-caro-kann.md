@@ -2,7 +2,7 @@
 
 > Generado con `node scripts/marcas-por-jugada.ts` (correcciones, C5; reglas de las marcas v1.3, 2026-10-30). La prueba `tests/unit/correcciones-marcas.test.ts` revisa que esté al día. Sirve para revisar que solo se marque lo que no se ve solo (R8): lo del rival en su frase, antes de tu jugada; lo tuyo, después. Una marca de una frase de tu jugada se ve después de jugarla; las de "hace", solo en Practicar.
 
-**Jugadas con marcas: 5 de 33.** Más 49 frases del plan y del paso a paso.
+**Jugadas con marcas: 5 de 33.** Más 47 frases del plan y del paso a paso.
 
 | Jugada | Línea | De quién | Marcas | En qué frase |
 |---|---|---|---|---|
@@ -62,7 +62,6 @@
 | estructura 1, paso 19 | Volvemos a la posición después de tu tercera jugada. Si negras juega 3...e6, su alfil de c8 se queda encerrado. | casilla c8 (A8, roja) |
 | estructura 1, paso 20 | Pones un peón detrás de d4, 4.c3, y negras golpea d4 con 4...c5: también es la cadena entera. | casilla d4 (A8, verde) |
 | estructura 1, paso 22 | Si negras cambia en e5, retomas con tu peón de d4. | casilla e5 (A8, verde); casilla d4 (A8, verde) |
-| estructura 2, paso 1 | Las primeras jugadas: 1.e4 c6 2.d4 d5. Negras ataca tu peón de e4. | casilla e4 (A8, verde) |
 | estructura 2, paso 2 | Empujas, 3.e5: tus peones de d4 y e5 forman la cadena, y su base es d4, el peón de atrás: ahí va a golpear negras. | casilla d4 (A8, verde) |
 | estructura 2, paso 4 | Pones un peón detrás de d4, 4.c3: sostiene la base de tu cadena. | casilla d4 (A8, verde) |
 | estructura 2, paso 5 | Negras juega 4...e6, y sacas tu alfil, 5.Ae2: desde ahí, negras no puede cambiarlo por su alfil de f5. | casilla f5 (A8, roja) |
@@ -75,7 +74,6 @@
 | estructura 2, paso 14 | Y su peón de c5, que golpea la base de tu cadena. | casilla c5 (A8, roja) |
 | estructura 2, paso 15 | Si negras toma tu peón de d4 con su peón de c5, ...cxd4… | flecha c5→d4 (A9, roja) |
 | estructura 2, paso 16 | …retomas con tu peón de c3, cxd4, y pasas a la base sola. | flecha c3→d4 (A9, verde) |
-| estructura 3, paso 1 | Las primeras jugadas: 1.e4 c6 2.d4 d5. Negras ataca tu peón de e4. | casilla e4 (A8, verde) |
 | estructura 3, paso 2 | Empujas, 3.e5, y negras golpea de inmediato la base de tu cadena, d4: 3...c5. | casilla d4 (A8, verde) |
 | estructura 3, paso 3 | Pones un peón detrás de d4, 4.c3, y negras saca su caballo, 4...Cc6, otro atacante de d4. | casilla d4 (A8, verde) |
 | estructura 3, paso 4 | Sacas tu caballo, 5.Cf3, que defiende d4 y e5. | casilla d4 (A8, verde); casilla e5 (A8, verde) |

@@ -431,19 +431,12 @@
           "pasoAPaso": {
             "pasos": [
               {
-                "frase": "Las primeras jugadas: 1.e4 c6 2.d4 d5. Negras ataca tu peón de e4.",
+                "frase": "Las primeras jugadas: 1.e4 c6 2.d4 d5. Su peón de d ataca tu peón de e.",
                 "jugadas": [
                   "e4",
                   "c6",
                   "d4",
                   "d5"
-                ],
-                "marcas": [
-                  {
-                    "tipo": "A8",
-                    "en": "e4",
-                    "color": "verde"
-                  }
                 ]
               },
               {
@@ -658,19 +651,12 @@
           "pasoAPaso": {
             "pasos": [
               {
-                "frase": "Las primeras jugadas: 1.e4 c6 2.d4 d5. Negras ataca tu peón de e4.",
+                "frase": "Las primeras jugadas: 1.e4 c6 2.d4 d5. Su peón de d ataca tu peón de e.",
                 "jugadas": [
                   "e4",
                   "c6",
                   "d4",
                   "d5"
-                ],
-                "marcas": [
-                  {
-                    "tipo": "A8",
-                    "en": "e4",
-                    "color": "verde"
-                  }
                 ]
               },
               {

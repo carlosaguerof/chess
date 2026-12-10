@@ -380,7 +380,12 @@
                 ]
               },
               {
-                "frase": "Y si en su segunda jugada negras juega ...d6, ...c5, ...c6 o ...Cc6, sacas tu caballo a f3."
+                "frase": "Volvemos a la posición después de tu segunda jugada: si negras juega ...d6, ...c5, ...c6 o ...Cc6, sacas tu caballo a f3.",
+                "reinicio": [
+                  "e4",
+                  "e6",
+                  "d4"
+                ]
               },
               {
                 "frase": "Volvemos a la posición después de tu tercera jugada. Si negras saca su caballo, 3...Cc6, tapa a su propio peón de c, y no golpea d4 con él.",
@@ -512,19 +517,12 @@
           "pasoAPaso": {
             "pasos": [
               {
-                "frase": "Las primeras jugadas: 1.e4 e6 2.d4 d5. Negras ataca tu peón de e4.",
+                "frase": "Las primeras jugadas: 1.e4 e6 2.d4 d5. Su peón de d ataca tu peón de e.",
                 "jugadas": [
                   "e4",
                   "e6",
                   "d4",
                   "d5"
-                ],
-                "marcas": [
-                  {
-                    "tipo": "A8",
-                    "en": "e4",
-                    "color": "verde"
-                  }
                 ]
               },
               {
@@ -849,19 +847,12 @@
           "pasoAPaso": {
             "pasos": [
               {
-                "frase": "Las primeras jugadas: 1.e4 e6 2.d4 d5. Negras ataca tu peón de e4.",
+                "frase": "Las primeras jugadas: 1.e4 e6 2.d4 d5. Su peón de d ataca tu peón de e.",
                 "jugadas": [
                   "e4",
                   "e6",
                   "d4",
                   "d5"
-                ],
-                "marcas": [
-                  {
-                    "tipo": "A8",
-                    "en": "e4",
-                    "color": "verde"
-                  }
                 ]
               },
               {
@@ -1098,7 +1089,7 @@
                 "frase": "Ya no hay peones en la columna c."
               },
               {
-                "frase": "La casilla clave, la más importante aquí, es f5: la protege su peón de e6, y ningún peón tuyo la ataca.",
+                "frase": "La casilla clave, la más importante aquí, es f5, donde estaba su caballo: la protege su peón de e6, y ningún peón tuyo la ataca.",
                 "marcas": [
                   {
                     "tipo": "A6",
@@ -1146,19 +1137,12 @@
           "pasoAPaso": {
             "pasos": [
               {
-                "frase": "Las primeras jugadas: 1.e4 e6 2.d4 d5. Negras ataca tu peón de e4.",
+                "frase": "Las primeras jugadas: 1.e4 e6 2.d4 d5. Su peón de d ataca tu peón de e.",
                 "jugadas": [
                   "e4",
                   "e6",
                   "d4",
                   "d5"
-                ],
-                "marcas": [
-                  {
-                    "tipo": "A8",
-                    "en": "e4",
-                    "color": "verde"
-                  }
                 ]
               },
               {
@@ -1401,7 +1385,7 @@
                 ]
               },
               {
-                "frase": "Volvemos atrás. Mientras su peón esté en c4, negras puede capturar b4 al paso: por eso no lo empujas justo después de ...c4.",
+                "frase": "Volvemos atrás. Mientras su peón esté en c4, negras puede capturar al paso tu peón de b cada vez que lo empujes dos casillas: por eso no lo empujas.",
                 "reinicio": [
                   "e4",
                   "e6",
