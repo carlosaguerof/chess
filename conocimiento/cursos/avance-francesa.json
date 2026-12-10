@@ -528,7 +528,7 @@
                 "frase": "Aquí ...c5 llega en la jugada 3: d4 se defiende desde la 4."
               },
               {
-                "frase": "Con 4...Cc6 5.Cf3 tus jugadas sostienen d4 y te desarrollan: no atacan al rey.",
+                "frase": "Con 4...Cc6 5.Cf3 tus jugadas sostienen d4 y te desarrollan.",
                 "jugadas": [
                   "Nc6",
                   "Nf3"

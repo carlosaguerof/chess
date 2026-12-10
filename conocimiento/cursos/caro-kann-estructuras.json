@@ -564,7 +564,7 @@
             "## Tres reglas",
             "1. Saca el alfil de c8 antes de jugar ...e6.",
             "2. Si blancas empuja h4 contra tu alfil, primero ...h5. En la Clásica, ...h6, para que tu alfil tenga h7. Si empuja g4, retíralo sin salir de su diagonal.",
-            "3. Si la dama blanca va a b3, defiende b7 con tu dama. Nunca la pongas en c7 si hay un alfil blanco en f4."
+            "3. Si la dama blanca va a b3, defiende b7 con tu dama. Nunca pongas tu dama en c7 si hay un alfil blanco en f4."
           ]
         },
         { "de": 1 }

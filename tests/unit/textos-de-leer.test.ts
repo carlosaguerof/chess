@@ -90,6 +90,14 @@ describe('el Repaso del curso y La idea se leen de un vistazo (specs/cursos.md �
     expect(malos.map((t) => `${t.donde}: ${t.texto.slice(0, 80)}`)).toEqual([])
   })
 
+  it('ningún texto ni paso le contesta a una guía que no se ve (specs/cursos.md §1.1, punto 5)', () => {
+    // Las respuestas que quedaron tras quitar la cita: "no atacan al rey", "Es correcto, pero no es todo", "Sí, si nadie
+    // ataca tu e4", "coincide con la teoría". Se miran los renglones y los pasos del paso a paso (revisión, 2026-12-10).
+    const respuesta = /\bno atac(a|as|an) al rey\b|\bes correcto, pero\b|^sí,|\bcoincide(s)? con la teoría\b|^«?[^»]*»?:\s*(sí|casi|coincide)\b/i
+    expect(todos.filter((t) => respuesta.test(comoSeLee(t.texto))).map((t) => `${t.donde}: ${t.texto.slice(0, 80)}`)).toEqual([])
+    expect(todos.some((t) => t.donde.includes('paso'))).toBe(true)
+  })
+
   it('el Repaso de cada curso abre con su título y su lista de reglas', () => {
     for (const c of Object.values(CURSOS_NUEVOS)) {
       if (c.id === 'caro-kann:b') continue
