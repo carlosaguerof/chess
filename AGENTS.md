@@ -28,7 +28,7 @@ Las capturas de Playwright van a `iterations/v2/capturas/pruebas/<perfil>/` (las
 ```
 gh workflow run pruebas.yml -f rama=<rama>   # la lanza
 gh run list --workflow=pruebas.yml -L 3      # da el número de la corrida
-gh run watch <número> --exit-status          # espera; sale con error si algo falló
+gh run watch <número> --exit-status --interval 60   # espera; sale con error si algo falló. Cada 60 s: cada 3 s, varias sesiones agotan las 5 000 consultas por hora de la cuenta (iterations/v5/learning.md n.º 58)
 gh run download <número> --dir <carpeta>     # baja el artefacto; la carpeta, fuera del repo
 gh workflow run pagina-publicada.yml         # después de publicar: la página publicada, los dos perfiles (specs/publicacion.md)
 ```

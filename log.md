@@ -1165,6 +1165,36 @@ Tres subagentes nuevos, uno tras otro, revisaron los textos, las marcas, los pla
 - **Quién:** Carlos pidió las dos notas. El orchestrator escogió, sin preguntar, que lo que enseña la página 2 se quedara como idea común, y que se arreglara La idea si tenía los mismos problemas. El worker escogió el formato de las marcas y los títulos. Todo eso se puede cambiar.
 - **Dónde:** rama `fix/sin-referencias-guia`. Las reglas, en `specs/cursos.md` §1.1 y en la regla 10 de `specs/ux.md`. Los aprendizajes, en `iterations/v5/learning.md` n.º 45 a 51. El instructivo, `00_corridas/chess/2026-12-05_PROMPT_sin-referencias-a-la-guia.md`, y el reporte, `00_corridas/chess/2026-12-05_REPORTE_sin-referencias-a-la-guia.md`.
 
+## [2026-12-09] cambio | «Enviar un comentario»: los detalles de la tercera revisión
+
+- **Qué:** los ocho detalles que dejó la tercera revisión (`00_corridas/chess/2026-12-05_REVISION-3_posthog-y-comentarios.md`), en la rama `fix/comentarios-detalles`:
+  1. «Está tardando…» dice «guardado en el teléfono» solo si lo está; si no, «el teléfono no dejó guardar tu comentario», con borde ámbar (`433121c`).
+  2. La caja espera su turno en el candado entre pestañas a lo más 40 s (`ESPERA_CANDADO`). Si otra pestaña lo tiene más tiempo, el comentario se guarda completo, se da por pendiente y el aviso termina; si el turno llega tarde, no manda nada (`433121c`, `70c1acc`).
+  3. La foto es idéntica a lo que se veía: el ícono se esconde con `visibility: hidden` en la copia, en lugar de quitarse, y el reloj del rival ya no se recorre (`3b7be2a`).
+  4. Las fotos de muestra del iPhone (`iterations/v5/capturas/comentarios/iphone/foto-*.jpg`) se rehicieron con la corrida de GitHub `48479219979` y ya no muestran el ícono.
+  5. `pantalla_nombre` dice «Lección del curso» también en `#/leccion/<curso>` de un curso nuevo (`d7ccba8`).
+  6. Las tres variables de PostHog del build van juntas (`variablesPosthog` en `vite.config.ts`): si la llave viene de la terminal, el servidor y el número del proyecto también (`7561d08`).
+  7. La partida y las lecciones solo se enteran de si la caja está abierta; los cambios del aviso no las vuelven a pintar (`0a78dbc`).
+  8. El tope de la cola se cumple: sin fotos, si todavía no cabe, a los más viejos se les quitan los datos de más (nunca el texto ni la hora; `datos_estado` lo dice). Si ni así cabe, se guarda igual y `specs/analitica.md` lo dice. Con el teléfono lleno, no se recorta (`d0d1b6f`, `70c1acc`).
+- **Por qué:** la tercera revisión marcó el 1 y el 2 como importantes (avisos que podían decir algo falso o no terminar) y los demás como detalles. Se publicó antes y se corrigen en esta ronda corta (la decisión del orchestrator, en esa revisión).
+- **Lo escogido:**
+  - El tope del candado es más largo que el peor reintento de fondo de otra pestaña (dos intentos de 15 s si el primero fue un 413), para que dos pestañas despiertas no hagan rendirse a la caja. El pase adversarial encontró que el primer tope (30 s) quedaba justo en ese caso.
+  - Al rendirse, la copia completa se guarda fuera del candado. El riesgo es el mismo que ya tenía la copia que se guarda al tocar «Enviar», y está escrito en `specs/analitica.md`, punto 6.
+  - Recortar los datos es solo para cumplir el tope. Con el teléfono lleno, la copia completa sigue en la memoria de la app, como antes. Una prueba de la ronda anterior lo pidió.
+- **Cómo se comprobó:**
+  - Una prueba por punto (`tests/unit/comentarios-detalles.test.ts`, `tests/unit/posthog-variables.test.ts`, `tests/unit/comentarios.test.ts` y `tests/e2e/comentarios.spec.ts`). Cada una se corrió con su arreglo quitado y falló.
+  - La prueba de la foto compara la foto con una captura de la pantalla, en cuadritos de unos 8 puntos. En Chromium da 7.9 en el reloj del rival con el arreglo y 23.1 sin él. En el iPhone (WebKit, GitHub) da 5.4. La lección no se recorría ni antes (3.5 con el arreglo y sin él).
+  - `npm test` y `npm run build`, en verde.
+  - Chromium en la Air, con el candado, sobre `70c1acc`: **294 pasan, 36 se saltan, 0 fallan** (12.7 min).
+  - El pase adversarial (un subagente nuevo, solo sobre lo que cambió) encontró 5 detalles. Se corrigieron 3 en `70c1acc`, se documentó uno (lo que se guarda fuera del candado) y el último (el margen de la prueba de la foto en WebKit) lo resolvió la corrida de GitHub.
+  - GitHub, sobre `8f05fc4` (la punta con todo el código; después solo cambian documentos y las fotos): [`48479219979`](https://github.com/carlosaguerof/chess/actions/runs/48479219979). `npm test`: 94 archivos, 1279 pasan y 274 se saltan. `npm run e2e`, los dos perfiles (`webkit-2370`, `chromium-1248`): **620 pasan, 40 se saltan, 0 fallan** (38.8 min).
+  - No se mandó nada al PostHog real.
+- **Quién:** el orchestrator («Air - chess») pidió la ronda con la tercera revisión; el worker escogió los topes y cómo recortar.
+- **Dónde:**
+  - Las reglas: `specs/analitica.md` (puntos 3, 6 y 7, y la tabla del evento), `specs/ux.md` (el aviso) y `specs/publicacion.md` (las tres variables van juntas).
+  - Lo aprendido: `iterations/v5/learning.md`, n.º 52 a 58. Van después de los n.º 39 a 51 de `feat/inicio-e` y `fix/sin-referencias-guia`, que se integran antes (nota 1 del orchestrator; renumerados al integrar).
+  - El reporte: `00_corridas/chess/2026-12-09_REPORTE_comentarios-detalles.md`.
+
 ## [2026-12-10] cambio | Inicio, la opción E: Inicio nunca queda en blanco por un dato (segunda revisión)
 
 - **Qué cambió:** si el tablero de la tarjeta "Seguir aprendiendo" no se puede calcular (una jugada que no se puede jugar, una lección que ya no está), sale el del tronco del curso o ninguno; la tarjeta y su botón salen igual (`tableroConRespaldo`, `src/curso/seguir.ts`). `primeraFrase` corta con `frasesDe`, como la lección; `tipo` entra en las dependencias del efecto de `TextoDelPaso`; los 44 px de toque de "Escoger otro bot o color" crecen solo hacia abajo y ya no pisan el nombre del bot; `specs/aprender.md` y el comentario de `TextoDelPaso` dicen que el «…» puede caer a media palabra.

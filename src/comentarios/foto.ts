@@ -42,8 +42,20 @@ export interface Foto {
   foto_tarde_ms?: number
 }
 
-/** Lo que nunca sale en la foto: el menú "Más" (se cierra al tocar), la caja del comentario, su ícono y su aviso. */
-const fuera = (e: Element) => e.classList?.contains('menu-mas-fondo') || (e as HTMLElement).dataset?.comentario !== undefined
+/**
+ * Lo que nunca sale en la foto: el menú "Más" (se cierra al tocar), la caja del comentario y su aviso, que van encima
+ * de todo y se quitan de la copia. El ícono del comentario no se quita: se esconde (`esconderIconos`).
+ */
+const fuera = (e: Element) => e.classList?.contains('menu-mas-fondo') || ((e as HTMLElement).dataset?.comentario !== undefined && !e.classList?.contains('boton-comentario'))
+
+/**
+ * El ícono del comentario, en la copia, se esconde sin dejar de ocupar su lugar: quitarlo recorría lo demás de la barra
+ * (el reloj del rival salía más a la derecha en la foto de la partida). Así la foto es idéntica a lo que se veía, sin el
+ * ícono (detalles de la tercera revisión, 2026-12-09).
+ */
+function esconderIconos(doc: Document): void {
+  for (const b of Array.from(doc.querySelectorAll<HTMLElement>('.boton-comentario'))) b.style.visibility = 'hidden'
+}
 
 /**
  * Las casillas del tablero son un SVG de fondo sin tamaño propio (src/componentes/tablero.css): el navegador lo estira
@@ -111,7 +123,10 @@ export function tomarFoto(): Promise<Foto> {
         backgroundColor: '#312e2b',
         logging: false,
         ignoreElements: fuera,
-        onclone: casillasDelTablero,
+        onclone: (doc) => {
+          casillasDelTablero(doc)
+          esconderIconos(doc)
+        },
       })
     } catch (e) {
       return Promise.resolve({ foto_estado: `no_se_pudo: ${String((e as Error)?.message ?? e).slice(0, 120)}` })

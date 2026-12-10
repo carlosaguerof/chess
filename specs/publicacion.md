@@ -15,6 +15,7 @@ Desde la vuelta 5 (`specs/analitica.md`).
 - **Es pública por diseño:** la llave `phc_…` de un proyecto solo sirve para mandarle eventos, y queda en la página de todos modos. La personal de la API de PostHog sí es secreta y no se usa aquí.
 - **No va en `.env.production`:** `.env*` está en `.gitignore` (no llegaría a otra Mac) y en las reglas de Carlos un `.env*` es secreto.
 - Para cambiarla, o para un build sin medir nada: la variable de entorno gana (`VITE_PUBLIC_POSTHOG_PROJECT_TOKEN= npm run build:pages` la deja vacía, y sin llave no se mide nada).
+- **Las tres van juntas** (`variablesPosthog`, 2026-12-09): si la llave viene de la terminal, el servidor y el número del proyecto también salen de la terminal, o quedan vacíos (sin número, el enlace a la grabación no se reescribe; sin servidor, el de EE. UU.). Con la llave de chess, las tres son las de chess. Así nunca se arma el enlace a la grabación con el número de chess y la llave de otro proyecto.
 - `npm run dev` no la trae: lo de desarrollo y las pruebas no le mandan nada a PostHog. **`npm run casa` tampoco** (construye con la variable vacía): lo que se prueba en la red de la casa no se mezcla con el uso real.
 
 ## Cuándo

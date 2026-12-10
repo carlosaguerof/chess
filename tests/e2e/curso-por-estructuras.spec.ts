@@ -68,6 +68,13 @@ async function terminar(page: Page, info: TestInfo, c: typeof NUEVO, id: string)
 }
 
 test.describe('El curso por estructuras', () => {
+  test('una lección con un nombre heredado de los objetos no deja la pantalla en blanco (revisión, 2026-12-10)', async ({ page }) => {
+    for (const nombre of ['toString', 'constructor']) {
+      await page.goto(`/#/leccion/${nombre}/0`)
+      await expect(page.getByText('No encontré esa lección.')).toBeVisible()
+    }
+  })
+
   test('en Aprender, pestaña negras, una sola Caro-Kann: la primera, "Defensa Caro-Kann", con el curso por estructuras adentro', async ({ page }) => {
     await page.goto('/#/cursos/negras')
     const tarjetas = page.getByTestId('lista-aperturas').locator('[data-testid^="tarjeta-"]')

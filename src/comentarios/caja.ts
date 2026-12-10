@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { configPosthog, posthogListo, sesionActual, type Sesion } from '../analitica/posthog.ts'
 import { fechaLocal, tomarMomento, type Momento } from './contexto.ts'
 import { prepararFoto, tomarFoto, type Foto } from './foto.ts'
-import { apartar, enviarComentario, guardarPendiente, idNuevo, soltar, tomar, vigilarPendientes, type EventoComentario, type Resultado } from './pendientes.ts'
+import { apartar, enviarComentario, estaGuardado, guardarPendiente, idNuevo, soltar, tomar, vigilarPendientes, type EventoComentario, type Resultado } from './pendientes.ts'
 import { guardar, leer } from '../estado/almacen.ts'
 
 /**
@@ -15,11 +15,14 @@ export const hayComentarios = (): boolean => configPosthog() !== null
 
 export const MAX_TEXTO = 500
 
-/** Lo que dice el aviso: el resultado, o que se está mandando ("enviando", y "tardando" pasados 8 s). */
-export type EstadoAviso = Resultado | 'enviando' | 'tardando'
+/**
+ * Lo que dice el aviso: el resultado, o que se está mandando ("enviando", y "tardando" pasados 8 s; "tardando_sin_guardar"
+ * si para entonces el teléfono no dejó guardarlo).
+ */
+export type EstadoAviso = Resultado | 'enviando' | 'tardando' | 'tardando_sin_guardar'
 
 /** Mientras se manda, el aviso no se va solo. */
-export const enCamino = (r: EstadoAviso | null | undefined): boolean => r === 'enviando' || r === 'tardando'
+export const enCamino = (r: EstadoAviso | null | undefined): boolean => r === 'enviando' || r === 'tardando' || r === 'tardando_sin_guardar'
 
 export interface Aviso {
   resultado: EstadoAviso
@@ -48,18 +51,20 @@ const cambiar = (e: Partial<Estado>) => {
   for (const f of oyentes) f()
 }
 
-export function useCaja(): Estado {
-  return useSyncExternalStore(
-    (f) => {
-      oyentes.add(f)
-      return () => oyentes.delete(f)
-    },
-    () => estado,
-  )
+const suscribir = (f: () => void) => {
+  oyentes.add(f)
+  return () => void oyentes.delete(f)
 }
 
-/** La caja está abierta: la partida se detiene mientras tanto (el reloj y el bot). */
-export const useCajaAbierta = (): boolean => useCaja().abierta
+export function useCaja(): Estado {
+  return useSyncExternalStore(suscribir, () => estado)
+}
+
+/**
+ * La caja está abierta: la partida se detiene mientras tanto (el reloj y el bot). La pantalla solo se entera de eso: los
+ * cambios del aviso no la vuelven a pintar (detalles de la tercera revisión, 2026-12-09).
+ */
+export const useCajaAbierta = (): boolean => useSyncExternalStore(suscribir, () => estado.abierta)
 
 /** Al abrir la app: lo pendiente se manda, y la librería de la foto se baja después de cargar (sin frenar nada). */
 export function iniciarComentarios(): void {
@@ -167,6 +172,8 @@ const TEXTOS: Record<EstadoAviso, string> = {
   rechazado: 'PostHog no aceptó tu comentario: se quedó guardado en el teléfono y se intentará unas veces más.',
   rechazado_final: 'PostHog no aceptó tu comentario: se quedó guardado en el teléfono y se volverá a intentar con la próxima versión de la app.',
   tardando: 'Está tardando: tu comentario ya está guardado en el teléfono y saldrá en cuanto se pueda.',
+  // solo dice "guardado" si de verdad lo está (detalles de la tercera revisión, 2026-12-09)
+  tardando_sin_guardar: 'Está tardando, y el teléfono no dejó guardar tu comentario: se seguirá intentando mientras la app esté abierta.',
 }
 
 /** De un comentario anterior, que terminó mal mientras salía otro. */
@@ -269,15 +276,16 @@ export async function enviar(texto: string): Promise<Resultado> {
   }
   apartar(uuid)
   // el resultado del último que no se ha visto (llegó con esta caja abierta): si fue malo, pasa a decirse como anterior
-  if (sinVer && sinVer !== 'enviando' && sinVer !== 'tardando' && sinVer !== 'enviado') anteriores.push(sinVer)
+  if (sinVer && !enCamino(sinVer) && sinVer !== 'enviado') anteriores.push(sinVer as Resultado)
   ultimoEnvio = uuid
   sinVer = 'enviando'
   let resultado: Resultado = 'pendiente'
-  // si PostHog tarda, el aviso lo dice (el envío sigue: no se corta, y nadie más lo toca mientras)
+  // si PostHog tarda, el aviso lo dice (el envío sigue: no se corta, y nadie más lo toca mientras); "guardado en el
+  // teléfono", solo si lo está en ese momento
   const reloj = setTimeout(() => {
     if (ultimoEnvio !== uuid || sinVer !== 'enviando') return
-    sinVer = 'tardando'
-    if (estado.aviso?.resultado === 'enviando') mostrar('tardando')
+    sinVer = estaGuardado(uuid) ? 'tardando' : 'tardando_sin_guardar'
+    if (estado.aviso?.resultado === 'enviando') mostrar(sinVer)
   }, AVISO_TARDANDO_MS)
   try {
     // marcado como de esta pestaña: otra pestaña no lo manda a medias

@@ -10,7 +10,8 @@ import { useHayDialogo } from '../comentarios/dialogos.ts'
 export function BotonComentario() {
   if (!hayComentarios()) return null
   return (
-    // fuera de la foto, como la caja y el aviso (data-comentario)
+    // en la foto se esconde sin dejar su lugar (`esconderIconos` en src/comentarios/foto.ts): no se quita, para que nada
+    // se recorra. La caja y el aviso sí se quitan (data-comentario)
     <button type="button" className="salir boton-comentario" data-comentario="" onClick={() => abrirComentario('barra')} aria-label="Enviar un comentario" title="Enviar un comentario" data-testid="abrir-comentario">
       <IconoComentario />
     </button>
@@ -27,6 +28,7 @@ function BotonSobreDialogo() {
   const hay = useHayDialogo()
   if (!hay) return null
   return (
+    // en la foto, escondido como el de la barra (`esconderIconos`)
     <button type="button" className="salir boton-comentario sobre-dialogo" data-comentario="" onClick={() => abrirComentario('dialogo')} aria-label="Enviar un comentario" title="Enviar un comentario" data-testid="abrir-comentario-dialogo">
       <IconoComentario />
     </button>

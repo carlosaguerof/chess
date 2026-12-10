@@ -469,6 +469,68 @@ test.describe('con PostHog (de mentira)', () => {
     expect(diferencia, 'el aviso no sale en la foto (diferencia media por canal, 0 a 255)').toBeLessThan(6)
   })
 
+  test('la foto es idéntica a lo que se veía, sin el ícono: en la partida y en la lección nada se recorre', async ({ page }) => {
+    /**
+     * Compara la foto con una captura de la pantalla tomada justo antes, con el ícono escondido (lo que se veía, sin él),
+     * en cada zona: diferencia media por canal, de 0 a 255. Si el ícono se quitara en lugar de esconderse, lo demás de la
+     * barra se recorre y la zona deja de coincidir (detalles de la tercera revisión, 2026-12-09).
+     */
+    async function compararZonas(selectores: string[], n: number) {
+      await page.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('html2canvas')))
+      const zonas = await Promise.all(selectores.map(async (s) => (await page.locator(s).first().boundingBox())!))
+      const estilo = await page.addStyleTag({ content: '.boton-comentario { visibility: hidden !important; }' })
+      const pantalla = (await page.screenshot()).toString('base64')
+      await estilo.evaluate((e) => (e as HTMLElement).remove())
+      await page.getByTestId('abrir-comentario').click()
+      await escribirYEnviar(page, `Foto ${n}.`)
+      const e = await comentario(f, n)
+      expect(e.properties.foto_estado).toBe('ok')
+      return page.evaluate(
+        async ({ foto, pantalla, zonas }) => {
+          const cargar = (src: string) => new Promise<HTMLImageElement>((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src })
+          const [a, b] = await Promise.all([cargar(foto), cargar(`data:image/png;base64,${pantalla}`)])
+          // las dos, al tamaño de la foto
+          const pixeles = (i: HTMLImageElement) => { const c = document.createElement('canvas'); c.width = a.width; c.height = a.height; const g = c.getContext('2d')!; g.drawImage(i, 0, 0, a.width, a.height); return g }
+          const ga = pixeles(a), gb = pixeles(b)
+          const k = a.width / window.innerWidth
+          // en cuadritos de unos 8 puntos: el dibujo de las letras de la librería no es idéntico al del navegador, pero
+          // algo recorrido sí cambia el promedio de cada cuadrito
+          const lado = Math.max(2, Math.round(8 * k))
+          return zonas.map((r) => {
+            const x = Math.round(r.x * k), y = Math.round(r.y * k), w = Math.max(lado, Math.round(r.width * k)), h = Math.max(lado, Math.round(r.height * k))
+            const pa = ga.getImageData(x, y, w, h).data, pb = gb.getImageData(x, y, w, h).data
+            let suma = 0, cuadritos = 0
+            for (let cy = 0; cy + lado <= h; cy += lado)
+              for (let cx = 0; cx + lado <= w; cx += lado) {
+                for (let canal = 0; canal < 3; canal++) {
+                  let sa = 0, sb = 0
+                  for (let yy = cy; yy < cy + lado; yy++) for (let xx = cx; xx < cx + lado; xx++) { const j = (yy * w + xx) * 4 + canal; sa += pa[j]!; sb += pb[j]! }
+                  suma += Math.abs(sa - sb) / (lado * lado)
+                }
+                cuadritos++
+              }
+            return Math.round((suma / cuadritos / 3) * 10) / 10
+          })
+        },
+        { foto: String(e.properties.foto), pantalla, zonas },
+      )
+    }
+
+    // la partida: el reloj del rival (a la izquierda del ícono) y el lugar del ícono
+    await page.goto(PARTIDA)
+    await expect(page.getByTestId('partida')).toBeVisible()
+    await posthogCargado(page)
+    const enPartida = await compararZonas(['[data-testid="reloj-rival"]', '[data-testid="abrir-comentario"]'], 1)
+    console.log(`[foto contra pantalla] partida: reloj del rival ${enPartida[0]}, lugar del ícono ${enPartida[1]}`)
+    // la lección a media línea: la barra de arriba y el lugar del ícono
+    await page.goto(TAL)
+    await expect(leccion(page)).toHaveAttribute('data-momento', /.+/, { timeout: 10_000 })
+    await posthogCargado(page)
+    const enLeccion = await compararZonas(['.leccion-curso .partida-arriba', '[data-testid="abrir-comentario"]'], 2)
+    console.log(`[foto contra pantalla] lección: barra de arriba ${enLeccion[0]}, lugar del ícono ${enLeccion[1]}`)
+    for (const d of [...enPartida, ...enLeccion]) expect(d, 'la foto coincide con la pantalla (diferencia media por canal, 0 a 255)').toBeLessThan(14)
+  })
+
   test('"Código fuente y licencias" dice que la app mide su uso y graba las visitas', async ({ page }) => {
     await page.goto('/#/licencias')
     await expect(page.getByTestId('aviso-medicion')).toHaveText(

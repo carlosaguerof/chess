@@ -62,7 +62,7 @@ export type Resultado = 'enviado' | 'sin_internet' | 'pendiente' | 'sin_guardar'
 /**
  * Lo que puede ocupar la cola guardada, en caracteres: unas cuatro fotos y el texto de todos. El almacenamiento del
  * navegador es de unos 5 MB por sitio y lo comparte con la partida y el avance; con esto, la cola nunca pasa de un 10 %.
- * Más que esto y las fotos de los más viejos se quitan (el texto, nunca).
+ * Más que esto y las fotos de los más viejos se quitan; si aún no cabe, sus datos de más (el texto y la hora, nunca).
  */
 export const MAX_GUARDADO = 250_000
 
@@ -81,33 +81,77 @@ export const ESPERA_ENVIO = 60_000
 /** Esta pestaña. */
 const PESTANA = idNuevo()
 
+/** Lo más que un reintento de fondo espera a PostHog en cada intento (ms). */
+export const ESPERA_FONDO = 15_000
+
+/**
+ * Lo más que la caja espera su turno en el candado entre pestañas (ms). Más que el peor reintento de fondo de otra
+ * pestaña (dos intentos de 15 s, si el primero fue un 413, y un margen): ese no la hace rendirse. Si otra pestaña lo
+ * tiene más tiempo (dormida a medio envío, o mandando su propia caja con PostHog muy lento), la caja se rinde: el
+ * comentario queda guardado como pendiente, sale después, y el aviso termina (detalles de la tercera revisión,
+ * 2026-12-09).
+ */
+export const ESPERA_CANDADO = 2 * ESPERA_FONDO + 10_000
+
+/** No le tocó el candado entre pestañas a tiempo (`ESPERA_CANDADO`). */
+export class CandadoOcupado extends Error {
+  constructor() {
+    super('candado ocupado')
+  }
+}
+
 /**
  * Un candado entre pestañas para cada envío (y lo que guarda alrededor): dos pestañas nunca mandan el mismo comentario a
  * la vez ni se pisan la cola. Sin `navigator.locks` (Safari antes de 15.4), solo dentro de la pestaña; entre pestañas
  * queda la marca `tomado`.
+ *
+ * Con `espera`, se espera el turno a lo más eso: si no llega, se rechaza con `CandadoOcupado`, y `fn` ya no corre aunque
+ * el turno llegue después (lo suelta en seguida). Una vez que le tocó, no se corta: el envío tiene su propio tope.
  */
 let cadena: Promise<unknown> = Promise.resolve()
-export function conCandado<T>(fn: () => Promise<T>): Promise<T> {
+export function conCandado<T>(fn: () => Promise<T>, espera?: number): Promise<T> {
+  let corrio = false
+  let rendido = false
+  const correr = (): Promise<T> => {
+    // le tocó tarde: nadie lo espera ya; suelta el candado sin hacer nada
+    if (rendido) return Promise.resolve(undefined as T)
+    corrio = true
+    return fn()
+  }
   const enLaPestana = (): Promise<T> => {
-    const r = cadena.then(fn, fn)
+    const r = cadena.then(correr, correr)
     cadena = r.catch(() => undefined)
     return r
   }
+  let turno: Promise<T>
   try {
     const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined
-    if (locks?.request) {
-      let corrio = false
-      const conTodo = () => {
-        corrio = true
-        return fn()
-      }
-      // si el candado del navegador falla (una página a medio cargar o encerrada), el de la pestaña
-      return (locks.request('ajedrez.v1.comentarios', conTodo) as Promise<T>).catch((e: unknown) => (corrio ? Promise.reject(e) : enLaPestana()))
-    }
+    // si el candado del navegador falla (una página a medio cargar o encerrada), el de la pestaña
+    turno = locks?.request
+      ? (locks.request('ajedrez.v1.comentarios', correr) as Promise<T>).catch((e: unknown) => (corrio || rendido ? Promise.reject(e) : enLaPestana()))
+      : enLaPestana()
   } catch {
     /* sin candado del navegador: el de la pestaña */
+    turno = enLaPestana()
   }
-  return enLaPestana()
+  if (espera === undefined) return turno
+  return new Promise<T>((ok, mal) => {
+    const reloj = setTimeout(() => {
+      if (corrio) return
+      rendido = true
+      mal(new CandadoOcupado())
+    }, espera)
+    turno.then(
+      (v) => {
+        clearTimeout(reloj)
+        ok(v)
+      },
+      (e: unknown) => {
+        clearTimeout(reloj)
+        mal(e)
+      },
+    )
+  })
 }
 
 /** Lo marca como de esta pestaña (al guardarlo), para que otra no lo mande a medias. */
@@ -137,6 +181,9 @@ function leerGuardados(): EventoComentario[] {
   }
 }
 
+/** Si el comentario está guardado en el teléfono (cualquier copia). */
+export const estaGuardado = (uuid: string): boolean => leerGuardados().some((x) => x.uuid === uuid)
+
 /** Los que no se pudieron guardar en el teléfono: siguen aquí mientras la app esté abierta. */
 let enMemoria: EventoComentario[] = []
 
@@ -161,22 +208,81 @@ export const leerPendientes = (): EventoComentario[] => {
 const sinFoto = (e: EventoComentario, estado = 'no_cupo_en_el_telefono'): EventoComentario =>
   e.properties.foto ? { ...e, properties: { ...e.properties, foto: undefined, foto_estado: estado } } : e
 
-/** Escribe la lista y comprueba que quedó; si no cabe, quita fotos de los más viejos. Dice si quedó guardada. */
+/**
+ * Lo que se queda de un comentario al que, sin fotos, todavía no le cabe la cola: el texto, su hora, dónde estaba (la
+ * pantalla, la versión, el enlace a la grabación) y lo que veía: la posición (`fen`) y, si son cortos, el curso, la
+ * lección, el paso, el lado o el bot. La grabación no basta: si los comentarios se juntan sin salir, lo más probable es
+ * que PostHog no se alcanzara y tampoco haya grabación (revisión, 2026-12-10). Lo de más (la narración, las jugadas, el
+ * navegador…) se va, y `datos_estado` lo dice (detalles de la tercera revisión, 2026-12-09).
+ */
+const ESENCIALES = ['texto', 'abierto_en', 'enviado_en', 'zona_horaria', 'pantalla_ruta', 'pantalla_nombre', 'abierto_desde', 'version', 'foto_estado', 'grabacion_url', '$session_id', '$lib', '$process_person_profile', 'error_al_armar', 'fen', 'paso_a_paso_fen']
+/** Lo que dice en qué iba: se queda si cabe en `CORTO` caracteres. */
+const SI_SON_CORTOS = ['curso', 'leccion', 'leccion_numero', 'vuelta', 'momento', 'paso', 'ply', 'lado', 'bot', 'pieza', 'pagina', 'paso_a_paso_paso']
+const CORTO = 60
+const recortado = (e: EventoComentario): EventoComentario => {
+  const f = sinFoto(e)
+  if (f.properties.datos_estado) return f
+  const queda = (k: string) => ESENCIALES.includes(k) || (SI_SON_CORTOS.includes(k) && String(f.properties[k]).length <= CORTO)
+  const p = Object.fromEntries(Object.keys(f.properties).filter(queda).map((k) => [k, f.properties[k]]))
+  return { ...f, properties: { ...p, datos_estado: 'recortados_en_el_telefono' } }
+}
+
+/** Escribe el texto de la cola y comprueba que quedó. */
+function guardarTexto(t: string): boolean {
+  try {
+    localStorage.setItem(CLAVE_PENDIENTES, t)
+    return localStorage.getItem(CLAVE_PENDIENTES) === t
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Escribe la lista y comprueba que quedó. Dice si quedó guardada.
+ * 1. Si pasa de `MAX_GUARDADO`, o el teléfono no tiene espacio, quita las fotos de los más viejos, una por una.
+ * 2. Si sin fotos todavía pasa del tope, quita de los más viejos los datos de más (nunca el texto ni la hora), hasta que
+ *    quepa. Si ni así cabe (cientos de comentarios sin mandar), se guarda igual: el texto no se pierde.
+ * Si lo que falta es espacio en el teléfono y no el tope, no se recorta nada: lo que no cupo sigue completo en la memoria
+ * de la app (`guardarPendiente`).
+ */
 function escribir(lista: EventoComentario[]): boolean {
   let l = lista
+  let cambio = true
   for (let i = 0; i <= l.length; i++) {
-    try {
-      const t = JSON.stringify(l)
-      if (t.length <= MAX_GUARDADO || i === l.length) {
-        localStorage.setItem(CLAVE_PENDIENTES, t)
-        if (localStorage.getItem(CLAVE_PENDIENTES) === t) return true
+    // un paso que no cambia nada (uno sin foto) no se vuelve a medir
+    if (cambio) {
+      let t: string | null = null
+      try {
+        t = JSON.stringify(l)
+      } catch {
+        /* no se pudo medir: se quita una foto más */
       }
-    } catch {
-      /* sin espacio: se quita una foto más */
+      if (t !== null && t.length <= MAX_GUARDADO && guardarTexto(t)) return true
     }
-    if (i < l.length) l = l.map((e, j) => (j === i ? sinFoto(e) : e))
+    if (i < l.length) {
+      const sin = sinFoto(l[i]!)
+      cambio = sin !== l[i]
+      if (cambio) l = l.map((e, j) => (j === i ? sin : e))
+    }
   }
-  return false
+  let t: string
+  try {
+    t = JSON.stringify(l)
+  } catch {
+    return false
+  }
+  // lo que mide la lista ("[a,b,…]") cambia en lo que cambia cada uno: no hace falta medirla toda en cada paso
+  let largo = t.length
+  for (let i = 0; i < l.length && largo > MAX_GUARDADO; i++) {
+    const r = recortado(l[i]!)
+    // si ya solo traía lo esencial, recortarlo no ahorra nada: se queda como estaba (y no se marca)
+    const ahorro = JSON.stringify(l[i]).length - JSON.stringify(r).length
+    if (r === l[i] || ahorro <= 0) continue
+    largo -= ahorro
+    l = l.map((e, j) => (j === i ? r : e))
+  }
+  if (largo !== t.length) t = JSON.stringify(l)
+  return guardarTexto(t)
 }
 
 /** Guarda (o reemplaza) el comentario. Es lo primero que pasa al tocar Enviar. Dice si quedó en el teléfono. */
@@ -278,7 +384,7 @@ let enCurso: Promise<void> | null = null
 let otraVuelta = false
 
 /** Manda los que estén guardados, uno por uno, cada uno con el candado entre pestañas. Nunca lanza. */
-export function enviarPendientes(c: ConfigPosthog | null, ms = 15_000): Promise<void> {
+export function enviarPendientes(c: ConfigPosthog | null, ms = ESPERA_FONDO): Promise<void> {
   if (!c) return Promise.resolve()
   if (enCurso) {
     otraVuelta = true
@@ -320,7 +426,7 @@ export function enviarPendientes(c: ConfigPosthog | null, ms = 15_000): Promise<
  * después, por su cuenta). No se corta a los pocos segundos: si PostHog tarda, la caja dice "está tardando" y esto
  * espera hasta `ms`; mientras, el comentario sigue apartado y ningún reintento lo toca, en esta pestaña ni en otra.
  */
-export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms = ESPERA_ENVIO): Promise<Resultado> {
+export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms = ESPERA_ENVIO, esperaCandado = ESPERA_CANDADO): Promise<Resultado> {
   apartar(e.uuid)
   let resultado: Resultado = 'pendiente'
   try {
@@ -337,6 +443,13 @@ export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms
       if (!guardado) return 'sin_guardar'
       if (r === 'rechazo') return 'rechazado'
       if (r === 'rechazo_final') return 'rechazado_final'
+      return sinRed() ? 'sin_internet' : 'pendiente'
+    }, esperaCandado).catch((err: unknown): Resultado => {
+      if (!(err instanceof CandadoOcupado)) throw err
+      // otra pestaña tiene el candado demasiado tiempo (dormida a medio envío): se da por pendiente y se suelta. La copia
+      // completa se guarda sin marca, libre para los reintentos (de esta pestaña o de otra)
+      const guardado = guardarPendiente(e) || estaGuardado(e.uuid)
+      if (!guardado) return 'sin_guardar'
       return sinRed() ? 'sin_internet' : 'pendiente'
     })
     return resultado
