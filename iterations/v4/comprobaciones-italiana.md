@@ -287,3 +287,12 @@ Las frases nuevas de La estructura que dicen algo de ajedrez. Stockfish 19 lite,
 | E-cerrado-h3-f2 | El Centro cerrado: "h3 contra ese caballo solo con tu torre en f1: si no, su caballo toma tu peón de f2" | la de `R-ng4-h3` | 8.h3 Cxf2, pierde 623 | Se sostiene |
 | E-cerrado-d5 | El Centro cerrado: la ruptura de negras, ...d5, "si la juega, tomas en d5" | la de `C-ppal-te1-d5` (la misma posición) | exd5 +1.28, a 9 de la mejor | Se sostiene |
 | E-abierto-ce5 | El Centro abierto: tras 6.Cc3, "si su caballo de c6 salta a e5 y ataca tu alfil, retíralo a b3 antes de enrocar" | la de `Z-h6-ne5` | Ab3 la mejor (+0.86) | Se sostiene |
+
+### Lo que corrigió el pase visual (2026-12-09)
+
+Sin afirmaciones de ajedrez nuevas: se partieron pasos, se quitaron o cambiaron marcas y se reescribieron frases con lo que ya decían. Lo que cambió de palabras sale de una comprobación de arriba o de la frase del curso:
+
+- El Centro cerrado, "vale igual si negras ya jugó ...Ab6 o ...Aa7": lo mismo que "si ese alfil está en b6 o a7" (la revisión de la regla del alfil que mira a f2, arriba). Se quitaron las dos rojas punteadas c5→b6→a7.
+- El Centro ideal, 7.h3: la roja punteada c8→g4 (A7) es una jugada legal de su alfil tras 7.h3 (chess.js, la prueba R4); "desde g4 atacaría tu caballo de f3, el que cuida d4" es la frase de antes.
+- El Centro abierto, 3...h6: la A5 en g5 (y f3→g5) es la misma que ya lleva la frase del rival del curso, "Negras juega ...h6 para que tu caballo no pueda saltar a g5".
+- El Centro abierto, "Enrocas, 7.0-0, y tu torre cuida f2": lo de `E-abierto-ac5` (antes, "y tu torre lo cuida").

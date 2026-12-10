@@ -300,10 +300,9 @@
                 ],
                 "marcas": [
                   {
-                    "tipo": "A2",
-                    "de": "e1",
-                    "a": "e5",
-                    "color": "verde"
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
                   }
                 ]
               },
@@ -454,7 +453,10 @@
                 ]
               },
               {
-                "frase": "Fuera del mapa quedan la Húngara, con ...Ae7, y la Rousseau, con ...f5: también juegas d4, pero después avanzas tu peón de e y sale otra forma."
+                "frase": "Fuera del mapa quedan la Húngara, con ...Ae7, y la Rousseau, con ...f5."
+              },
+              {
+                "frase": "Contra las dos también juegas d4, pero después avanzas tu peón de e y sale otra forma."
               },
               {
                 "frase": "Y si negras no saca su caballo con ...Cc6, no hay lección, pero la pregunta sirve igual."
@@ -541,9 +543,14 @@
                 ]
               },
               {
-                "frase": "Preparas d4 con 5.c3: tu peón de c3 lo apoyará. Negras sostiene su peón de e5: 5...d6.",
+                "frase": "Preparas d4 con 5.c3: tu peón de c3 lo apoyará.",
                 "jugadas": [
-                  "c3",
+                  "c3"
+                ]
+              },
+              {
+                "frase": "Negras sostiene su peón de e5: 5...d6.",
+                "jugadas": [
                   "d6"
                 ],
                 "marcas": [
@@ -576,14 +583,7 @@
                 ]
               },
               {
-                "frase": "Después siguen Ab3, el caballo de b1 por d2 y h3.",
-                "marcas": [
-                  {
-                    "tipo": "A8",
-                    "en": "b1",
-                    "color": "verde"
-                  }
-                ]
+                "frase": "Después siguen Ab3, tu otro caballo por d2 y h3."
               },
               {
                 "frase": "Si negras juega otra cosa sin tocar el centro, como ...h6 o ...a6, el plan es el mismo."
@@ -618,21 +618,13 @@
                 ]
               },
               {
-                "frase": "Aquí es el de c5; vale igual si ese alfil está en b6 o a7.",
+                "frase": "Aquí es el de c5, que apunta a f2; vale igual si negras ya jugó ...Ab6 o ...Aa7.",
                 "marcas": [
                   {
-                    "tipo": "A7",
+                    "tipo": "A4",
                     "de": "c5",
-                    "a": "b6",
-                    "color": "rojo",
-                    "punteada": true
-                  },
-                  {
-                    "tipo": "A7",
-                    "de": "b6",
-                    "a": "a7",
-                    "color": "rojo",
-                    "punteada": true
+                    "a": "f2",
+                    "color": "rojo"
                   }
                 ]
               },
@@ -933,15 +925,27 @@
                 ]
               },
               {
-                "frase": "Le quitas la casilla g4 a su alfil de c8, 7.h3: desde g4 atacaría tu caballo, el que cuida d4.",
+                "frase": "Le quitas la casilla g4 a su alfil de c8: 7.h3.",
                 "jugadas": [
                   "h3"
                 ],
                 "marcas": [
                   {
+                    "tipo": "A7",
+                    "de": "c8",
+                    "a": "g4",
+                    "color": "rojo",
+                    "punteada": true
+                  }
+                ]
+              },
+              {
+                "frase": "Desde g4 atacaría tu caballo de f3, el que cuida d4.",
+                "marcas": [
+                  {
                     "tipo": "A8",
-                    "en": "c8",
-                    "color": "rojo"
+                    "en": "f3",
+                    "color": "verde"
                   },
                   {
                     "tipo": "A8",
@@ -1030,7 +1034,7 @@
                 ]
               },
               {
-                "frase": "Aquí, si negras golpea con ...d5, tomas en d5 con tu peón de e4.",
+                "frase": "Aquí negras puede golpear con ...d5.",
                 "marcas": [
                   {
                     "tipo": "A7",
@@ -1038,7 +1042,12 @@
                     "a": "d5",
                     "color": "rojo",
                     "punteada": true
-                  },
+                  }
+                ]
+              },
+              {
+                "frase": "Si lo hace, tomas en d5 con tu peón de e4.",
+                "marcas": [
                   {
                     "tipo": "A3",
                     "de": "e4",
@@ -1148,6 +1157,19 @@
                 "jugadas": [
                   "Bc4",
                   "h6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A5",
+                    "en": "g5",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A5",
+                    "de": "f3",
+                    "a": "g5",
+                    "color": "rojo"
+                  }
                 ]
               },
               {
@@ -1274,10 +1296,9 @@
                 ]
               },
               {
-                "frase": "Si después su dama sale a f6, 6...Df6, ella y su alfil de c5 apuntan a f2: enrocas, 7.0-0, y tu torre lo cuida.",
+                "frase": "Si después su dama sale a f6, 6...Df6, ella y su alfil de c5 apuntan a f2.",
                 "jugadas": [
-                  "Qf6",
-                  "O-O"
+                  "Qf6"
                 ],
                 "marcas": [
                   {
@@ -1291,6 +1312,19 @@
                     "de": "c5",
                     "a": "f2",
                     "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Enrocas, 7.0-0, y tu torre cuida f2.",
+                "jugadas": [
+                  "O-O"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "f2",
+                    "color": "verde"
                   }
                 ]
               },
