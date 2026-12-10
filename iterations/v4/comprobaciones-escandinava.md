@@ -310,3 +310,18 @@ La revisión de `fix/reglas-por-su-motivo` (`2026-11-26_REVISION_reglas-por-su-m
 | Id | Tu alfil | Las dos mejores de negras tras Ab5 | Tras ...0-0-0, tu mejor | Veredicto |
 |---|---|---|---|---|
 | V5-cl-axc6 | Ad2 · Ac4 · Ae3 · Af4 · Ad3 · Ae2 · Ag5 · ninguno (a3) · por 4...Cc6 | 0-0-0 / Db4 · 0-0-0 / Cd5 · Cd5 / Ce4 · Cd5 / 0-0-0 · 0-0-0 / Cd5 · 0-0-0 / Cd5 · 0-0-0 / Cd5 · Cd5 / Ce4 · (0-0-0) | Axc6, la mejor en las nueve (+0.39 · −0.32 · +0.61 · +0.49 · −0.32 · −0.32 · −0.30 · +0.32 · +0.75) | Se sostiene |
+
+## El pase adversarial de La estructura (2026-12-09): lo que las frases nuevas afirman
+
+Las correcciones de La estructura tras el pase adversarial (un lector que nunca oyó de estructuras de peones). Lo que es geometría del tablero se midió con chess.js; lo demás sale de filas de arriba o se midió con `node scripts/motor-comprobar.ts` (un hilo, profundidad 18).
+
+| Id | Frase (como queda escrita) | Comando | Resultado | Veredicto |
+|---|---|---|---|---|
+| E2-dg6 | El jaque: con la dama en e5 no hay ...Dg6 (la frase de ...Dg5 ya no dice "o a g6"); "Con la dama en e6, si se va a g6, ...Dg6, también ataca tu peón de g2: igual que contra ...Dg5, Cf3." | chess.js: jugadas de la dama de e5 y de e6 tras 4.Ae2 | desde e5: Dg5, no Dg6 · desde e6: Dg6 | Se sostiene (Cf3 contra ...Dg6: F-g6) |
+| E2-g2 | "5.Cf3, sin gastar una jugada en defender tu peón de g2" (antes: "aunque tu peón de g2 quede sin defensa") | chess.js: defensores de g2 antes y después de 5.Cf3 (`… Qe5+ Be2 Qg5`) | ninguno antes, ninguno después: Cf3 no le quita la defensa | Se sostiene |
+| E2-f3 | El jaque: "Atacas a su alfil de g4 con tu peón, 6.f3: tiene que irse, y ya no llega a tu alfil de e2." | chess.js tras `… Bg4 d4 Qe6 f3` | el alfil: Af5, Ah5, Ah3, Axf3; ...Axe2 no es legal | Se sostiene (J2-e5-f3) |
+| E2-cd5 | La clavada: "Si negras toma tu caballo con un peón o con su caballo, ese alfil se come la dama." | chess.js: capturas en d5 tras `… Bd2 c6 Nd5` · `mejores "… Nd5 exd5" --n 3` · `mejores "… Nd5 Nxd5" --n 3` | cxd5, exd5, Cxd5 y Dxd5; tras las tres primeras, Axa5 es legal · +6.50 Axa5 · +6.37 Axa5, las mejores | Se sostiene (cxd5: M-8cd5-cxd5) |
+| E2-ab5-oo | La clavada: tras 7.Ab5 0-0-0, "su caballo de c6 ya no está clavado: con su torre de d8, ataca dos veces tu peón de d4"; "Por eso lo cambias" | chess.js tras `… Nf3 Nc6 Bd2 Bg4 Bb5 O-O-O` | el caballo de c6 ya se puede mover (Cb8, Ce5, Cxd4, Cb4); atacan d4 la torre de d8 y el caballo de c6; lo defiende solo tu caballo de f3 | Se sostiene (Axc6, la mejor: V5-cl-axc6) |
+| E2-d5-ad2 | La clavada: con tu alfil en d2, tras 7.d5 "si negras enroca largo, su torre no clava tu peón de d5 contra tu dama: tu alfil de d2 tapa la columna d" | chess.js tras `… Nc6 Bd2 Bg4 d5 O-O-O` | columna d: torre en d8, tu peón en d5, tu alfil en d2, tu dama en d1 | Se sostiene (sin el alfil en d2, ...0-0-0 sí clava d5: V2-cl-ab5) |
+| E2-c6-b7 | La dama en casa: "Y esta vez no hay Dxb7: su peón de c6 le tapa el camino a tu dama." | chess.js tras `… Nf6 Nf3 c6 Bc4 Bg4 h3 Bxf3 Qxf3 Qxd4` | Dxb7 no es legal | Se sostiene (P3-d8-c6-ac4, G2-val-cc6) |
+| E2-alfiles | La dama en casa: "te quedas con los dos alfiles, que miran a todo el tablero" | — | La frase sale del plan de la Lasker ("con tus dos alfiles mirando a todo el tablero") | Sin afirmación nueva |

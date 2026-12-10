@@ -183,7 +183,8 @@ describe('El curso de la Escandinava · el mapa (chess.js)', () => {
     expect(p.subtitulo).toBe('El mapa')
     // arriba, la pregunta; cada respuesta con su nombre pasó al paso a paso (La estructura, de la partida real a los
     // peones: Carlos, 2026-12-04, "Aplícalo a los otros 7"; specs/cursos.md §2.1)
-    expect(p.texto.join(' ')).toContain('¿a dónde se fue la dama cuando la atacaste?')
+    // la pregunta cubre también la rama del caballo, como La idea (pase adversarial de La estructura, 2026-12-09, n.º 16)
+    expect(p.texto.join(' ')).toContain('¿a dónde se fue la dama cuando la atacaste, o recuperó con el caballo?')
     const pasos = p.pasoAPaso!.pasos
     const fotos = fotosDePasos(p.pasoAPaso!)
     const indice = (texto: string) => {
@@ -320,9 +321,10 @@ describe('El curso de la Escandinava · las excepciones, jugadas en el paso a pa
   it('ninguna página trae «Ver qué pasaría»: el paso a paso juega cada una de sus líneas, y cada excepción empieza con su nombre y un regreso', () => {
     for (const p of c.piezas.estructura.paginas) expect(p.ver, p.subtitulo).toBeUndefined()
     for (const [titulo, lineas] of Object.entries(LINEAS)) for (const l of Object.values(lineas)) pasoAl(titulo, l)
-    const excepciones = (t: string) => pagina(t).pasoAPaso!.pasos.filter((x) => /^(Otra )?[Ee]xcepción: volvemos/.test(x.frase))
+    // cada excepción dice a qué regla es la excepción: a h3 (pase adversarial de La estructura, 2026-12-09, n.º 5 y 11)
+    const excepciones = (t: string) => pagina(t).pasoAPaso!.pasos.filter((x) => /^(Otra )?[Ee]xcepción a h3: volvemos/.test(x.frase))
     expect(excepciones('La clavada').map((x) => x.reinicio?.length)).toEqual([9])
-    expect(excepciones('La dama en casa').map((x) => x.frase.split(':')[0])).toEqual(['Excepción', 'Otra excepción'])
+    expect(excepciones('La dama en casa').map((x) => x.frase.split(':')[0])).toEqual(['Excepción a h3', 'Otra excepción a h3'])
   })
 
   it('lo que dicen esos pasos se cumple en el tablero', () => {

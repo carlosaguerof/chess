@@ -75,7 +75,7 @@ test.describe('El curso de la captura contra la Escandinava', () => {
 
   test('El mapa y una página por forma, con su paso a paso', async ({ page }) => {
     await page.goto(`${URL_CURSO}/leer/estructura`)
-    await expect(page.getByTestId('pieza-estructura')).toContainText('¿a dónde se fue la dama cuando la atacaste?')
+    await expect(page.getByTestId('pieza-estructura')).toContainText('¿a dónde se fue la dama cuando la atacaste, o recuperó con el caballo?')
     const titulos = ['El mapa', 'La clavada', 'La dama en casa', 'El jaque', 'El centro grande']
     for (const [i, t] of titulos.entries()) {
       await expect(page.getByTestId('pagina-n-de-m')).toHaveText(`${i + 1} de ${titulos.length}`)
