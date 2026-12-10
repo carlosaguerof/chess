@@ -158,17 +158,26 @@
         {
           "subtitulo": "El mapa",
           "texto": [
-            "Una pregunta: ¿qué pasó con el peón de e5 de negras? La respuesta te dice qué plan toca.",
-            "Si sigue en e5 y tu peón de d está en d3: el Centro cerrado. Si se fue a d4 y lo retomaste con tu peón de c: el Centro ideal. Si se fue a d4 y lo retomaste con una pieza: el Centro abierto.",
-            "Lo decides tú con tu peón de d, en tu jugada 4 (o en la 5, tras 3...Ac5 4.c3). Primero mira si atacan una pieza tuya. Después: si el caballo de negras ya está en f6, atacando tu peón de e4, d3, y preparas d4; si negras juega pasivo, sin atacar e4 (...d6, ...h6, ...Ae7), d4 de inmediato.",
-            "Sin lección, pero sale seguido (unas 7 de cada 100 partidas): si contra 4.d3 negras golpea con 4...d5, toma en d5, enroca y lleva tu torre a e1, contra su peón de e5. Fuera del mapa quedan la Húngara y la Rousseau. Y si el rival no juega 2...Cc6, no hay lección, pero la pregunta sirve igual."
+            "La estructura de peones es la forma que dejan los peones: como un peón nunca regresa, esa forma dura y te dice qué plan toca.",
+            "En la Italiana sale de una pregunta: ¿qué pasó con el peón de e5 de negras?"
           ],
           "tablero": {
-            "fen": "6k1/ppp2ppp/3p4/4p3/4P3/2PP4/PP3PPP/6K1 w - - 0 1",
-            "soloPeones": true
+            "jugadas": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bc4"
+            ]
           },
           "fuente": [
+            "WB-1e4",
+            "WB-1e5",
+            "WB-3Ac4",
+            "WB-3Cf6",
+            "WB-4d3",
             "WB-3Ac5",
+            "WB-4c3",
             "WB-4d3-Ac5",
             "WB-3d6",
             "WB-3h6",
@@ -179,29 +188,288 @@
             "MOTOR"
           ],
           "pasoAPaso": {
-            "fen": "6k1/ppp2ppp/3p4/4p3/4P3/2PP4/PP3PPP/6K1 w - - 0 1",
-            "soloPeones": true,
-            "ilustrativo": true,
             "pasos": [
               {
-                "frase": "La pregunta: qué pasó con el peón de e5 de negras."
-              },
-              {
-                "frase": "Si sigue en e5 y tu peón está en d3: el Centro cerrado."
-              },
-              {
-                "frase": "Si se fue a d4 y lo retomas con una pieza: el Centro abierto. Las piezas no se ven en este tablero."
-              },
-              {
-                "frase": "Si juegas d4 y negras cambia con ...exd4, retomas con tu peón de c, cxd4: el Centro ideal.",
+                "frase": "Abres con 1.e4 y negras contesta igual: 1...e5.",
                 "jugadas": [
-                  "d4",
-                  "...exd4",
-                  "cxd4"
+                  "e4",
+                  "e5"
                 ]
               },
               {
-                "frase": "Lo decides tú: si su caballo de f6 ya ataca tu peón de e4, d3; si negras juega pasivo, d4 de inmediato."
+                "frase": "Sacas tu caballo, 2.Cf3, contra su peón de e5, y negras lo defiende con su caballo: 2...Cc6.",
+                "jugadas": [
+                  "Nf3",
+                  "Nc6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Sacas tu alfil, 3.Ac4. De aquí en adelante, la pregunta es qué pasó con el peón de e5 de negras.",
+                "jugadas": [
+                  "Bc4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "El Centro cerrado: si negras saca su otro caballo, 3...Cf6, contra tu peón de e4, lo defiendes con otro peón: 4.d3.",
+                "jugadas": [
+                  "Nf6",
+                  "d3"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "El peón de e5 de negras sigue ahí y tu peón de d está en d3: si nadie cambia peones, el centro se queda cerrado.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d3",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Si negras golpea con 4...d5, sí se cambian peones y sale otra forma, sin lección: pasa en unas 7 de cada 100 partidas.",
+                "jugadas": [
+                  "d5"
+                ]
+              },
+              {
+                "frase": "Tomas su peón de d5 con tu peón de e4: 5.exd5.",
+                "jugadas": [
+                  "exd5"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "e4",
+                    "a": "d5",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras retoma con su caballo de f6: 5...Cxd5.",
+                "jugadas": [
+                  "Nxd5"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "f6",
+                    "a": "d5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Enrocas, 6.0-0, y negras saca su alfil: 6...Ae7.",
+                "jugadas": [
+                  "O-O",
+                  "Be7"
+                ]
+              },
+              {
+                "frase": "Llevas tu torre a e1, 7.Te1: ya sin tu peón de e4, tu torre ve directo su peón de e5.",
+                "jugadas": [
+                  "Re1"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "El Centro ideal: volvemos a la posición de la pregunta. Negras saca su alfil, 3...Ac5, y preparas d4: 4.c3.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4"
+                ],
+                "jugadas": [
+                  "Bc5",
+                  "c3"
+                ]
+              },
+              {
+                "frase": "Negras sostiene su peón de e5, 4...d6, y lo atacas: 5.d4.",
+                "jugadas": [
+                  "d6",
+                  "d4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras toma tu peón de d4 con su peón de e5: 5...exd4.",
+                "jugadas": [
+                  "exd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "e5",
+                    "a": "d4",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Retomas con tu peón de c3, 6.cxd4: es el Centro ideal, con tus peones de d4 y e4 juntos.",
+                "jugadas": [
+                  "cxd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "c3",
+                    "a": "d4",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "El Centro abierto: volvemos a la posición de la pregunta. Negras juega 3...h6, y atacas su peón de e5: 4.d4.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4"
+                ],
+                "jugadas": [
+                  "h6",
+                  "d4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras toma tu peón de d4 con su peón de e5: 4...exd4.",
+                "jugadas": [
+                  "exd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "e5",
+                    "a": "d4",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Retomas con tu caballo, 5.Cxd4: es el Centro abierto, ya sin peón de negras en e5 ni tuyo en d4.",
+                "jugadas": [
+                  "Nxd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "f3",
+                    "a": "d4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Volvemos a la posición de la pregunta: casi siempre la forma la decide tu peón de d.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4"
+                ]
+              },
+              {
+                "frase": "Lo mueves en tu jugada 4, o en la 5 si negras saca antes su alfil a c5 y tú juegas c3."
+              },
+              {
+                "frase": "Primero mira si atacan una pieza tuya: si la atacan, la salvas, y la forma espera."
+              },
+              {
+                "frase": "Después: si negras saca su caballo, 3...Cf6, que ataca tu peón de e4, juegas d3 y preparas d4.",
+                "jugadas": [
+                  "Nf6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Volvemos a la posición de la pregunta. Si negras juega pasivo, sin atacar e4, con ...d6, ...h6 o ...Ae7, juegas d4 de inmediato.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Fuera del mapa quedan la Húngara, con ...Ae7, y la Rousseau, con ...f5."
+              },
+              {
+                "frase": "Contra las dos también juegas d4, pero después avanzas tu peón de e y sale otra forma."
+              },
+              {
+                "frase": "Y si negras no saca su caballo con ...Cc6, no hay lección, pero la pregunta sirve igual."
               }
             ]
           }
@@ -209,43 +477,329 @@
         {
           "subtitulo": "El Centro cerrado",
           "texto": [
-            "Tus peones: c3, d3 y e4. Los de negras: d6 y e5. Nadie cambia peones: es una partida lenta, de mover piezas sin abrir el centro.",
-            "Primero enrocas y llevas una torre a e1; después Ab3, el caballo de b1 por d2 y h3. Tu ruptura: d4, cuando la apoyen tu peón de c3 y tu caballo de f3, con tu torre de e1 cuidando e4. La de negras: ...d5. La casilla clave: d4. Si negras juega otra cosa sin tocar el centro, como ...h6 o ...a6, el plan es el mismo.",
-            "Si su caballo salta a g4 y un alfil de negras mira a f2 (desde c5, b6 o a7), h3 solo con tu torre en f1: si no está ahí, llévala (si no has enrocado, enroca; si está en e1, regrésala, o a e2 si tu caballo ya está en f1). Si negras apoya su caballo con ...h5 y no ha enrocado, no lo tomes. Y si además atacan una pieza tuya, primero eso."
+            "El peón de e5 de negras sigue ahí y tu peón de d está en d3: nadie cambia peones y el centro se queda cerrado. Es una partida lenta, de mover piezas sin abrir el centro."
           ],
           "tablero": {
-            "fen": "6k1/ppp2ppp/3p4/4p3/4P3/2PP4/PP3PPP/6K1 w - - 0 1",
-            "soloPeones": true
+            "jugadas": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bc4",
+              "Nf6",
+              "d3",
+              "Bc5",
+              "c3",
+              "d6"
+            ]
           },
           "fuente": [
+            "WB-1e4",
+            "WB-1e5",
+            "WB-3Ac4",
+            "WB-3Cf6",
+            "WB-4d3",
             "WB-4d3-Ac5",
             "WB-5d3",
+            "WB-6O-O",
             "WP-GP",
             "WP-es",
             "PARTIDAS",
             "MOTOR"
           ],
           "pasoAPaso": {
-            "fen": "6k1/ppp2ppp/3p4/4p3/4P3/2PP4/PP3PPP/6K1 w - - 0 1",
-            "soloPeones": true,
-            "ilustrativo": true,
             "pasos": [
               {
-                "frase": "Tus peones: c3, d3 y e4."
+                "frase": "Las primeras jugadas: 1.e4 e5 2.Cf3 Cc6.",
+                "jugadas": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6"
+                ]
               },
               {
-                "frase": "Los de negras: d6 y e5. Nadie cambia peones."
+                "frase": "Sacas tu alfil, 3.Ac4, y negras saca su otro caballo, 3...Cf6, contra tu peón de e4.",
+                "jugadas": [
+                  "Bc4",
+                  "Nf6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
               },
               {
-                "frase": "Tu ruptura: d4, cuando tus piezas la apoyen.",
+                "frase": "Defiendes e4 con otro peón, 4.d3, y negras saca su alfil, 4...Ac5, que apunta a f2.",
+                "jugadas": [
+                  "d3",
+                  "Bc5"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A4",
+                    "de": "c5",
+                    "a": "f2",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Preparas d4 con 5.c3: tu peón de c3 lo apoyará.",
+                "jugadas": [
+                  "c3"
+                ]
+              },
+              {
+                "frase": "Negras sostiene su peón de e5: 5...d6.",
+                "jugadas": [
+                  "d6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Enrocas, 6.0-0: con el centro cerrado no hay prisa, primero el rey seguro. Negras también enroca: 6...0-0.",
+                "jugadas": [
+                  "O-O",
+                  "O-O"
+                ]
+              },
+              {
+                "frase": "Tu torre cuida e4 desde atrás: 7.Te1. Cuando llegue d4, tu peón de e4 no se quedará solo.",
+                "jugadas": [
+                  "Re1"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A2",
+                    "de": "e1",
+                    "a": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Después siguen Ab3, tu otro caballo por d2 y h3."
+              },
+              {
+                "frase": "Si negras juega otra cosa sin tocar el centro, como ...h6 o ...a6, el plan es el mismo."
+              },
+              {
+                "frase": "Volvemos a la posición después de Te1. Si su caballo salta a g4, 7...Cg4, mira si un alfil de negras apunta a f2.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4",
+                  "Nf6",
+                  "d3",
+                  "Bc5",
+                  "c3",
+                  "d6",
+                  "O-O",
+                  "O-O",
+                  "Re1"
+                ],
+                "jugadas": [
+                  "Ng4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A4",
+                    "de": "c5",
+                    "a": "f2",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Aquí es el de c5, que apunta a f2; vale igual si negras ya jugó ...Ab6 o ...Aa7.",
+                "marcas": [
+                  {
+                    "tipo": "A4",
+                    "de": "c5",
+                    "a": "f2",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Entonces, h3 contra ese caballo solo con tu torre en f1: si no, su caballo toma tu peón de f2.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "f2",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Si no está ahí, llévala: si no has enrocado, enroca; si está en e1, como aquí, regrésala.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e1",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Si tu caballo de b1 ya llegó a f1 por d2, tu torre no cabe en f1: llévala a e2.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "b1",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Aquí la regresas: 8.Tf1.",
+                "jugadas": [
+                  "Rf1"
+                ]
+              },
+              {
+                "frase": "Si negras no hubiera enrocado y apoyara su caballo con ...h5 después de tu h3, no lo tomes."
+              },
+              {
+                "frase": "Y si además negras ataca una pieza tuya, primero la salvas; h3 puede esperar."
+              },
+              {
+                "frase": "Volvemos a la posición después de Te1, sin su caballo en g4: tu peón de c3 y tu caballo de f3 ya cuidan d4.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4",
+                  "Nf6",
+                  "d3",
+                  "Bc5",
+                  "c3",
+                  "d6",
+                  "O-O",
+                  "O-O",
+                  "Re1"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "c3",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "f3",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Quitamos las demás piezas para ver solo los peones.",
+                "soloPeones": true,
+                "ilustrativo": true
+              },
+              {
+                "frase": "Tus peones del centro: d3 y e4.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d3",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Los de negras: d6 y e5. Nadie ha cambiado peones.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d6",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Tu ruptura, empujar un peón contra los de negras para romper su forma, es d4."
+              },
+              {
+                "frase": "Llega cuando la apoye tu peón de c3, con tus piezas listas.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "c3",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "La casilla clave, la casilla vacía más importante aquí, es d4.",
+                "marcas": [
+                  {
+                    "tipo": "A6",
+                    "en": "d4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Cuando todo la apoye, juegas d4.",
                 "jugadas": [
                   "d4"
                 ]
               },
               {
-                "frase": "La de negras: ...d5.",
+                "frase": "Volvemos atrás. La ruptura de negras es ...d5, contra tu peón de e4: si la juega, tomas en d5 con ese peón.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4",
+                  "Nf6",
+                  "d3",
+                  "Bc5",
+                  "c3",
+                  "d6",
+                  "O-O",
+                  "O-O",
+                  "Re1"
+                ],
                 "jugadas": [
                   "...d5"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
                 ]
               }
             ]
@@ -254,32 +808,243 @@
         {
           "subtitulo": "El Centro ideal",
           "texto": [
-            "Tus peones: d4 y e4, juntos en el centro. A negras le queda el de d6; ya no tiene peón en e5.",
-            "Dura poco: negras ataca tus peones enseguida (...Cf6 contra e4, ...Ab6 y ...Cc6 contra d4), y lo que toca depende de la lección. En La Bourdonnais, d5 echa al caballo de c6: antes de d5, Cc3 no cuida e4 de verdad, porque ...Cxe4 y ...d5 recuperan la pieza; después de d5, sí. En el Blackburne, Cc3 cuida e4, y si negras golpea con ...d5, tomas en d5. Nunca e5 sin preparar: tras ...dxe5, tu centro desaparece. Si negras da jaque con ...Ab4+, tapa con Cc3."
+            "El peón de e5 de negras toma en d4 y retomas con tu peón de c: te quedan dos peones juntos en el centro. Negras los ataca enseguida con sus piezas: hay que cuidarlos."
           ],
           "tablero": {
-            "fen": "4k3/ppp2ppp/3p4/8/3PP3/8/PP3PPP/4K3 w - - 0 1",
-            "soloPeones": true
+            "jugadas": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bc4",
+              "Bc5",
+              "c3",
+              "d6",
+              "d4",
+              "exd4",
+              "cxd4"
+            ]
           },
           "fuente": [
+            "WB-1e4",
+            "WB-1e5",
+            "WB-3Ac4",
+            "WB-3Ac5",
+            "WB-4c3",
             "WP-es",
             "WP-GP",
+            "BASE",
             "PARTIDAS",
             "MOTOR"
           ],
           "pasoAPaso": {
-            "fen": "4k3/ppp2ppp/3p4/8/3PP3/8/PP3PPP/4K3 w - - 0 1",
-            "soloPeones": true,
-            "ilustrativo": true,
             "pasos": [
               {
-                "frase": "Tus peones de d4 y e4, juntos en el centro: el Centro ideal."
+                "frase": "Las primeras jugadas: 1.e4 e5 2.Cf3 Cc6.",
+                "jugadas": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6"
+                ]
               },
               {
-                "frase": "A negras le queda el peón de d6."
+                "frase": "Sacas tu alfil, 3.Ac4, y negras saca el suyo: 3...Ac5.",
+                "jugadas": [
+                  "Bc4",
+                  "Bc5"
+                ]
               },
               {
-                "frase": "Si negras golpea con ...d5, tomas en d5 con tu peón de e4.",
+                "frase": "Preparas d4 con 4.c3, y negras sostiene su peón de e5 con otro peón: 4...d6.",
+                "jugadas": [
+                  "c3",
+                  "d6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Avanzas al centro y atacas su peón de e5: 5.d4.",
+                "jugadas": [
+                  "d4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras toma tu peón de d4 con su peón de e5: 5...exd4.",
+                "jugadas": [
+                  "exd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "e5",
+                    "a": "d4",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Retomas con tu peón de c3: 6.cxd4. Tus peones de d4 y e4 quedan juntos en el centro: el Centro ideal.",
+                "jugadas": [
+                  "cxd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "c3",
+                    "a": "d4",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Tu peón de d4 atacaba a su alfil: negras lo retira, 6...Ab6, y desde ahí ataca d4, como su caballo de c6.",
+                "jugadas": [
+                  "Bb6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A4",
+                    "de": "b6",
+                    "a": "d4",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "c6",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Le quitas la casilla g4 a su alfil de c8: 7.h3.",
+                "jugadas": [
+                  "h3"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A7",
+                    "de": "c8",
+                    "a": "g4",
+                    "color": "rojo",
+                    "punteada": true
+                  }
+                ]
+              },
+              {
+                "frase": "Desde g4 atacaría tu caballo de f3, el que cuida d4.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "f3",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras saca su caballo, 7...Cf6, contra tu peón de e4.",
+                "jugadas": [
+                  "Nf6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Si sacas tu caballo a c3 para cuidar e4, negras toma en e4: cuando retomas, ...d5 ataca tu alfil y tu caballo a la vez.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Avanzas tu peón y echas al caballo de c6: 8.d5. Tus peones de d5 y e4 ya no están lado a lado: el centro cambió de forma.",
+                "jugadas": [
+                  "d5"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "c6",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Si negras toma tu peón de e4, tomas su caballo de c6 con tu peón. Y ya puedes cuidar e4 con Cc3.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "c6",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Volvemos a la posición después de cxd4: lo que toca después depende de lo que juegue negras.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4",
+                  "Bc5",
+                  "c3",
+                  "d6",
+                  "d4",
+                  "exd4",
+                  "cxd4"
+                ]
+              },
+              {
+                "frase": "Si negras da jaque con 6...Ab4+, tapas con tu caballo: 7.Cc3.",
+                "jugadas": [
+                  "Bb4+",
+                  "Nc3"
+                ]
+              },
+              {
+                "frase": "Aquí negras puede golpear con ...d5.",
                 "marcas": [
                   {
                     "tipo": "A7",
@@ -287,7 +1052,12 @@
                     "a": "d5",
                     "color": "rojo",
                     "punteada": true
-                  },
+                  }
+                ]
+              },
+              {
+                "frase": "Si lo hace, tomas en d5 con tu peón de e4.",
+                "marcas": [
                   {
                     "tipo": "A3",
                     "de": "e4",
@@ -298,10 +1068,58 @@
                 ]
               },
               {
-                "frase": "Nunca e5 sin preparar: tras ...dxe5, tu centro desaparece.",
+                "frase": "Quitamos las demás piezas para ver solo los peones.",
+                "soloPeones": true,
+                "ilustrativo": true
+              },
+              {
+                "frase": "Tus peones de d4 y e4, juntos en el centro: el Centro ideal.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "A negras le queda el peón de d6; ya no tiene peón en e5.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d6",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "En esta forma, no empujes e5 sin preparar.",
                 "jugadas": [
-                  "e5",
+                  "e5"
+                ]
+              },
+              {
+                "frase": "Negras toma tu peón de e5 con su peón de d6, ...dxe5: aunque retomes con tu peón de d4, ya no tienes dos peones juntos.",
+                "jugadas": [
                   "...dxe5"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "d6",
+                    "a": "e5",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  }
                 ]
               }
             ]
@@ -310,31 +1128,296 @@
         {
           "subtitulo": "El Centro abierto",
           "texto": [
-            "Tu peón de e4, sin peón de negras enfrente: su peón de e5 se fue a d4, y lo retomaste con una pieza. Su peón de d sigue en d7, o en d6 si negras ya lo movió.",
-            "No hay una cadena de peones que sostener: sacas tus piezas rápido y enrocas. Si su caballo ataca tu alfil desde e5, retíralo primero. Y antes mira tu caballo de d4: si lo atacan por segunda vez (...Ac5 o ...Df6), cambia caballos en c6 antes de sacar otra pieza, y si después su dama sale a f6, cuida f2. Si su caballo cambia en d4, retoma con la dama. Cuida tu peón de e4, que el caballo de f6 suele atacar."
+            "El peón de e5 de negras toma en d4 y lo retomas con una pieza: ya no hay peón de negras en e5 ni tuyo en d4. Sin peones que sostener, sacas tus piezas rápido y enrocas."
           ],
           "tablero": {
-            "fen": "4k3/ppp2ppp/3p4/8/4P3/8/PPP2PPP/4K3 w - - 0 1",
-            "soloPeones": true
+            "jugadas": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bc4",
+              "h6",
+              "d4",
+              "exd4",
+              "Nxd4"
+            ]
           },
           "fuente": [
+            "WB-1e4",
+            "WB-1e5",
+            "WB-3Ac4",
             "WB-3h6",
             "WP-SI",
             "MOTOR"
           ],
           "pasoAPaso": {
-            "fen": "4k3/ppp2ppp/3p4/8/4P3/8/PPP2PPP/4K3 w - - 0 1",
-            "soloPeones": true,
-            "ilustrativo": true,
             "pasos": [
               {
-                "frase": "Tu peón de e4; el de d de negras, en d6 (o todavía en d7)."
+                "frase": "Las primeras jugadas: 1.e4 e5 2.Cf3 Cc6.",
+                "jugadas": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6"
+                ]
               },
               {
-                "frase": "Ya no hay peón negro en e5 ni tuyo en d4: el centro está abierto."
+                "frase": "Sacas tu alfil, 3.Ac4, y negras juega 3...h6, para que tu caballo no pueda saltar a g5.",
+                "jugadas": [
+                  "Bc4",
+                  "h6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A5",
+                    "en": "g5",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A5",
+                    "de": "f3",
+                    "a": "g5",
+                    "color": "rojo"
+                  }
+                ]
               },
               {
-                "frase": "Sin peones que sostener, tus piezas salen rápido."
+                "frase": "Atacas su peón de e5 y abres el centro: 4.d4. Su jugada fue lenta: aquí no hace falta preparar con c3.",
+                "jugadas": [
+                  "d4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras toma tu peón de d4 con su peón de e5: 4...exd4.",
+                "jugadas": [
+                  "exd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "e5",
+                    "a": "d4",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Retomas con tu caballo: 5.Cxd4. Ya no hay peón de negras en e5 ni tuyo en d4: el centro está abierto.",
+                "jugadas": [
+                  "Nxd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "f3",
+                    "a": "d4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras saca su caballo, 5...Cf6, y ataca tu peón de e4: ese caballo suele atacarlo.",
+                "jugadas": [
+                  "Nf6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Cuidas tu peón de e4 y sacas tu otro caballo: 6.Cc3. Tienes tres piezas afuera; negras, dos.",
+                "jugadas": [
+                  "Nc3"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Si después su caballo de c6 salta a e5 y ataca tu alfil, retíralo a b3 antes de enrocar.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "c6",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Volvemos a la posición después de Cxd4. Antes de sacar otra pieza, mira tu caballo de d4: su caballo de c6 ya lo ataca.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4",
+                  "h6",
+                  "d4",
+                  "exd4",
+                  "Nxd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "c6",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Si lo atacan por segunda vez, con su alfil o con su dama desde f6: aquí, 5...Ac5.",
+                "jugadas": [
+                  "Bc5"
+                ]
+              },
+              {
+                "frase": "Entonces cambias caballos en c6 antes de sacar otra pieza: tomas el suyo, 6.Cxc6.",
+                "jugadas": [
+                  "Nxc6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "d4",
+                    "a": "c6",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Si después su dama sale a f6, 6...Df6, ella y su alfil de c5 apuntan a f2.",
+                "jugadas": [
+                  "Qf6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A4",
+                    "de": "f6",
+                    "a": "f2",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A4",
+                    "de": "c5",
+                    "a": "f2",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Enrocas, 7.0-0, y tu torre cuida f2.",
+                "jugadas": [
+                  "O-O"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "f2",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras retoma tu caballo con su peón de d7: 7...dxc6.",
+                "jugadas": [
+                  "dxc6"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "d7",
+                    "a": "c6",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Volvemos a la posición después de Cxd4. Si negras cambia caballos en d4, su caballo toma el tuyo: 5...Cxd4.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4",
+                  "h6",
+                  "d4",
+                  "exd4",
+                  "Nxd4"
+                ],
+                "jugadas": [
+                  "Nxd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "c6",
+                    "a": "d4",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Retomas con tu dama: 6.Dxd4.",
+                "jugadas": [
+                  "Qxd4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A9",
+                    "de": "d1",
+                    "a": "d4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Quitamos las demás piezas para ver solo los peones.",
+                "soloPeones": true,
+                "ilustrativo": true
+              },
+              {
+                "frase": "Tu peón de e4 está solo en el centro: ni peón tuyo en d4 ni de negras en e5.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "e4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Su peón de d sigue en d7; o en d6, si negras ya lo movió.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d7",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Sin peones que sostener, tus piezas salen rápido: las sacas y enrocas."
               }
             ]
           }

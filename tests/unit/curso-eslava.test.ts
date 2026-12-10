@@ -17,6 +17,7 @@ import { leerRegistro } from '../../src/registro/almacen-registro.ts'
 import { LECCIONES_ESLAVA, pasarEslavaYOtrosNegras } from '../../src/aprender/migracion.ts'
 import { frasesDe } from '../../src/curso/textos.ts'
 import type { LineaCurso } from '../../src/curso/tipos.ts'
+import { cadaTerminoSeExplica } from './estructura-comun.ts'
 
 /**
  * La Eslava por estructuras (2026-11-25, `specs/cursos.md` §6): lo propio de este curso. Las reglas de contenido que valen
@@ -284,5 +285,18 @@ describe('La Eslava · el ciclo de la lección, en la Checa (desde 1.d4)', () =>
         const m = textoMio(c, x.jugadas, p)!
         expect(m.pregunta, `${x.id} ${p}`).not.toContain(sanAEspanol(x.jugadas[p]!))
       }
+  })
+})
+
+// La estructura, de la partida real a los peones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; specs/cursos.md
+// §2.1, punto 5): cada término se explica la primera vez que sale, en el orden en que se lee, o se cambia por palabras simples.
+// La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
+describe('La estructura de la Eslava · cada término se explica la primera vez que sale', () => {
+  it('cada término común que usa, y "estructura de peones" en El mapa', () => {
+    cadaTerminoSeExplica(c, {
+      'estructura de peones': 'como un peón nunca regresa, esa forma dura mucho tiempo y te dice qué plan toca',
+      tensión: 'se atacan, y nadie toma: a eso se le llama tensión',
+      'lado de dama': 'el de las columnas de la a a la d',
+    })
   })
 })

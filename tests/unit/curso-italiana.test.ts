@@ -14,6 +14,7 @@ import { cursos } from '../../src/cursos/datos.ts'
 import { LECCIONES_ITALIANA, pasarItaliana } from '../../src/aprender/migracion.ts'
 import { sanAEspanol } from '../../src/ajedrez/notacion.ts'
 import type { LineaCurso } from '../../src/curso/tipos.ts'
+import { cadaTerminoSeExplica } from './estructura-comun.ts'
 
 /**
  * El curso de la Italiana por estructuras (2026-11-25; `specs/cursos.md` §6 y su apartado de la Italiana). Las reglas de
@@ -141,9 +142,20 @@ describe('La Italiana por estructuras · el curso', () => {
         expect(j.to, `${l.id} ${ply}`).toBe(caballoEnF6 ? 'd3' : 'd4')
       }
     expect(medidas).toBeGreaterThanOrEqual(6)
-    const mapa = c.piezas.estructura.paginas[0]!.texto.join(' ')
-    expect(mapa).toContain('Primero mira si atacan una pieza tuya')
-    expect(mapa).toContain('¿qué pasó con el peón de e5 de negras?')
+    // El mapa lo dice: la pregunta, arriba; la regla, en su paso a paso (La estructura, de la partida real a los peones,
+    // 2026-12-04: el detalle pasó de la página al paso a paso, con todas las piezas en la posición de la pregunta)
+    const mapa = c.piezas.estructura.paginas[0]!
+    expect(mapa.texto.join(' ')).toContain('¿qué pasó con el peón de e5 de negras?')
+    const fotos = fotosDePasos(mapa.pasoAPaso!)
+    const k = mapa.pasoAPaso!.pasos.findIndex((p) => p.frase.includes('Primero mira si atacan una pieza tuya'))
+    expect(k).toBeGreaterThan(0)
+    // y la regla de d3 y d4 se lee en la posición de la pregunta (1.e4 e5 2.Cf3 Cc6 3.Ac4), donde todavía decides tú
+    const pregunta = new Chess()
+    for (const s of troncoDelCurso(c)) pregunta.move(s)
+    expect(fotos[k]!.fen).toBe(pregunta.fen())
+    const regla = mapa.pasoAPaso!.pasos.slice(k).map((p) => p.frase).join(' ')
+    expect(regla).toMatch(/saca su caballo, 3...Cf6, que ataca tu peón de e4, juegas d3/)
+    expect(regla).toMatch(/pasivo.*juegas d4 de inmediato/)
   })
 
   it('las frecuencias del repo son las de este curso: una fila por lección, sin lecciones de más, con datos en las dos bandas', () => {
@@ -293,5 +305,18 @@ describe('La Italiana por estructuras · lo que "Ver qué pasaría" dice que se 
     expect(d5.findPiece({ type: 'n', color: 'b' })).toHaveLength(1)
     const trampa = final('No tomes en e5')
     expect(valor(trampa, 'b') - valor(trampa, 'w')).toBe(1)
+  })
+})
+
+// La estructura, de la partida real a los peones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; specs/cursos.md
+// §2.1, punto 5): cada término se explica la primera vez que sale, en el orden en que se lee, o se cambia por palabras simples.
+// La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
+describe('La estructura de la Italiana · cada término se explica la primera vez que sale', () => {
+  it('cada término común que usa, y "estructura de peones" en El mapa', () => {
+    cadaTerminoSeExplica(c, {
+      'estructura de peones': 'La estructura de peones es la forma que dejan los peones',
+      ruptura: 'empujar un peón contra los de negras para romper su forma',
+      'casilla clave': 'la casilla vacía más importante aquí',
+    })
   })
 })

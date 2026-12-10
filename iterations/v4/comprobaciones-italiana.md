@@ -261,3 +261,38 @@ La revisión de lo corregido (`00_corridas/chess/2026-11-26_REVISION_lecciones-d
 | W3-d3-plan | El plan de la Dos Caballos con 4.d3, en el orden de la página: Ab3, Cbd2 y h3 | `plan "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O Re1" "Bb3 Nbd2 h3 Bb5"` · `jugada "… Re1 Na5" "Bb3"` | | contra ...a6: Ab3 a 6 · contra ...Ae6: Ab3 a 5 · contra ...Ca5: Ab3 a 53, sin material (Ab5 +0.26) | Se sostiene |
 
 **La tercera revisión (2026-11-26, N4 y N5):** la regla queda corta, por su motivo: "h3 solo con tu torre en f1; si no está ahí, llévala" (enroca, o regrésala de e1; con tu caballo en f1, Te2), "si negras apoya su caballo con ...h5 y no ha enrocado, no lo tomes" y "si además atacan una pieza tuya, primero eso", que remite a la regla 1 del Repaso. Lo sostienen las filas `W3-ng4-*` de arriba; con ...d5 contra tu alfil de c4, h3 pierde una pieza (la revisión: `jugada "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 Ng4 O-O d5" "h3" --prof 24`, pierde 1000; Axd5 +3.94). El "(o a e2)" que quedaba repetido en un plan de la base se quitó.
+
+## La estructura, de la partida real a los peones (2026-12-09)
+
+Las jugadas que el paso a paso de La estructura juega fuera de las líneas de sus lecciones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; `specs/cursos.md` §2.1). Cada una sale de una frase que la página ya decía; aquí, que el motor la sostiene. Stockfish 19 lite, un hilo (`node scripts/motor-comprobar.ts`).
+
+| Id | Dónde y qué juega | Comando | Resultado del motor | Veredicto |
+|---|---|---|---|---|
+| E-mapa-4d5 | El mapa: contra 4.d3, 4...d5 5.exd5 Cxd5 6.0-0 Ae7 7.Te1 ("toma en d5, enroca y lleva tu torre a e1") | `mejores "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5" --prof 18 --n 3` · `mejores "… d3 d5 exd5 Nxd5 O-O" --prof 18 --n 3` · `jugada "… exd5 Nxd5 O-O Be7" "Re1" --prof 18` | exd5 la mejor (+0.41); tras 6.0-0, ...Ae7 entre las tres mejores (+0.57; ...Ag4 +0.53); Te1 a 5 de la mejor (+0.47) | Se sostiene (la línea de `D-4d5-c3` y `Y-2cd3-a3`) |
+| E-cerrado-tf1 | El Centro cerrado: 7...Cg4 8.Tf1 ("si está en e1, regrésala") | `jugada "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O Re1 Ng4" "Rf1" --prof 18` | la de `D-te1-ng4-tf1`: Tf1 a 3 de la mejor (+0.20) | Se sostiene |
+| E-ideal-ab4 | El Centro ideal: 6...Ab4+ 7.Cc3 ("si negras da jaque con ...Ab4+, tapa con Cc3") | `jugada "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4+" "Nc3" --prof 18` | mejor: +0.84 Cc3 · Cc3: +0.93 · pierde -9 centipeones contra la mejor | Se sostiene: Cc3 es la mejor |
+| E-abierto-ac5 | El Centro abierto: 5...Ac5 6.Cxc6 Df6 7.0-0 dxc6, y 5...Cxd4 6.Dxd4 | las líneas de "Ver qué pasaría" de 5.Cxd4 (`inventario`, `D-h6-df6-cxc6`) | ya comprobadas | Se sostiene |
+
+### Lo que corrigió el pase adversarial (2026-12-09)
+
+Las frases nuevas de La estructura que dicen algo de ajedrez. Stockfish 19 lite, un hilo (`node scripts/motor-comprobar.ts`).
+
+| Id | Dónde y qué dice | Comando | Resultado del motor | Veredicto |
+|---|---|---|---|---|
+| E-ideal-ab4-d5 | El Centro ideal: tras 6...Ab4+ 7.Cc3, "si negras golpea con ...d5, tomas en d5 con tu peón de e4" (antes decía que ahí Cc3 cuida e4, como en el Blackburne; con su alfil en b4, tu caballo está clavado y no lo cuida: se quitó) | `mejores "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4+ Nc3 d5" --prof 18 --n 3` | +4.21 exd5 Axc3+ bxc3 · +2.89 Axd5 · +2.84 Ag5 | Se sostiene: exd5 es la mejor |
+| E-ideal-e5-a | El Centro ideal: "En esta forma, no empujes e5 sin preparar" (tras 6...Ab6) | `jugada "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb6" "e5" --prof 18` | mejor +0.83 Ab5 · e5 −0.80 · pierde 163 | Se sostiene |
+| E-ideal-e5-b | Lo mismo, tras 7.h3 Cf6 | `jugada "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb6 h3 Nf6" "e5" --prof 18` | mejor +0.54 0-0 · e5 −0.87 · pierde 141 | Se sostiene (con `X-ideal-e5` y `X-ideal-e5b`) |
+| E-ideal-d5-cxe4 | El Centro ideal: tras 8.d5, "si negras toma tu peón de e4, tomas su caballo de c6 con tu peón" | la de `B3` | 8...Cxe4 pierde 182 para negras (+2.14) | Se sostiene |
+| E-ideal-cc3 | El Centro ideal: antes de d5, "si sacas tu caballo a c3 para cuidar e4, negras toma en e4: cuando retomas, ...d5 ataca tu alfil y tu caballo a la vez" | la de `B1` | Cc3 Cxe4 Cxe4 d5 … Axd5 Dxd5: negras recupera la pieza | Se sostiene |
+| E-cerrado-h3-f2 | El Centro cerrado: "h3 contra ese caballo solo con tu torre en f1: si no, su caballo toma tu peón de f2" | la de `R-ng4-h3` | 8.h3 Cxf2, pierde 623 | Se sostiene |
+| E-cerrado-d5 | El Centro cerrado: la ruptura de negras, ...d5, "si la juega, tomas en d5" | la de `C-ppal-te1-d5` (la misma posición) | exd5 +1.28, a 9 de la mejor | Se sostiene |
+| E-abierto-ce5 | El Centro abierto: tras 6.Cc3, "si su caballo de c6 salta a e5 y ataca tu alfil, retíralo a b3 antes de enrocar" | la de `Z-h6-ne5` | Ab3 la mejor (+0.86) | Se sostiene |
+
+### Lo que corrigió el pase visual (2026-12-09)
+
+Sin afirmaciones de ajedrez nuevas: se partieron pasos, se quitaron o cambiaron marcas y se reescribieron frases con lo que ya decían. Lo que cambió de palabras sale de una comprobación de arriba o de la frase del curso:
+
+- El Centro cerrado, "vale igual si negras ya jugó ...Ab6 o ...Aa7": lo mismo que "si ese alfil está en b6 o a7" (la revisión de la regla del alfil que mira a f2, arriba). Se quitaron las dos rojas punteadas c5→b6→a7.
+- El Centro ideal, 7.h3: la roja punteada c8→g4 (A7) es una jugada legal de su alfil tras 7.h3 (chess.js, la prueba R4); "desde g4 atacaría tu caballo de f3, el que cuida d4" es la frase de antes.
+- El Centro abierto, 3...h6: la A5 en g5 (y f3→g5) es la misma que ya lleva la frase del rival del curso, "Negras juega ...h6 para que tu caballo no pueda saltar a g5".
+- El Centro abierto, "Enrocas, 7.0-0, y tu torre cuida f2": lo de `E-abierto-ac5` (antes, "y tu torre lo cuida").

@@ -1506,3 +1506,27 @@ Las dos lecciones nuevas: 2...Cc6 3.d4 cxd4 4.cxd4 e6 5.Cf3 Cf6 6.d5 y 2...d6 3.
 | S-d6-11-a6 | e4 c5 c3 d6 d4 cxd4 cxd4 Nf6 Nc3 g6 Nf3 | a6 | motor | Be2 | mejor h3 (+0.98) · Be2: +1.00  Be2 Bg7 e5 Nfd7 exd6 exd6 Bf4 O-O · pierde -2 |
 | S-d6-13-O-O | e4 c5 c3 d6 d4 cxd4 cxd4 Nf6 Nc3 g6 Nf3 Bg7 Be2 | O-O | motor | O-O | mejor h3 (+0.68) · O-O: +0.60  O-O Bg4 Be3 Bxf3 Bxf3 Nc6 Ne2 Rc8 · pierde 8 |
 | S-d6-13-a6 | e4 c5 c3 d6 d4 cxd4 cxd4 Nf6 Nc3 g6 Nf3 Bg7 Be2 | a6 | motor | O-O | mejor e5 (+0.91) · O-O: +0.90  O-O O-O h3 b5 e5 dxe5 dxe5 Nfd7 · pierde 1 |
+
+
+## La estructura, correcciones del pase adversarial (2026-12-09)
+
+Lo que las frases nuevas de La estructura afirman de ajedrez, con su comprobación. Comandos con `node scripts/motor-comprobar.ts`, desde la raíz del repo.
+
+| Id | Afirmación | Comando | Resultado | Veredicto |
+|---|---|---|---|---|
+| X-gam-4 | El mapa decía "en el gambito, casi cada jugada tuya es la única buena": en la primera no lo es | `mejores "e4 c5 c3 d5 exd5 Nf6" --prof 18 --n 5` | +0.56 Da4+ · +0.27 Ab5+ · +0.21 Cf3 · +0.18 d4 · +0.12 Ac4 (F-gam: Ab5+ a 0.29) | No se sostiene: la frase cambia a "tus jugadas tienen que ser precisas" |
+| X-gam-precisas | "Ahí tus jugadas tienen que ser precisas" | G-e6-nf3 · P-gam (tras 7...Axc4, 8.Cf3 deja mate en 4) | 6.Cf3, la jugada natural, pierde 208 | Se sostiene |
+| X-cc6-e4 | Los dos peones del centro, tras 6.d5: "tu peón de e4 sigue atacado, pero si el caballo que lo ataca se lo come, tú te comes su caballo de dama" (el porqué de 6.d5 en la lección) | D-cc6-cxe4 | ...Cxe4 pierde 285; 7.dxc6 +3.14 | Se sostiene (y `tests/unit/curso-alapin.test.ts` lo mide en el tablero de ese paso) |
+| X-d6-ad3 | "o Ad3 si tu peón sigue en c3" (antes, "si c3 está ocupado") | C-d6-nf6 (2...d6 3.d4 Cf6 4.Ad3, sin cambio en d4) | Ad3, la mejor (+0.57), con tu peón todavía en c3 | Se sostiene |
+| X-ag4-d4 | El aislado, tras 6...Ag4: "clavado, tu caballo ya no defiende de verdad tu peón de d4: su alfil amenaza cambiarse por él y después ganar ese peón" (la lección, 6...Ag4) | L-cc · E-glot | 7.Cc3 Axf3 gxf3 Dxd4: el aislado se deshace | Se sostiene |
+| X-be2 | "Si sacas tu alfil de f1 a e2 antes que tu caballo de g1, la dama del rival también se come un peón" (antes, "tu alfil de f1", sin casilla) | I-qxd5-be2 · I-cc-nc6-be2 | pierde 124 (g2) · pierde 110 (d4) | Se sostiene: lo medido es Ae2 |
+| X-exd5-aislado | Los dos peones del centro, 5.exd5: "si retoma con la dama, llegas a El aislado" | `tests/unit/curso-alapin.test.ts` (2...Cc6 3.d4 cxd4 4.cxd4 d5 5.exd5 Dxd5 6.Cf3 = la posición del Cambio Central tras 6.Cf3) | la misma posición | Se sostiene |
+
+## La estructura, correcciones del pase visual (2026-12-09)
+
+Lo que cambió en el tablero o en las frases por lo que se vio en las capturas del iPhone, con su comprobación.
+
+| Id | Afirmación | Comprobación | Resultado | Veredicto |
+|---|---|---|---|---|
+| V-be2-juega | El aislado juega 6.Ae2 y 6...Dxd4: "La dama toma tu peón de d4, 6...Dxd4; también podía tomar el de g2" | I-cc-nc6-be2 (6.Ae2 Dxd4, la línea del motor) · chess.js tras 6.Ae2: `Qxg2`, `Qxd4` legales, g2 sin defensor | pierde 110; las dos capturas están | Se sostiene (la de g2, sin jugarla: lo medido en I-qxd5-be2 es 4.Ae2 Dxg2) |
+| V-ad3-si | "Si tu alfil estuviera en d3, con su peón en e6, tu peón de d5 se perdería; aquí tu alfil no ha salido" (antes, "Salvo con tu alfil en d3…": se leía como si pasara en ese tablero) | la misma condición de antes; en el tablero de ese paso, tu alfil en f1 | sin cambio de lo que se afirma | Se sostiene |

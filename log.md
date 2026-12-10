@@ -1135,6 +1135,24 @@ Tres subagentes nuevos, uno tras otro, revisaron los textos, las marcas, los pla
 - **Quién:** Carlos, en la sesión "Air - chess" (2026-12-05): "Ya avanza con eso de posthog y poderte dejar comentarios. Lo demás sí que espere a la ventana acordada". El orchestrator le dijo "Lo publico sin preguntarte, como con la Caro-Kann, para que ya puedas dejarme comentarios desde el iPhone. Si prefieres revisarlo antes, dímelo", y Carlos no pidió detenerse. Para la frase de "Código fuente y licencias" eligió "A", y luego: "No pongas mi nombre. 'Le llega a Carlos'. Pon algo más genérico." El orchestrator ("Air - chess") lo tomó como su "sí" y escribió la corrida; la sesión que publica la ejecutó.
 - **Dónde:** `gh-pages` `a06f778`; el instructivo, `00_corridas/chess/2026-12-05_PROMPT_publicar-posthog-y-comentarios.md`; el reporte, `00_corridas/chess/2026-12-05_REPORTE_publicar-posthog-y-comentarios.md`.
 
+## [2026-12-04] decisión | Cuándo se deja de corregir una regla: solo lo que sale en las partidas o en el libro
+
+- **Lo que dijo Carlos** (sesión "Air - chess", 2026-12-04, a la pregunta abierta de `iterations/v4/learning.md` n.º 50 y 51): "lo más lógico es que sea la opción A, solo corregir lo que salga en partidas reales o en la línea de la teoría. No veo utilidad en tener en cuenta otras cosas."
+- **Qué cambió:** la regla, en `specs/cursos.md` §6 («Cuándo se deja de corregir una regla»): un hallazgo del motor en una posición que no sale en las partidas contadas ni en la línea del libro se anota y no cambia la regla; una regla que crece se reduce a su idea. La primera reducida, el plan de la lección del Gambito Geller (Eslava): de 62 palabras y cuatro "si" a "Si blancas cambia en b5, primero ...Cxc3 y retomas en b5 con tu peón de c. Después, contra Cg5, ...Ab7; contra Dh5, ...g6; y sacas tus piezas y enrocas." Lo mismo en el plan de la base (`curso-geller`), que lee la guía en partida.
+- **Por qué:** cada revisión encontraba otra posición donde el plan perdía material, y el plan crecía con casos que no salen en las partidas de Carlos ni en el libro (8.Cg5 sin cambiar antes en b5). La lección del Geller tiene 0 partidas contadas; manda el libro (8.axb5 Cxc3 9.bxc3 cxb5 10.Cg5). Se quedó lo que sale ahí, medido con el motor como antes (`O-ge-axb5`, `O-ge-a6`, `O-ge-cg5`, `E-ge-w8`); lo de 8.Cg5 directo (`O-ge-cg5-directo`, `O-ge-cg5-axg5`) salió del texto y quedó anotado. El paso a paso de la lección ya enseñaba solo lo que se queda.
+- **Las otras reglas largas** (tres o más "si" o más de 50 palabras: ocho planes, dos de la Italiana y seis de los dos Avances) no se tocaron: van en el reporte para decidir después.
+- **Quién:** Carlos eligió la (A); el orchestrator ("Air - chess") la pasó a la corrida como su nota 1; el worker la escribió y redujo el plan.
+- **Dónde:** la rama `fix/estructura-siete-cursos`; `specs/cursos.md` §6; `conocimiento/cursos/eslava.json` (variante `geller`, `plan`); `scripts/base/definiciones/eslava.json` y `conocimiento/base.json`, `conocimiento/eslava.md` (`npm run base`); lo anotado, `iterations/v4/comprobaciones-eslava.md` («El plan del Gambito Geller, reducido a su idea»); el reporte, `00_corridas/chess/2026-12-04_REPORTE_estructura-siete-cursos.md`.
+
+## [2026-12-04] cambio | La estructura de los otros siete cursos: de la partida real a los peones, como en la Caro-Kann
+
+- **Lo que dijo Carlos** (sesión "Air - chess", 2026-12-04, sobre La estructura de la Caro-Kann publicada el 2026-11-28): "Sí me funcionó. Aplícalo a los otros 7." Las seis preguntas de su prueba en el iPhone no las contestó una por una; el orchestrator las leyó como (A), y así quedó anotado, como lectura suya (`iterations/v5/feedback.md`).
+- **Qué cambió:** las 29 páginas de La estructura de la Italiana, los dos Avances, la Alapin, la Escandinava, la Eslava y Otras aperturas de blancas siguen §2.1 de `specs/cursos.md`: arriba, solo la idea (45 palabras o menos) y la posición real de la lección con todas las piezas; el paso a paso parte de la posición inicial y juega la partida de la lección, y ninguna pieza desaparece sin un paso que juegue y diga la captura; después, "Quitamos las demás piezas para ver solo los peones." donde ayuda; cada término se explica la primera vez; y las marcas v1.4 (la pieza nombrada con su borde, cada captura con su flecha), solo en el paso a paso. Nada de lo que enseñaba cada página se perdió: cambió dónde se dice. La Escandinava, además: sus ocho «Ver qué pasaría» de página pasaron al paso a paso, y su Repaso dejó de mandar a ellos.
+- **Cómo se revisó:** las pruebas de la regla para los ocho cursos (`tests/unit/estructura-de-la-partida.test.ts`, con la lección de cada página, y la tabla de términos de cada curso); un pase adversarial por curso, con un subagente nuevo que leyó como principiante, y un pase visual por curso sobre las capturas a 390 de ancho, contra las reglas v1.4. Lo que encontraron se corrigió en los datos, curso por curso (un commit de cada pase por curso). Lo que pedía código (el aviso «Es una ilustración» en dos renglones, la punta de las flechas A2 y A4 sobre la pieza, el marco que se sale en la fila 1, el «0-0» que se parte) no se tocó: va en el reporte.
+- **Por qué:** es lo que Carlos pidió, con la regla que ya le funcionó en la Caro-Kann. Lo aprendido: `iterations/v5/learning.md` n.º 59 a 66; lo propio de cada curso, en `specs/cursos.md` §2.1 («Lo propio de cada curso»).
+- **Quién:** Carlos lo pidió; el orchestrator ("Air - chess") escribió el prompt; el worker lo hizo, con subagentes de redacción, adversariales, visuales y de corrección.
+- **Dónde:** la rama `fix/estructura-siete-cursos` (sin integrar a `main` ni publicar); `conocimiento/cursos/*.json` (`piezas.estructura`); las listas de marcas `iterations/v4/marcas-por-jugada-*.md` y lo medido en `iterations/v4/comprobaciones-*.md`; las capturas de antes y después en `iterations/v5/capturas/estructura-siete-cursos/`; el reporte, `00_corridas/chess/2026-12-04_REPORTE_estructura-siete-cursos.md`.
+
 ## [2026-12-09] cambio | Inicio, la opción E: la tarjeta «Seguir aprendiendo», Jugar en una fila chica y Refuerza en Aprender
 
 - **Lo que dijo Carlos** (sesión "Air - chess", 2026-12-04), después de usar "Seguir" en su iPhone: "En general la idea y el funcionamiento me gusta. Lo he usado y me sirve. Lo que creo que podría mejorar es el UI. Mándame este mockup en 4 opciones más y te digo cuál." A las tres preguntas del orchestrator: "1. B. Y no dice seguir que cosa? O sea no hace referencia a que es la sección de cursos o de aprender etc."; "2. [...] uso principalmente los curso y repaso. Refuerza no me gusta mucho, me distrae. Jugar está bien, pero la app su enfoque principal no es el juego, sino aprender jugadas y aperturas. Para jugar no tiene caso "competir" con lo que ya existe y funciona (chess.com y lichess)."; "3. A." (el avance del curso en el que va). Con la quinta opción armada con eso: "Escojo opción E". Tal cual, en `iterations/v5/feedback.md`.
@@ -1202,3 +1220,24 @@ Tres subagentes nuevos, uno tras otro, revisaron los textos, las marcas, los pla
 - **Cómo se comprobó:** una prueba recorre los 71 pasos de los ocho cursos y exige su tarjeta y su tablero sin caer en el respaldo; pasa con los datos de hoy y con los de `origin/fix/estructura-siete-cursos` (`1238c66`), en una copia aparte. Otra rompe el curso de la Italiana en el servidor de pruebas y ve que Inicio sale entero, con el tablero del tronco. La de la zona de toque toca el nombre del bot en cuatro alturas. Las dos de pantalla fallan al quitarles su arreglo. `npm test` (93 archivos) y `npm run build` en verde; en Chromium, las pruebas de Inicio (25 pasan). Aprendizaje n.º 44.
 - **Quién:** la revisión (evaluator y `/code-review high`); el orchestrator ("Air - chess"), la nota 2; el worker lo hizo.
 - **Dónde:** la rama `feat/inicio-e`, `bb5b95c` (código y pruebas) y el commit de docs que sigue; el reporte, `00_corridas/chess/2026-12-10_REPORTE-correcciones-2_inicio-opcion-e.md`.
+
+## [2026-12-10] cambio | La estructura de los otros siete cursos: lo que pidió la revisión
+
+- **Qué cambió:**
+  - **El plan del Geller** dice "tras ese cambio, contra Cg5, ...Ab7". Ya no se lee también tras 8.Cg5 directo, donde ...Ab7 pierde. Cambió en la lección, en la base y en `eslava.md`.
+  - **Avance contra la Francesa:** la captura al paso vale cada vez que empujas tu peón de b dos casillas, sin el "justo después".
+  - **Avance contra la Caro-Kann y contra la Francesa:** el peón de e4 que acaba de mover ya no lleva borde (v1.4).
+  - **Frases que hablaban de lo que el tablero no muestra:**
+    - la Italiana juega 3...Cf6 cuando lo dice;
+    - la segunda jugada de la Francesa va con su regreso;
+    - la casilla clave de la Alapin y de la Francesa dice qué pieza estaba ahí;
+    - el cierre del Cambio en la Eslava ya no habla de torres que no se ven.
+  - **Otras aperturas de blancas:** "Lo mejor es…" en vez de "El motor prefiere…".
+  - **Pruebas:** salió la que no podía fallar. El paso que quita las piezas ya no puede jugar ni regresar. "La base…" al inicio de una frase cuenta como el término.
+  - **`specs/cursos.md` §2.1:**
+    - ahora dice de 14 a 36 pasos (antes, de 13 a 34);
+    - el nombre de una forma, como "la Pelea del lado de dama", se conserva si se explica la primera vez;
+    - suma los aprendizajes 59, 61 y 62.
+- **Por qué:** la revisión del 2026-12-10 (`00_corridas/chess/2026-12-10_REVISION_estructura-siete-cursos.md`) dijo "entra así", con todo de severidad baja. El orchestrator pidió esta ronda corta en su nota 5.
+- **Quién:** el evaluator y `/code-review high` lo encontraron; el orchestrator lo pidió; el worker lo hizo.
+- **Dónde:** la rama `fix/estructura-siete-cursos`, commits 8dcf859, a98290f, 749482f, 7501071, 778ab60, e8f1f5d y 1238c66. El reporte es `00_corridas/chess/2026-12-10_REPORTE-correcciones_estructura-siete-cursos.md`.

@@ -802,7 +802,9 @@ describe('Las marcas · reglas v1.4 (solo en el paso a paso)', () => {
     expect(marcasDelPaso(plan, 1).map((m) => m.en)).toEqual(['b8', 'e5'])
   })
 
-  it.runIf(c.id === 'caro-kann-estructuras:b')('en La estructura de la Caro-Kann, cada captura del tablero lleva su A9, y cada peón o pieza que la frase nombra por su casilla se ilumina (o ya lo señala una flecha)', () => {
+  // en La estructura de los ocho cursos (la Caro-Kann desde el 2026-11-28; los otros siete desde el 2026-12-04, Carlos: "Sí me
+  // funcionó. Aplícalo a los otros 7.")
+  it.runIf(!!c.secciones)('en La estructura, cada captura del tablero lleva su A9, y cada peón o pieza que la frase nombra por su casilla se ilumina (o ya lo señala una flecha)', () => {
     // una casilla escrita sola ("de d5", "d4 y e5"), no la de una jugada ("...e6", "3.e5", "Af5", "cxd5")
     const sueltas = (frase: string) => [...frase.matchAll(/(?<![A-Za-z0-9.x])([a-h][1-8])(?![0-9])/g)].map((m) => m[1]!)
     let capturas = 0
@@ -830,7 +832,9 @@ describe('Las marcas · reglas v1.4 (solo en el paso a paso)', () => {
         expect(k).toBeGreaterThanOrEqual(0)
       })
     })
-    expect(capturas).toBe(14)
-    expect(nombradas).toBeGreaterThanOrEqual(20)
+    // la Caro-Kann: 14 capturas, cada una con su flecha; en los demás, al menos una captura y varias piezas nombradas
+    if (c.id === 'caro-kann-estructuras:b') expect(capturas).toBe(14)
+    else expect(capturas, c.nombre).toBeGreaterThan(0)
+    expect(nombradas, c.nombre).toBeGreaterThanOrEqual(c.id === 'caro-kann-estructuras:b' ? 20 : 8)
   })
 })

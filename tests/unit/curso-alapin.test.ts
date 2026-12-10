@@ -6,6 +6,8 @@ import { repertorioCompleto } from '../../src/aprender/favoritas.ts'
 import { cursos } from '../../src/cursos/datos.ts'
 import { BASE } from '../../src/base/base.ts'
 import { readFileSync } from 'node:fs'
+import { fenQueSeVe, fotosDePasos } from '../../src/curso/pasos.ts'
+import { cadaTerminoSeExplica } from './estructura-comun.ts'
 
 /** Las frecuencias del curso (`conocimiento/frecuencias/README.md`): por banda, el porcentaje (null: sin datos) y las partidas. */
 const BANDAS = ['600-1000', '1000-1400'] as const
@@ -37,6 +39,21 @@ const material = (ch: Chess) => {
   return d
 }
 const posicion = (js: string[]) => jugar(js).ch.fen().split(' ').slice(0, 4).join(' ')
+
+/**
+ * La estructura, de la partida real a los peones (2026-12-04): el detalle de cada página pasó de arriba al paso a paso.
+ * Lo que la prueba medía en el texto de arriba se mide ahora en el paso que lo dice, con el tablero de ese paso.
+ */
+const pagina = (titulo: string) => c.piezas.estructura.paginas.find((p) => p.subtitulo === titulo)!
+const frasesDePagina = (titulo: string) => [...pagina(titulo).texto, ...pagina(titulo).pasoAPaso!.pasos.map((x) => x.frase)]
+const enPaso = (titulo: string, empieza: string) => {
+  const pa = pagina(titulo).pasoAPaso!
+  const i = pa.pasos.findIndex((x) => x.frase.startsWith(empieza))
+  expect(i, `${titulo}: «${empieza}…»`).toBeGreaterThanOrEqual(0)
+  const foto = fotosDePasos(pa)[i]!
+  return { i, paso: pa.pasos[i]!, foto, ch: new Chess(foto.fen), seVe: new Chess(fenQueSeVe(foto), { skipValidation: true }) }
+}
+const QUITAMOS = 'Quitamos las demás piezas para ver solo los peones.'
 
 /**
  * La entrada del mapa de una línea, mirando toda la línea (no solo su final). Los dos peones del centro (2026-11-25, con
@@ -115,21 +132,25 @@ describe('La Alapin · el mapa contra las líneas (chess.js)', () => {
     expect(antesCc3.attackers('e4' as never, 'b')).toContain('f6')
     expect(antesCc3.get('b8')).toMatchObject({ type: 'n', color: 'b' })
     expect(jugar(d6.slice(0, i + 1)).ch.attackers('e4' as never, 'w')).toContain('c3')
-    // la página ya no dice que no tiene lección, y el mapa tampoco
-    expect(c.piezas.estructura.paginas[3]!.texto.join(' ')).not.toContain('no trae lección')
-    expect(c.piezas.estructura.paginas[3]!.texto.join(' ')).toContain('Sus dos lecciones')
-    expect(c.piezas.estructura.paginas[0]!.texto.join(' ')).not.toContain('no tiene lección')
+    // la página ya no dice que no tiene lección, y el mapa tampoco (el detalle de la página vive en su paso a paso)
+    expect(frasesDePagina('Los dos peones del centro').join(' ')).not.toContain('no trae lección')
+    expect(enPaso('Los dos peones del centro', 'Sus dos lecciones').paso.frase).toContain('...Cc6 con ...e6, y ...d6 con ...g6')
+    expect(frasesDePagina('El mapa').join(' ')).not.toContain('no tiene lección')
   })
 
   it('las páginas de La estructura: El mapa, El aislado, La cadena y Los dos peones del centro (sin la del gambito)', () => {
     expect(c.piezas.estructura.paginas.map((p) => p.subtitulo)).toEqual(['El mapa', 'El aislado', 'La cadena', 'Los dos peones del centro'])
-    const fen = (i: number) => new Chess(c.piezas.estructura.paginas[i]!.tablero!.fen!)
-    expect(peones(fen(1), 'w')).toEqual(['a2', 'b2', 'd4', 'f2', 'g2', 'h2'])
-    expect(peones(fen(2), 'w')).toEqual(['a2', 'b2', 'd4', 'e5', 'f2', 'g2', 'h2'])
-    expect(peones(fen(3), 'w')).toEqual(['a2', 'b2', 'd4', 'e4', 'f2', 'g2', 'h2'])
-    // el rival, sin peón en c (y en El aislado, tampoco en d)
-    for (const i of [1, 2, 3]) expect(peones(fen(i), 'b').some((s) => s[0] === 'c'), `página ${i}`).toBe(false)
-    expect(peones(fen(1), 'b').some((s) => s[0] === 'd')).toBe(false)
+    // los peones de cada forma, en el tablero de arriba (la partida real de su lección) y en el paso que quita las piezas
+    const arriba = (i: number) => jugar(c.piezas.estructura.paginas[i]!.tablero!.jugadas!).ch
+    const sinPiezas = (i: number) => enPaso(c.piezas.estructura.paginas[i]!.subtitulo!, QUITAMOS).seVe
+    for (const fen of [arriba, sinPiezas]) {
+      expect(peones(fen(1), 'w')).toEqual(['a2', 'b2', 'd4', 'f2', 'g2', 'h2'])
+      expect(peones(fen(2), 'w')).toEqual(['a2', 'b2', 'd4', 'e5', 'f2', 'g2', 'h2'])
+      expect(peones(fen(3), 'w')).toEqual(['a2', 'b2', 'd4', 'e4', 'f2', 'g2', 'h2'])
+      // el rival, sin peón en c (y en El aislado, tampoco en d)
+      for (const i of [1, 2, 3]) expect(peones(fen(i), 'b').some((s) => s[0] === 'c'), `página ${i}`).toBe(false)
+      expect(peones(fen(1), 'b').some((s) => s[0] === 'd')).toBe(false)
+    }
   })
 
   it('lo que dicen las páginas de las transposiciones es cierto: 2...Cc6 al Cambio Central y 2...e6 al Avance contra la Francesa', () => {
@@ -137,18 +158,58 @@ describe('La Alapin · el mapa contra las líneas (chess.js)', () => {
     expect(posicion(['e4', 'c5', 'c3', 'e6', 'd4', 'd5', 'e5'])).toBe(posicion(['e4', 'e6', 'd4', 'd5', 'e5', 'c5', 'c3']))
     // con 3...cxd4 4.cxd4 d5 5.e5 hay cadena, pero no es la misma posición (hallazgo 8): la página no dice que lo sea
     expect(posicion(['e4', 'c5', 'c3', 'e6', 'd4', 'cxd4', 'cxd4', 'd5', 'e5'])).not.toBe(posicion(['e4', 'e6', 'd4', 'd5', 'e5', 'c5', 'c3']))
-    expect(c.piezas.estructura.paginas[1]!.texto.join(' ')).toContain('Con 2...Cc6 3.d4 cxd4 4.cxd4 d5 5.exd5 Dxd5 6.Cf3 llegas a la misma posición del Cambio Central')
-    expect(c.piezas.estructura.paginas[2]!.texto.join(' ')).toContain('Con 2...e6 3.d4 d5 4.e5 llegas a la misma posición de tu Avance contra la Francesa')
+    // El aislado lo dice en el paso que tiene en el tablero esa posición (después de 6.Cf3), con las jugadas de ese orden
+    expect(enPaso('El aislado', 'Esta posición es la de tu lección del Cambio Central').i).toBe(enPaso('El aislado', 'También llegas a ella').i - 1)
+    const cc = enPaso('El aislado', 'También llegas a ella si su segunda jugada es ...Cc6')
+    expect(cc.paso.frase).toContain('...Cc6: adelantas tu peón de d, ...cxd4, cxd4, ...d5, exd5, ...Dxd5 y Cf3')
+    expect(cc.ch.fen().split(' ').slice(0, 4).join(' ')).toBe(posicion(['e4', 'c5', 'c3', 'Nc6', 'd4', 'cxd4', 'cxd4', 'd5', 'exd5', 'Qxd5', 'Nf3']))
+    // La cadena la juega: 2...e6 3.d4, 3...d5 4.e5, y en el paso siguiente lo dice, con esa posición en el tablero
+    const fr = enPaso('La cadena', 'Llegas a la misma posición de tu Avance contra la Francesa')
+    const jugadas = fotosDePasos(pagina('La cadena').pasoAPaso!).slice(fr.i - 2, fr.i).flatMap((f) => f.hechas.map((m) => m.san))
+    expect(jugadas).toEqual(['e6', 'd4', 'd5', 'e5'])
+    expect(fr.ch.fen().split(' ').slice(0, 4).join(' ')).toBe(posicion(['e4', 'e6', 'd4', 'd5', 'e5', 'c5', 'c3']))
   })
 
   it('la regla de la jugada 3 se dice como lo que es: para tu jugada 3', () => {
-    expect(c.piezas.estructura.paginas[0]!.texto.join(' ')).toContain('la regla para tu jugada 3')
+    expect(enPaso('El mapa', 'Y la regla para tu jugada 3').paso.frase).toContain('la regla para tu jugada 3')
     expect(c.mias['e4 c5 c3 d5 exd5']!.hace).toContain('para tu jugada 3')
     expect(c.mias['e4 c5 c3 Nf6 e5']!.porque).toContain('para tu jugada 3')
-    // y con los dos peones del centro, a un caballo que ataque e4 no se le echa
-    expect(c.piezas.estructura.paginas[3]!.texto.join(' ')).toContain('Si ya salió a c6, avanzas tu peón de d4 a d5 contra él, salvo con tu alfil en d3 y su peón en e6')
-    expect(c.piezas.estructura.paginas[3]!.texto.join(' ')).toContain('Si sacas antes el caballo de g1, ese peón se come tu e4')
-    expect(c.piezas.estructura.paginas[3]!.texto.join(' ')).toContain('Tras 2...d6, avanzar a e5 te cuesta un peón')
+    // y con los dos peones del centro, a un caballo que ataque e4 no se le echa: cada rama de la regla, en el paso que la
+    // dice, con su posición en el tablero (antes, en el texto de arriba de la página)
+    const P = 'Los dos peones del centro'
+    // su caballo de dama ya salió a c6: avanzas d4 a d5 contra él (salvo si tu alfil estuviera en d3, con su peón en e6)
+    const d5 = enPaso(P, 'Si lo ataca un caballo, mira su caballo de dama')
+    expect(d5.paso.frase).toContain('ya salió a c6, así que avanzas tu peón de d4 contra él, 6.d5')
+    expect(d5.foto.hechas.map((m) => [m.from, m.to])).toEqual([['d4', 'd5']])
+    expect(d5.ch.get('c6')).toMatchObject({ type: 'n', color: 'b' })
+    expect(d5.ch.attackers('e4' as never, 'b')).toContain('f6')
+    expect(d5.ch.attackers('c6' as never, 'w')).toContain('d5')
+    expect(enPaso(P, 'Si tu alfil estuviera en d3, con su peón en e6').i).toBe(d5.i + 1)
+    // y por qué no choca con "primero atiendes tu e4": e4 sigue atacado, pero si su caballo lo toma, d5 toma el de c6 (D-cc6-cxe4)
+    const e4 = enPaso(P, 'Aquí tu peón de e4 sigue atacado')
+    expect(e4.i).toBe(d5.i + 2)
+    expect(e4.ch.attackers('e4' as never, 'b')).toContain('f6')
+    const trasCxe4 = new Chess(e4.foto.fen)
+    trasCxe4.move('Nxe4')
+    expect(trasCxe4.moves()).toContain('dxc6')
+    // un peón desde d5, sin su peón en e6: si sacas antes el caballo de g1, ese peón se come e4; cambias en d5
+    const g1 = enPaso(P, 'Si sacas antes el caballo de g1, ese peón se come tu e4')
+    expect(g1.ch.attackers('e4' as never, 'b')).toContain('d5')
+    expect(g1.ch.get('g1')).toMatchObject({ type: 'n', color: 'w' })
+    expect(g1.ch.get('e6')).toBeUndefined()
+    expect(enPaso(P, 'Si su peón ya estuviera en e6, lo avanzarías a e5').i).toBe(g1.i + 1)
+    expect(enPaso(P, 'Aquí no está en e6, así que cambias').foto.hechas.map((m) => [m.from, m.to, m.captured])).toEqual([['e4', 'd5', 'p']])
+    // tras 2...d6: su caballo ataca e4 y el de dama sigue en b8; avanzar a e5 cuesta un peón, y defiendes e4 con una pieza
+    const e5 = enPaso(P, 'Con su peón en d6, avanzar a e5 te cuesta un peón')
+    expect(e5.ch.get('d6')).toMatchObject({ type: 'p', color: 'b' })
+    expect(e5.ch.get('b8')).toMatchObject({ type: 'n', color: 'b' })
+    expect(e5.ch.attackers('e4' as never, 'b')).toContain('f6')
+    const cc3 = enPaso(P, 'Si su caballo de dama no ha salido, defiendes e4 con una pieza')
+    expect(cc3.i).toBe(e5.i + 1)
+    expect(cc3.paso.frase).toContain('o Ad3 si tu peón sigue en c3')
+    expect(cc3.ch.attackers('e4' as never, 'w')).toContain('c3')
+    // Ad3, la de cuando tu peón sigue en c3 (2...d6 3.d4 Cf6, sin cambio en d4; C-d6-nf6): ahí c3 no está libre para el caballo
+    expect(jugar(['e4', 'c5', 'c3', 'd6', 'd4', 'Nf6']).ch.get('c3')).toMatchObject({ type: 'p', color: 'w' })
   })
 })
 
@@ -267,5 +328,26 @@ describe('La Alapin · lo guardado de antes', () => {
     expect(Object.values(LECCIONES_ALAPIN).filter((b) => b.includes('centro'))).toEqual([])
     // y todas las demás lecciones del curso sí reciben lo de una lección vieja
     for (const v of c.variantes.filter((x) => !x.id.startsWith('centro-'))) expect(Object.values(LECCIONES_ALAPIN).map((b) => P + b)).toContain(leccionIdDe(c, v))
+  })
+})
+
+// La estructura, de la partida real a los peones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; specs/cursos.md
+// §2.1, punto 5): cada término se explica la primera vez que sale, en el orden en que se lee, o se cambia por palabras simples.
+// La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
+describe('La estructura de la Alapin · cada término se explica la primera vez que sale', () => {
+  it('cada término común que usa, y "estructura de peones" en El mapa', () => {
+    cadaTerminoSeExplica(c, {
+      'estructura de peones': 'es la forma que dejan tus peones y los del rival',
+      aislado: 'sin peones tuyos en las columnas de al lado',
+      cadena: 'en diagonal, d4 protege a e5, como en una cadena',
+      gambito: 'el rival entrega un peón para sacar sus piezas más rápido',
+      clavada: 'el caballo tapa a tu dama, y si se mueve, el alfil la ataca',
+      espacio: 'más casillas para tus piezas detrás de tus peones',
+      bloquear: 'dejar una pieza delante de él',
+      débil: 'es decir, difícil de defender',
+      'casilla clave': 'la más importante aquí',
+      base: 'la base de la cadena, el peón de atrás',
+      punta: 'la punta de tu cadena, el peón de adelante',
+    })
   })
 })
