@@ -54,7 +54,8 @@ export function Inicio() {
                 <Info explicacion={COMO_FUNCIONA_REPASO} />
               </span>
             </div>
-            <a className="boton primario chico abre-tarjeta" href="#/repaso">
+            {/* con los nueve cursos terminados, el botón grande de la tarjeta ya lleva aquí: este baja a gris ("Pantalla limpia", regla 1) */}
+            <a className={`boton ${sigue.fin ? 'secundario' : 'primario'} chico abre-tarjeta`} href="#/repaso" data-testid="repasar-tarjeta">
               Repasar
             </a>
           </div>
