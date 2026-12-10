@@ -272,3 +272,18 @@ Las jugadas que el paso a paso de La estructura juega fuera de las líneas de su
 | E-cerrado-tf1 | El Centro cerrado: 7...Cg4 8.Tf1 ("si está en e1, regrésala") | `jugada "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O Re1 Ng4" "Rf1" --prof 18` | la de `D-te1-ng4-tf1`: Tf1 a 3 de la mejor (+0.20) | Se sostiene |
 | E-ideal-ab4 | El Centro ideal: 6...Ab4+ 7.Cc3 ("si negras da jaque con ...Ab4+, tapa con Cc3") | `jugada "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4+" "Nc3" --prof 18` | mejor: +0.84 Cc3 · Cc3: +0.93 · pierde -9 centipeones contra la mejor | Se sostiene: Cc3 es la mejor |
 | E-abierto-ac5 | El Centro abierto: 5...Ac5 6.Cxc6 Df6 7.0-0 dxc6, y 5...Cxd4 6.Dxd4 | las líneas de "Ver qué pasaría" de 5.Cxd4 (`inventario`, `D-h6-df6-cxc6`) | ya comprobadas | Se sostiene |
+
+### Lo que corrigió el pase adversarial (2026-12-09)
+
+Las frases nuevas de La estructura que dicen algo de ajedrez. Stockfish 19 lite, un hilo (`node scripts/motor-comprobar.ts`).
+
+| Id | Dónde y qué dice | Comando | Resultado del motor | Veredicto |
+|---|---|---|---|---|
+| E-ideal-ab4-d5 | El Centro ideal: tras 6...Ab4+ 7.Cc3, "si negras golpea con ...d5, tomas en d5 con tu peón de e4" (antes decía que ahí Cc3 cuida e4, como en el Blackburne; con su alfil en b4, tu caballo está clavado y no lo cuida: se quitó) | `mejores "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4+ Nc3 d5" --prof 18 --n 3` | +4.21 exd5 Axc3+ bxc3 · +2.89 Axd5 · +2.84 Ag5 | Se sostiene: exd5 es la mejor |
+| E-ideal-e5-a | El Centro ideal: "En esta forma, no empujes e5 sin preparar" (tras 6...Ab6) | `jugada "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb6" "e5" --prof 18` | mejor +0.83 Ab5 · e5 −0.80 · pierde 163 | Se sostiene |
+| E-ideal-e5-b | Lo mismo, tras 7.h3 Cf6 | `jugada "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb6 h3 Nf6" "e5" --prof 18` | mejor +0.54 0-0 · e5 −0.87 · pierde 141 | Se sostiene (con `X-ideal-e5` y `X-ideal-e5b`) |
+| E-ideal-d5-cxe4 | El Centro ideal: tras 8.d5, "si negras toma tu peón de e4, tomas su caballo de c6 con tu peón" | la de `B3` | 8...Cxe4 pierde 182 para negras (+2.14) | Se sostiene |
+| E-ideal-cc3 | El Centro ideal: antes de d5, "si sacas tu caballo a c3 para cuidar e4, negras toma en e4: cuando retomas, ...d5 ataca tu alfil y tu caballo a la vez" | la de `B1` | Cc3 Cxe4 Cxe4 d5 … Axd5 Dxd5: negras recupera la pieza | Se sostiene |
+| E-cerrado-h3-f2 | El Centro cerrado: "h3 contra ese caballo solo con tu torre en f1: si no, su caballo toma tu peón de f2" | la de `R-ng4-h3` | 8.h3 Cxf2, pierde 623 | Se sostiene |
+| E-cerrado-d5 | El Centro cerrado: la ruptura de negras, ...d5, "si la juega, tomas en d5" | la de `C-ppal-te1-d5` (la misma posición) | exd5 +1.28, a 9 de la mejor | Se sostiene |
+| E-abierto-ce5 | El Centro abierto: tras 6.Cc3, "si su caballo de c6 salta a e5 y ataca tu alfil, retíralo a b3 antes de enrocar" | la de `Z-h6-ne5` | Ab3 la mejor (+0.86) | Se sostiene |
