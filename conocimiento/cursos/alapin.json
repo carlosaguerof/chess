@@ -175,7 +175,7 @@
         ]
        },
        {
-        "frase": "Juegas 2.c3: preparas d4, y si el rival cambia en d4, retomas con este peón.",
+        "frase": "Juegas 2.c3: preparas d4, y si el rival toma tu peón de d4, retomas con este peón.",
         "jugadas": [
          "c3"
         ]
@@ -368,7 +368,7 @@
         ]
        },
        {
-        "frase": "Es un gambito: el rival entrega un peón para sacar sus piezas más rápido. Ahí casi cada jugada tuya es la única buena; está en su lección opcional."
+        "frase": "Es un gambito: el rival entrega un peón para sacar sus piezas más rápido. Ahí tus jugadas tienen que ser precisas; están en su lección opcional."
        }
       ]
      }
@@ -494,7 +494,7 @@
         ]
        },
        {
-        "frase": "El rival ya no tiene peones en las columnas c ni d, y c3 queda libre para tu caballo de b1.",
+        "frase": "Así c3 queda libre para tu caballo de b1.",
         "marcas": [
          {
           "tipo": "A8",
@@ -530,7 +530,10 @@
         ]
        },
        {
-        "frase": "Por otro orden llegas a esta misma posición del Cambio Central: ...Cc6 primero, y después d4, ...cxd4, cxd4, ...d5, exd5, ...Dxd5 y Cf3.",
+        "frase": "Esta posición es la de tu lección del Cambio Central."
+       },
+       {
+        "frase": "También llegas a ella si en su segunda jugada el rival saca ...Cc6, y luego d4, ...cxd4, cxd4, ...d5, exd5, ...Dxd5 y Cf3: el mismo plan te sirve.",
         "marcas": [
          {
           "tipo": "A8",
@@ -572,7 +575,7 @@
         ]
        },
        {
-        "frase": "Volvemos atrás. Si sacas tu alfil de f1 antes que tu caballo de g1, la dama del rival también se come un peón.",
+        "frase": "Volvemos atrás. Si sacas tu alfil de f1 a e2 antes que tu caballo de g1, la dama del rival también se come un peón.",
         "reinicio": [
          "e4",
          "c5",
@@ -640,6 +643,16 @@
         ]
        },
        {
+        "frase": "Clavado, tu caballo ya no defiende de verdad tu peón de d4: su alfil amenaza cambiarse por él y después ganar ese peón.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
         "frase": "Primero rompes la clavada con el alfil: lo pones entre el caballo y la dama, 7.Ae2.",
         "jugadas": [
          "Be2"
@@ -668,7 +681,7 @@
         ]
        },
        {
-        "frase": "Con muchas piezas en el tablero, el aislado te da espacio, más casillas para tus piezas detrás de tus peones, y juego."
+        "frase": "Con muchas piezas en el tablero, el aislado te da espacio, más casillas para tus piezas detrás de tus peones."
        },
        {
         "frase": "Quitamos las demás piezas para ver solo los peones.",
@@ -686,7 +699,7 @@
         ]
        },
        {
-        "frase": "El del rival: bloquear tu peón con una pieza en d5, es decir, ponérsela delante para que no avance, y cambiar piezas.",
+        "frase": "El plan del rival: bloquear tu peón con una pieza en d5, es decir, ponérsela delante para que no avance, y cambiar piezas.",
         "marcas": [
          {
           "tipo": "A6",
@@ -817,7 +830,7 @@
         ]
        },
        {
-        "frase": "Retomas con tu peón de c3, 5.cxd4: tu cadena sigue en pie, y el rival ya no tiene peón en la columna c.",
+        "frase": "Retomas con tu peón de c3, 5.cxd4: tu cadena sigue en pie.",
         "jugadas": [
          "cxd4"
         ],
@@ -896,7 +909,7 @@
         ]
        },
        {
-        "frase": "Si te atacan una pieza, primero la apartas: 8.Ab5, que además clava a su caballo de c6 contra el rey.",
+        "frase": "Si te atacan una pieza, primero la apartas: 8.Ab5, que además clava a su caballo de c6 contra el rey: clavado, ya no puede tomar tu peón de e5.",
         "jugadas": [
          "Bb5"
         ],
@@ -905,11 +918,16 @@
           "tipo": "A8",
           "en": "c6",
           "color": "rojo"
+         },
+         {
+          "tipo": "A8",
+          "en": "e5",
+          "color": "verde"
          }
         ]
        },
        {
-        "frase": "Volvemos a la posición después de tu segunda jugada. Si el rival juega 2...e6, sigues con 3.d4.",
+        "frase": "Volvemos a la posición después de tu segunda jugada. Si el rival juega 2...e6, sigues con 3.d4, como en Los dos peones del centro.",
         "reinicio": [
          "e4",
          "c5",
@@ -921,7 +939,7 @@
         ]
        },
        {
-        "frase": "El rival ataca tu peón con 3...d5, y lo avanzas: 4.e5.",
+        "frase": "Pero el rival ataca tu peón con 3...d5; como ya jugó ...e6, aquí lo avanzas y formas una cadena: 4.e5.",
         "jugadas": [
          "d5",
          "e5"
@@ -1127,7 +1145,7 @@
         ]
        },
        {
-        "frase": "Si en vez de ...Cc6 el rival juega ...e6, suele cambiar en d4 o atacar tu e4 con ...d5.",
+        "frase": "Si en su segunda jugada el rival juega ...e6 en vez de ...Cc6, suele cambiar en d4 o atacar tu e4 con ...d5.",
         "marcas": [
          {
           "tipo": "A8",
@@ -1201,7 +1219,7 @@
         ]
        },
        {
-        "frase": "Si lo ataca un caballo, mira su caballo de dama: ya salió a c6, así que avanzas tu peón de d4 contra él, 6.d5.",
+        "frase": "Si lo ataca un caballo, mira su caballo de dama, el que empezó en b8: ya salió a c6, así que avanzas tu peón de d4 contra él, 6.d5.",
         "jugadas": [
          "d5"
         ],
@@ -1224,6 +1242,16 @@
          {
           "tipo": "A8",
           "en": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Aquí tu peón de e4 sigue atacado, pero si el caballo que lo ataca se lo come, tú te comes su caballo de dama.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "e4",
           "color": "verde"
          }
         ]
@@ -1269,7 +1297,7 @@
         "frase": "Con su peón ya en e6, lo avanzas a e5, como en tu Avance contra la Francesa."
        },
        {
-        "frase": "Aquí no está en e6, así que cambias: tomas su peón de d5 con tu peón de e4, 5.exd5.",
+        "frase": "Aquí no está en e6, así que cambias: tomas su peón de d5 con tu peón de e4, 5.exd5; si retoma con la dama, llegas a El aislado.",
         "jugadas": [
          "exd5"
         ],
@@ -1358,7 +1386,7 @@
         ]
        },
        {
-        "frase": "Si su caballo de dama no ha salido, defiendes e4 con una pieza, 5.Cc3, o Ad3 si c3 está ocupado: no pierdes nada.",
+        "frase": "Si su caballo de dama no ha salido, defiendes e4 con una pieza, 5.Cc3, o Ad3 si tu peón sigue en c3: no pierdes nada.",
         "jugadas": [
          "Nc3"
         ],
@@ -1388,7 +1416,7 @@
         "ilustrativo": true
        },
        {
-        "frase": "Tus peones de e4 y d4, uno al lado del otro: son los dos peones del centro, y el rival ya no tiene peón en la columna c.",
+        "frase": "Tus peones de e4 y d4, uno al lado del otro: son los dos peones del centro.",
         "marcas": [
          {
           "tipo": "A8",
