@@ -536,6 +536,13 @@ button.enlace { background: none; border: 0; cursor: pointer; width: 100%; }
 .paso-a-paso-frase { margin: 0; min-height: 5.9em; font-size: 17px; line-height: 1.45; color: var(--texto-suave); }
 .texto-pieza { display: flex; flex-direction: column; gap: 10px; }
 .texto-pieza p { margin: 0; line-height: 1.55; font-size: 16px; }
+/* los textos de leer en bloques (2026-12-09): el título de cada bloque, y las listas con un punto por renglón */
+.texto-pieza .titulo-bloque { margin: 8px 0 -4px; font-size: 16px; font-weight: 700; }
+.texto-pieza .titulo-bloque:first-child { margin-top: 0; }
+.texto-pieza .lista-pieza { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.texto-pieza .lista-pieza li { line-height: 1.55; font-size: 16px; padding-left: 2px; }
+.texto-pieza .lista-pieza li::marker { color: var(--texto-suave); }
+.texto-pieza strong { font-weight: 650; }
 .pasos-pieza { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .botones-pieza { display: flex; gap: 8px; margin-left: auto; }
 .resumen-curso .linea-jugadas { font-size: 15px; }
