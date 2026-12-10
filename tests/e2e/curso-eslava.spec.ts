@@ -32,7 +32,7 @@ const CASOS: Caso[] = [
     recorrer: [['checa', 'Variante 1 de 4'], ['cc3', 'Variante 4 de 4'], ['geller', 'Opcional 6 de 7']],
     cruce: ['cambio', 'cc3', 'Variante 4 de 4'],
     opcionalesFin: ['geller', 'diemer'],
-    mapa: 'Son tres preguntas en fila',
+    mapa: '¿qué pasa con el peón blanco de c4?',
   },
   {
     c: cursoNuevo('otros-negras:b')!,

@@ -293,6 +293,10 @@ describe('La Eslava · el ciclo de la lección, en la Checa (desde 1.d4)', () =>
 // La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
 describe('La estructura de la Eslava · cada término se explica la primera vez que sale', () => {
   it('cada término común que usa, y "estructura de peones" en El mapa', () => {
-    cadaTerminoSeExplica(c, {})
+    cadaTerminoSeExplica(c, {
+      'estructura de peones': 'como un peón nunca regresa, esa forma dura mucho tiempo y te dice qué plan toca',
+      tensión: 'se atacan, y nadie toma: a eso se le llama tensión',
+      'lado de dama': 'el de las columnas de la a a la d',
+    })
   })
 })
