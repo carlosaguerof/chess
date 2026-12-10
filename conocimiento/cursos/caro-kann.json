@@ -154,7 +154,7 @@
                 ]
               },
               {
-                "frase": "El precio: tienes un poco menos de espacio."
+                "frase": "A cambio, tienes un poco menos de espacio."
               }
             ]
           }
@@ -578,11 +578,11 @@
         {
           "subtitulo": "Ideas que se confunden",
           "texto": [
-            "- **Tu alfil de casillas blancas** no es un alfil malo. Sale antes de ...e6, así que no queda encerrado. El que queda encerrado es el de la Francesa.",
-            "- **g4 y h4, en el Avance,** van contra tu alfil, no contra tu rey. En la línea tranquila, blancas sostiene d4 y se desarrolla.",
-            "- **3.Cc3, en la Clásica,** sobre todo defiende e4.",
-            "- **El Cambio** es casi simétrico: blancas tiene la columna e y tú la c.",
-            "- **Los Dos Caballos** pasan a la Clásica solo si blancas juega 3.d4. Contra 3.Cf3, la clave es 3...Ag4."
+            "- **Tu alfil de casillas blancas no es un alfil malo.** Sale antes de ...e6, así que no queda encerrado. El que queda encerrado es el de la Francesa.",
+            "- **En el Avance, g4 y h4 van contra tu alfil.** En la línea tranquila, blancas sostiene d4 y se desarrolla.",
+            "- **En la Clásica, 3.Cc3 defiende e4.** Es su trabajo principal.",
+            "- **El Cambio es casi simétrico.** Blancas tiene la columna e y tú la c.",
+            "- **Los Dos Caballos pasan a la Clásica solo si blancas juega 3.d4.** Contra 3.Cf3, la clave es 3...Ag4."
           ],
           "fuente": [
             "INV",
@@ -615,7 +615,7 @@
                 ]
               },
               {
-                "frase": "Y 4.h4 va contra tu alfil, no contra tu rey.",
+                "frase": "Y 4.h4 va contra tu alfil.",
                 "reinicio": [
                   "e4",
                   "c6",
@@ -629,7 +629,7 @@
                 ]
               },
               {
-                "frase": "En la Clásica, 3.Cc3 sobre todo defiende e4.",
+                "frase": "En la Clásica, 3.Cc3 defiende e4: es su trabajo principal.",
                 "reinicio": [
                   "e4",
                   "c6",

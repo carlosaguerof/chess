@@ -1152,12 +1152,12 @@
      }
     },
     {
-     "subtitulo": "Ideas que se confunden",
+     "subtitulo": "Lo que completa el plan",
      "texto": [
-      "Con 2.exd5 Dxd5 3.Cc3 ganas tiempo atacando la dama, te desarrollas y enrocas. Es correcto, pero no es todo:",
-      "- **Si la dama va a a5,** tu caballo de c3 queda clavado cuando juegas d4. Tu desarrollo tiene que incluir Ad2.",
-      "- **Si negras recupera con el caballo,** 2...Cf6, no hay dama que atacar. Ocupas el centro con d4 y después echas al caballo con c4.",
-      "- **Puedes enrocar largo,** no solo corto."
+      "Con 2.exd5 Dxd5 3.Cc3 ganas tiempo atacando la dama, te desarrollas y enrocas. Además:",
+      "- **Si la dama va a a5, tu caballo de c3 queda clavado cuando juegas d4.** Tu desarrollo tiene que incluir Ad2.",
+      "- **Si negras recupera con el caballo, 2...Cf6, no hay dama que atacar.** Ocupas el centro con d4 y después echas al caballo con c4.",
+      "- **Puedes enrocar largo, no solo corto.**"
      ],
      "fuente": [
       "WB-3Da5",

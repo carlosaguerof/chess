@@ -351,7 +351,7 @@
             "- **Base sola:** la sostienen tus piezas.",
             "## Tres reglas",
             "1. Contra ...c5, c3: si negras cambia, retomas con un peón.",
-            "2. Antes de cada jugada, también antes de enrocar, cuenta atacantes y defensores de d4. Contra 3...c5, antes de sacar tu caballo a f3 o contra la clavada del alfil de g4, no pongas tu alfil en d3, delante de tu dama.",
+            "2. Antes de cada jugada, también antes de enrocar, cuenta atacantes y defensores de d4. Contra 3...c5, no pongas tu alfil en d3, delante de tu dama: ni antes de sacar tu caballo a f3, ni contra la clavada del alfil de g4.",
             "3. Después de ...cxd4 y cxd4, contra la clavada del alfil en g4, tu alfil va a e2."
           ],
           "linea": [
@@ -416,8 +416,8 @@
         {
           "subtitulo": "Ideas que se confunden",
           "texto": [
-            "- **c3, Cf3 y Ae2 no atacan al rey.** Sostienen d4 y te desarrollan. Las jugadas que van contra el alfil de f5, como g4 o h4, también son buenas, pero no son las de este curso.",
-            "- **El mismo esquema que contra la Francesa, con más tiempo.** El esquema y las dos formas del mapa son las mismas. Pero contra 3...Af5, ...c5 llega en la jugada 5 y el alfil de c8 de negras ya salió: tienes más tiempo para desarrollarte."
+            "- **c3, Cf3 y Ae2 sostienen d4 y te desarrollan.** Las jugadas que van contra el alfil de f5, como g4 o h4, también son buenas, pero no son las de este curso.",
+            "- **El mismo esquema que contra la Francesa, con más tiempo.** Las jugadas y las dos formas del mapa son las mismas. Pero contra 3...Af5, ...c5 llega en la jugada 5 y el alfil de c8 de negras ya salió: tienes más tiempo para desarrollarte."
           ],
           "fuente": [
             "WP-CK",

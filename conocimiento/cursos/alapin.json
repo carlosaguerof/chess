@@ -97,7 +97,7 @@
         "frase": "Si el rival cambia en d4, retomas con el peón de c3 y sigues con un peón en el centro."
        },
        {
-        "frase": "El precio: tu caballo de b1 ya no puede salir a c3."
+        "frase": "A cambio, tu caballo de b1 ya no puede salir a c3."
        },
        {
         "frase": "Por eso el rival ataca tu peón de e4 enseguida: 2...d5.",
@@ -644,7 +644,7 @@
         ]
        },
        {
-        "frase": "Sí, si nadie ataca tu e4; pero tras 2...d5 3.exd5 Dxd5 4.d4 cxd4 5.cxd4, tu peón de d4 queda aislado.",
+        "frase": "Si te atacan e4, no llega: tras 2...d5 3.exd5 Dxd5 4.d4 cxd4 5.cxd4, tu peón de d4 queda aislado.",
         "jugadas": [
          "d5",
          "exd5",

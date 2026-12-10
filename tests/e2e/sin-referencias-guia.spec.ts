@@ -51,7 +51,7 @@ test.describe('el Repaso del curso, en bloques', () => {
     await expect(page.locator('.subtitulo-pieza')).toHaveText('Ideas que se confunden')
     const ideas = texto.getByTestId('lista-pieza').locator('li')
     await expect(ideas).toHaveCount(5)
-    await expect(ideas.nth(2).locator('strong')).toHaveText('3.♘c3, en la Clásica,')
+    await expect(ideas.nth(2).locator('strong')).toHaveText('En la Clásica, 3.♘c3 defiende e4.')
   })
 
   test('un texto de antes, sin marcas, se ve igual: un párrafo por renglón', async ({ page }) => {

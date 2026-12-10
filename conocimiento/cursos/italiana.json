@@ -493,7 +493,7 @@
             "- **Centro ideal:** se fue a d4 y retomaste con tu peón de c. Dura poco, y lo que toca depende de la lección.",
             "- **Centro abierto:** se fue a d4 y retomaste con una pieza. Saca tus piezas rápido.",
             "## Tres reglas",
-            "1. Antes de cada jugada, mira si atacan una pieza tuya. En tu jugada 4, o en la 5 si ya jugaste c3, si su caballo de f6 ataca tu peón de e4, juega d3. Si negras juega pasivo, d4 de inmediato.",
+            "1. Antes de cada jugada, mira si atacan una pieza tuya. En tu jugada 4 (en la 5, si ya jugaste c3): si su caballo de f6 ataca tu peón de e4, d3. Si negras juega pasivo, d4 de inmediato.",
             "2. En el Centro cerrado, contra un caballo en g4 con un alfil que mira a f2, h3 solo con tu torre en f1. Si no está ahí, llévala: enroca, o regrésala de e1. Si además atacan una pieza tuya, primero eso (regla 1).",
             "3. Contra 3...Cd4, no tomes en e5: cambia el caballo."
           ],
@@ -570,7 +570,7 @@
         {
           "subtitulo": "Ideas que se confunden",
           "texto": [
-            "- **Tu alfil apunta a f7, pero no es un ataque.** La casilla f7 es una meta para después. Tu primer plan es el centro, con d3 o con d4."
+            "**Tu alfil apunta a f7, pero no es un ataque.** La casilla f7 es una meta para después. Tu primer plan es el centro, con d3 o con d4."
           ],
           "fuente": [
             "WB-3Ac4",
