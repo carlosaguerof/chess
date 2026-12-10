@@ -419,9 +419,17 @@
         {
           "subtitulo": "Lo que te llevas",
           "texto": [
-            "La pregunta: ¿qué pasó con d4? La respuesta te dice qué plan toca.",
-            "La idea: con 3.e5 ganas espacio, y tu trabajo es sostener la base de tu cadena, d4. En la cadena entera la sostiene tu peón de c3; en la base sola, tus piezas; en la cadena cerrada, nadie la ataca con un peón y te desarrollas.",
-            "Tres reglas: 1) Contra ...c5, c3: si negras cambia, retomas con un peón. 2) Antes de cada jugada, también antes de enrocar, cuenta atacantes y defensores de d4; en tu jugada 5, contra ...c5 y ...Cc6, no pongas el alfil en d3, delante de tu dama. 3) Antes de mover tu alfil de c1, mira b2."
+            "## La pregunta",
+            "¿Qué pasó con d4? La respuesta te dice qué plan toca.",
+            "## El plan según la estructura",
+            "Con 3.e5 ganas espacio. Tu trabajo es sostener la base de tu cadena, d4.",
+            "- **Cadena entera:** la sostiene tu peón de c3.",
+            "- **Base sola:** la sostienen tus piezas.",
+            "- **Cadena cerrada:** nadie la ataca con un peón, y te desarrollas.",
+            "## Tres reglas",
+            "1. Contra ...c5, c3: si negras cambia, retomas con un peón.",
+            "2. Antes de cada jugada, también antes de enrocar, cuenta atacantes y defensores de d4. En tu jugada 5, contra ...c5 y ...Cc6, no pongas el alfil en d3, delante de tu dama.",
+            "3. Antes de mover tu alfil de c1, mira b2."
           ],
           "linea": [
             "e4",
@@ -493,10 +501,10 @@
           }
         },
         {
-          "subtitulo": "Lo que tu guía decía distinto",
+          "subtitulo": "Ideas que se confunden",
           "texto": [
-            "«Mismo plan que contra la Caro-Kann»: el esqueleto sí, c3, Cf3, Ae2 y 0-0, y las dos primeras formas del mapa son las mismas. Pero contra la Francesa las jugadas son casi forzadas: ...c5 llega en la jugada 3 y d4 se defiende desde la 4.",
-            "«Atacas el flanco de rey con c3-Cf3-Ae2»: esas jugadas sostienen d4 y te desarrollan. El ataque en el lado de rey llega después, en el medio juego."
+            "- **El mismo esqueleto que contra la Caro-Kann, pero más forzado.** c3, Cf3, Ae2 y 0-0, y las dos primeras formas del mapa son las mismas. Pero aquí las jugadas son casi forzadas: ...c5 llega en la jugada 3 y d4 se defiende desde la 4.",
+            "- **c3, Cf3 y Ae2 no atacan al rey.** Sostienen d4 y te desarrollan. El ataque en el lado de rey llega después, en el medio juego."
           ],
           "fuente": [
             "WP-FR",
