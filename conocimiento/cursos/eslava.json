@@ -318,7 +318,17 @@
         ]
        },
        {
-        "frase": "Si no alcanza, defiendes ese peón con ...b5; lo vemos por el camino más directo: volvemos a la posición después de tu ...c6.",
+        "frase": "Si no alcanza, defiendes tu peón de c4 con ...b5.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu ...c6 para verlo por el camino más directo.",
         "reinicio": [
          "d4",
          "d5",
@@ -475,13 +485,8 @@
         ]
        },
        {
-        "frase": "Con el peón de e3, su alfil de f1 recuperaría c4 de una vez: por eso no lo tomas.",
+        "frase": "Ese peón le abrió el camino a su alfil de f1: recuperaría c4 de una vez, y por eso no lo tomas.",
         "marcas": [
-         {
-          "tipo": "A8",
-          "en": "e3",
-          "color": "rojo"
-         },
          {
           "tipo": "A4",
           "de": "f1",
@@ -925,9 +930,17 @@
         ]
        },
        {
-        "frase": "Tu caballo de c6 la ataca desde a5: 7...Ca5.",
+        "frase": "Tu caballo de c6 ataca su dama de b3 desde a5: 7...Ca5.",
         "jugadas": [
          "Na5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A2",
+          "de": "a5",
+          "a": "b3",
+          "color": "verde"
+         }
         ]
        },
        {
@@ -965,9 +978,17 @@
         ]
        },
        {
-        "frase": "Tu alfil de f8 se pone en medio, en b4, defendido por tu caballo: 8...Ab4.",
+        "frase": "Tu alfil de f8 se pone en medio, en b4, defendido por tu caballo de c6: 8...Ab4.",
         "jugadas": [
          "Bb4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A2",
+          "de": "c6",
+          "a": "b4",
+          "color": "verde"
+         }
         ]
        },
        {
@@ -1451,13 +1472,23 @@
         ]
        },
        {
-        "frase": "Tu peón de c4 cuida b3: su dama no puede ir ahí contra tu peón de b7.",
+        "frase": "Tu peón de c4 cuida b3.",
         "marcas": [
          {
           "tipo": "A8",
           "en": "c4",
           "color": "verde"
          },
+         {
+          "tipo": "A6",
+          "en": "b3",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Por eso su dama no puede ir ahí contra tu peón de b7.",
+        "marcas": [
          {
           "tipo": "A8",
           "en": "b7",
