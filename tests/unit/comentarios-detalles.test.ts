@@ -159,6 +159,43 @@ describe('2. la espera del candado entre pestañas tiene tope', () => {
   })
 })
 
+describe('8. el tope de la cola se cumple de verdad', () => {
+  beforeEach(() => void instalarLocalStorage())
+  afterEach(() => vi.unstubAllGlobals())
+
+  /** Un comentario sin foto con sus datos de más (la narración, las jugadas, el navegador): unos 5 000 caracteres. */
+  const conDatos = (i: number) =>
+    evento(`comentario ${i}`, {
+      properties: { texto: `comentario ${i}`, abierto_en: `2026-12-09T22:${String(i % 60).padStart(2, '0')}:00-06:00`, pantalla_nombre: 'Partida', foto_estado: 'no_se_tomo', narracion: 'n'.repeat(3000), jugadas: Array.from({ length: 80 }, () => 'Nf3'), navegador: 'x'.repeat(400) },
+    })
+
+  it('sin fotos y sin caber todavía, se recortan los datos de más de los más viejos; el texto y la hora de todos se quedan', async () => {
+    vi.resetModules()
+    const p: Pendientes = await import('../../src/comentarios/pendientes.ts')
+    const todos = Array.from({ length: 80 }, (_, i) => conDatos(i))
+    for (const e of todos) expect(p.guardarPendiente(e)).toBe(true)
+    expect(localStorage.getItem(p.CLAVE_PENDIENTES)!.length).toBeLessThanOrEqual(p.MAX_GUARDADO)
+    const g = p.leerPendientes()
+    expect(g.map((x) => x.properties.texto)).toEqual(todos.map((x) => x.properties.texto))
+    expect(g.map((x) => x.properties.abierto_en)).toEqual(todos.map((x) => x.properties.abierto_en))
+    // los más viejos, recortados (y lo dicen); el más nuevo, completo
+    expect(g[0]!.properties).toMatchObject({ datos_estado: 'recortados_en_el_telefono', pantalla_nombre: 'Partida' })
+    expect(g[0]!.properties.narracion).toBeUndefined()
+    expect(g.at(-1)!.properties.narracion).toHaveLength(3000)
+    expect(g.at(-1)!.properties.datos_estado).toBeUndefined()
+  })
+
+  it('si ni recortados caben (cientos sin mandar), se guardan igual: el texto no se pierde (specs/analitica.md lo dice)', async () => {
+    vi.resetModules()
+    const p: Pendientes = await import('../../src/comentarios/pendientes.ts')
+    const lista = Array.from({ length: 600 }, (_, i) => ({ ...conDatos(i), properties: { ...conDatos(i).properties, texto: `${i} ` + 't'.repeat(495) } }))
+    localStorage.setItem(p.CLAVE_PENDIENTES, JSON.stringify(lista.slice(0, -1)))
+    expect(p.guardarPendiente(lista.at(-1)!)).toBe(true)
+    expect(localStorage.getItem(p.CLAVE_PENDIENTES)!.length).toBeGreaterThan(p.MAX_GUARDADO)
+    expect(p.leerPendientes().map((x) => x.properties.texto)).toEqual(lista.map((x) => x.properties.texto))
+  })
+})
+
 describe('7. la caja abierta no repinta la partida ni las lecciones con cada cambio del aviso', () => {
   beforeEach(() => {
     instalarLocalStorage()

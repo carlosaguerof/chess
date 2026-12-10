@@ -62,7 +62,7 @@ export type Resultado = 'enviado' | 'sin_internet' | 'pendiente' | 'sin_guardar'
 /**
  * Lo que puede ocupar la cola guardada, en caracteres: unas cuatro fotos y el texto de todos. El almacenamiento del
  * navegador es de unos 5 MB por sitio y lo comparte con la partida y el avance; con esto, la cola nunca pasa de un 10 %.
- * Más que esto y las fotos de los más viejos se quitan (el texto, nunca).
+ * Más que esto y las fotos de los más viejos se quitan; si aún no cabe, sus datos de más (el texto y la hora, nunca).
  */
 export const MAX_GUARDADO = 250_000
 
@@ -203,22 +203,73 @@ export const leerPendientes = (): EventoComentario[] => {
 const sinFoto = (e: EventoComentario, estado = 'no_cupo_en_el_telefono'): EventoComentario =>
   e.properties.foto ? { ...e, properties: { ...e.properties, foto: undefined, foto_estado: estado } } : e
 
-/** Escribe la lista y comprueba que quedó; si no cabe, quita fotos de los más viejos. Dice si quedó guardada. */
+/**
+ * Lo que se queda de un comentario al que, sin fotos, todavía no le cabe la cola: el texto, su hora y dónde estaba (la
+ * pantalla, la versión y la grabación, que tiene lo demás). Lo de más (la narración, las jugadas, el navegador…) se va,
+ * y `datos_estado` lo dice (detalles de la tercera revisión, 2026-12-09).
+ */
+const ESENCIALES = ['texto', 'abierto_en', 'enviado_en', 'zona_horaria', 'pantalla_ruta', 'pantalla_nombre', 'abierto_desde', 'version', 'foto_estado', 'grabacion_url', '$session_id', '$lib', '$process_person_profile', 'error_al_armar']
+const recortado = (e: EventoComentario): EventoComentario => {
+  const f = sinFoto(e)
+  if (f.properties.datos_estado) return f
+  const p = Object.fromEntries(ESENCIALES.filter((k) => k in f.properties).map((k) => [k, f.properties[k]]))
+  return { ...f, properties: { ...p, datos_estado: 'recortados_en_el_telefono' } }
+}
+
+/** Escribe el texto de la cola y comprueba que quedó. */
+function guardarTexto(t: string): boolean {
+  try {
+    localStorage.setItem(CLAVE_PENDIENTES, t)
+    return localStorage.getItem(CLAVE_PENDIENTES) === t
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Escribe la lista y comprueba que quedó. Dice si quedó guardada.
+ * 1. Si pasa de `MAX_GUARDADO`, o el teléfono no tiene espacio, quita las fotos de los más viejos, una por una.
+ * 2. Si sin fotos todavía pasa del tope, quita de los más viejos los datos de más (nunca el texto ni la hora), hasta que
+ *    quepa. Si ni así cabe (cientos de comentarios sin mandar), se guarda igual: el texto no se pierde.
+ * Si lo que falta es espacio en el teléfono y no el tope, no se recorta nada: lo que no cupo sigue completo en la memoria
+ * de la app (`guardarPendiente`).
+ */
 function escribir(lista: EventoComentario[]): boolean {
   let l = lista
+  let cambio = true
   for (let i = 0; i <= l.length; i++) {
-    try {
-      const t = JSON.stringify(l)
-      if (t.length <= MAX_GUARDADO || i === l.length) {
-        localStorage.setItem(CLAVE_PENDIENTES, t)
-        if (localStorage.getItem(CLAVE_PENDIENTES) === t) return true
+    // un paso que no cambia nada (uno sin foto) no se vuelve a medir
+    if (cambio) {
+      let t: string | null = null
+      try {
+        t = JSON.stringify(l)
+      } catch {
+        /* no se pudo medir: se quita una foto más */
       }
-    } catch {
-      /* sin espacio: se quita una foto más */
+      if (t !== null && t.length <= MAX_GUARDADO && guardarTexto(t)) return true
     }
-    if (i < l.length) l = l.map((e, j) => (j === i ? sinFoto(e) : e))
+    if (i < l.length) {
+      const sin = sinFoto(l[i]!)
+      cambio = sin !== l[i]
+      if (cambio) l = l.map((e, j) => (j === i ? sin : e))
+    }
   }
-  return false
+  let t: string
+  try {
+    t = JSON.stringify(l)
+  } catch {
+    return false
+  }
+  // lo que mide la lista ("[a,b,…]") cambia en lo que cambia cada uno: no hace falta medirla toda en cada paso
+  let largo = t.length
+  for (let i = 0; i < l.length && largo > MAX_GUARDADO; i++) {
+    const r = recortado(l[i]!)
+    if (r === l[i]) continue
+    largo += JSON.stringify(r).length - JSON.stringify(l[i]).length
+    l = l.map((e, j) => (j === i ? r : e))
+  }
+  if (largo !== t.length) t = JSON.stringify(l)
+  return guardarTexto(t)
 }
 
 /** Guarda (o reemplaza) el comentario. Es lo primero que pasa al tocar Enviar. Dice si quedó en el teléfono. */
