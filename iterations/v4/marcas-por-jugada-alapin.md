@@ -2,7 +2,7 @@
 
 > Generado con `node scripts/marcas-por-jugada.ts` (correcciones, C5; reglas de las marcas v1.3, 2026-10-30). La prueba `tests/unit/correcciones-marcas.test.ts` revisa que esté al día. Sirve para revisar que solo se marque lo que no se ve solo (R8): lo del rival en su frase, antes de tu jugada; lo tuyo, después. Una marca de una frase de tu jugada se ve después de jugarla; las de "hace", solo en Practicar.
 
-**Jugadas con marcas: 31 de 96.** Más 11 frases del plan y del paso a paso.
+**Jugadas con marcas: 31 de 96.** Más 77 frases del plan y del paso a paso.
 
 | Jugada | Línea | De quién | Marcas | En qué frase |
 |---|---|---|---|---|
@@ -110,8 +110,74 @@
 | plan centro-d6 tuyo frase 1 | Sacas tu alfil de c1 a e3, que cuida d4, y juegas h3 para que su alfil de c8 no se instale en g4. | flecha c1→e3 (A3, verde, punteada); flecha h2→h3 (A3, verde, punteada) |
 | plan moderna tuyo frase 1 | Tu caballo de b1 sale a c3 atacando a la dama. | flecha b1→c3 (A3, verde, punteada) |
 | idea 1, paso 7 | O con el caballo, que también ataca e4: 2...Cf6. | flecha f6→e4 (A4, roja) |
-| estructura 2, paso 5 | El rival quiere bloquearlo con una pieza en d5 y cambiar piezas. | casilla d5 (A6, roja) |
-| estructura 4, paso 5 | Si lo ataca un caballo y su caballo de dama salió a c6, avanzas tu peón a d5, salvo con tu alfil en d3 y su peón en e6. | flecha d4→d5 (A3, verde, punteada) |
+| estructura 1, paso 3 | La pregunta de este curso es qué pasó con tu peón de e4. | casilla e4 (A8, verde) |
+| estructura 1, paso 4 | El rival ataca tu peón de e4 con un peón: 2...d5. | casilla e4 (A8, verde) |
+| estructura 1, paso 5 | Si un peón ataca tu e4, lo cambias: tomas su peón de d5 con tu peón de e4, 3.exd5. | flecha e4→d5 (A9, verde) |
+| estructura 1, paso 6 | El rival retoma con la dama: 3...Dxd5. | flecha d8→d5 (A9, roja) |
+| estructura 1, paso 8 | El rival lo toma con su peón de c5: 4...cxd4. | flecha c5→d4 (A9, roja) |
+| estructura 1, paso 9 | Retomas con tu peón de c3, 5.cxd4: tu peón de d4 queda aislado, sin peones tuyos en las columnas de al lado. Es El aislado. | flecha c3→d4 (A9, verde) |
+| estructura 1, paso 10 | Volvemos a la posición después de tu segunda jugada. Ahora el caballo ataca tu peón de e4: 2...Cf6. | casilla e4 (A8, verde) |
+| estructura 1, paso 12 | Pones tu peón de d detrás del de e5, 4.d4: en diagonal, d4 protege a e5, como en una cadena. Es La cadena. | casilla e5 (A8, verde) |
+| estructura 1, paso 13 | Volvemos a la posición después de tu segunda jugada. Si nadie ataca tu peón de e4, como con ...Cc6, ...d6, ...e6 o ...g6, juegas d4: 2...Cc6 3.d4. | casilla e4 (A8, verde) |
+| estructura 1, paso 14 | Tus peones de e4 y d4 quedan uno al lado del otro: son Los dos peones del centro, lo que más te va a salir. | casilla e4 (A8, verde); casilla d4 (A8, verde) |
+| estructura 1, paso 15 | Y la regla para tu jugada 3: si un peón ataca tu e4, lo cambias; si es el caballo, lo avanzas; si nadie, adelantas tu peón de d. | casilla e4 (A8, verde) |
+| estructura 1, paso 16 | Una excepción: volvemos a cuando cambiaste en d5. El rival no recupera el peón y saca su caballo, que lo ataca: 3...Cf6. | casilla d5 (A8, verde) |
+| estructura 2, paso 2 | El rival ataca tu peón de e4 con 2...d5. | casilla e4 (A8, verde) |
+| estructura 2, paso 3 | Tomas su peón de d5 con tu peón de e4, 3.exd5: así el que tiene que recuperar un peón es el rival. | flecha e4→d5 (A9, verde) |
+| estructura 2, paso 4 | El rival retoma con la dama, 3...Dxd5: casi siempre es malo sacarla tan pronto, pero aquí ningún caballo tuyo la ataca. | flecha d8→d5 (A9, roja) |
+| estructura 2, paso 5 | Pones tu peón en el centro, 4.d4, y tu peón de c3 lo apoya: si el rival cambia, retomas con un peón. | casilla c3 (A8, verde) |
+| estructura 2, paso 6 | El rival toma tu peón de d4 con su peón de c5: 4...cxd4. | flecha c5→d4 (A9, roja) |
+| estructura 2, paso 7 | Retomas con tu peón de c3, 5.cxd4: tu peón de d4 queda aislado, sin peones tuyos en las columnas c ni e. | flecha c3→d4 (A9, verde) |
+| estructura 2, paso 8 | El rival ya no tiene peones en las columnas c ni d, y c3 queda libre para tu caballo de b1. | casilla b1 (A8, verde) |
+| estructura 2, paso 9 | El rival saca su caballo y ataca tu peón de d4: 5...Cc6. | casilla d4 (A8, verde) |
+| estructura 2, paso 10 | Tu plan: primero el caballo de g1 a f3, que defiende d4: 6.Cf3. | casilla d4 (A8, verde) |
+| estructura 2, paso 11 | Por otro orden llegas a esta misma posición del Cambio Central: ...Cc6 primero, y después d4, ...cxd4, cxd4, ...d5, exd5, ...Dxd5 y Cf3. | casilla d4 (A8, verde) |
+| estructura 2, paso 13 | …la dama del rival toma tu peón de d4: 6...Dxd4. | flecha d5→d4 (A9, roja) |
+| estructura 2, paso 14 | Volvemos atrás. Si sacas tu alfil de f1 antes que tu caballo de g1, la dama del rival también se come un peón. | casilla f1 (A8, verde); casilla g1 (A8, verde) |
+| estructura 2, paso 15 | Se come tu peón de g2 o el de d4. | casilla g2 (A8, verde); casilla d4 (A8, verde) |
+| estructura 2, paso 16 | Volvemos a tu caballo en f3. Su alfil lo clava, 6...Ag4: el caballo tapa a tu dama, y si se mueve, el alfil la ataca. | casilla f3 (A8, verde) |
+| estructura 2, paso 19 | Ahora sí, tu caballo de f3 defiende d4. Después enrocas y no te apresuras a cambiar piezas. | casilla f3 (A8, verde); casilla d4 (A8, verde) |
+| estructura 2, paso 22 | Así queda tu peón de d4: sin peones tuyos en las columnas c ni e. | casilla d4 (A8, verde) |
+| estructura 2, paso 23 | El del rival: bloquear tu peón con una pieza en d5, es decir, ponérsela delante para que no avance, y cambiar piezas. | casilla d5 (A6, roja) |
+| estructura 2, paso 25 | La casilla clave, la más importante aquí, es d5. | casilla d5 (A6, roja) |
+| estructura 3, paso 2 | Su caballo ataca tu peón de e4: 2...Cf6. | casilla e4 (A8, verde) |
+| estructura 3, paso 5 | Pones un peón detrás del de e5, 4.d4: los dos quedan en diagonal y forman una cadena. | casilla e5 (A8, verde) |
+| estructura 3, paso 6 | Tu peón de d4 protege al de e5 y es la base de la cadena, el peón de atrás. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
+| estructura 3, paso 7 | El rival toma tu peón de d4 con su peón de c5: 4...cxd4. | flecha c5→d4 (A9, roja) |
+| estructura 3, paso 8 | Retomas con tu peón de c3, 5.cxd4: tu cadena sigue en pie, y el rival ya no tiene peón en la columna c. | flecha c3→d4 (A9, verde) |
+| estructura 3, paso 9 | El rival ataca la punta de tu cadena, el peón de adelante, e5, con su peón de d: 5...d6. | casilla e5 (A8, verde) |
+| estructura 3, paso 10 | Sacas tu caballo de g1 y defiendes tu peón de e5: 6.Cf3. Sostienes tu cadena con piezas. | casilla e5 (A8, verde) |
+| estructura 3, paso 11 | El rival saca su caballo y ataca también tu peón de e5: 6...Cc6. | casilla e5 (A8, verde) |
+| estructura 3, paso 12 | Sacas tu alfil y atacas al caballo de d5: 7.Ac4. | casilla d5 (A8, roja) |
+| estructura 3, paso 13 | El caballo se aparta y ataca tu alfil de c4: 7...Cb6. | casilla c4 (A8, verde) |
+| estructura 3, paso 14 | Si te atacan una pieza, primero la apartas: 8.Ab5, que además clava a su caballo de c6 contra el rey. | casilla c6 (A8, roja) |
+| estructura 3, paso 17 | Llegas a la misma posición de tu Avance contra la Francesa, con su peón en d5: ahí sigue el plan de ese curso, no el de esta página. | casilla d5 (A8, roja) |
+| estructura 3, paso 18 | Volvemos a la partida de la lección. Si el rival cambia en e5, toma tu peón con su peón de d6: 8...dxe5. | flecha d6→e5 (A9, roja) |
+| estructura 3, paso 19 | Retomas con el caballo, 9.Cxe5: tu peón de d4 se queda solo, sin peones tuyos al lado, y juegas como en El aislado. | flecha f3→e5 (A9, verde); casilla d4 (A8, verde) |
+| estructura 3, paso 22 | Tus peones de d4 y e5 forman la cadena: d4 es su base, y e5, su punta. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
+| estructura 3, paso 23 | Su peón de d6 ataca la punta; tú la sostienes con tus piezas, y después enrocas. | casilla d6 (A8, roja) |
+| estructura 4, paso 2 | El rival saca su caballo de b8 a c6, sin atacar tu peón de e4: 2...Cc6. | casilla e4 (A8, verde) |
+| estructura 4, paso 3 | Si nadie ataca tu e4, juegas 3.d4: pones tu peón de d en el centro, junto al de e4. | casilla e4 (A8, verde) |
+| estructura 4, paso 4 | En más de la mitad de las partidas, contra ...Cc6, ...d6 o ...g6, el rival toma tu peón de d4 con su peón de c5: 3...cxd4. | flecha c5→d4 (A9, roja) |
+| estructura 4, paso 5 | Retomas con tu peón de c3, 4.cxd4: sigues con dos peones en el centro, uno al lado del otro. | flecha c3→d4 (A9, verde) |
+| estructura 4, paso 6 | Si en vez de ...Cc6 el rival juega ...e6, suele cambiar en d4 o atacar tu e4 con ...d5. | casilla d4 (A8, verde); casilla e4 (A8, verde) |
+| estructura 4, paso 7 | Tu plan: primero atiendes lo que ataque tu peón de e4. | casilla e4 (A8, verde) |
+| estructura 4, paso 8 | El rival juega 4...e6: le abre camino a su alfil y prepara ...d5 contra tu peón de e4. | casilla e4 (A8, verde) |
+| estructura 4, paso 9 | Después, el caballo de g1 a f3, que defiende d4: 5.Cf3. | casilla d4 (A8, verde) |
+| estructura 4, paso 10 | Y el de b1 a c3, que ya tiene la casilla libre; luego enrocas. | casilla b1 (A8, verde) |
+| estructura 4, paso 11 | Su caballo sale a f6 y ataca tu peón de e4: 5...Cf6. | casilla e4 (A8, verde) |
+| estructura 4, paso 12 | Si lo ataca un caballo, mira su caballo de dama: ya salió a c6, así que avanzas tu peón de d4 contra él, 6.d5. | casilla c6 (A8, roja) |
+| estructura 4, paso 13 | Salvo con tu alfil en d3 y su peón en e6: ahí tu peón de d5 se pierde. | casilla e6 (A8, roja); casilla d5 (A8, verde) |
+| estructura 4, paso 14 | Volvemos a cuando retomaste con tu peón de c3. Ahora un peón ataca tu e4 desde d5: 4...d5. | casilla e4 (A8, verde) |
+| estructura 4, paso 15 | Si sacas antes el caballo de g1, ese peón se come tu e4. | casilla g1 (A8, verde); casilla e4 (A8, verde) |
+| estructura 4, paso 17 | Aquí no está en e6, así que cambias: tomas su peón de d5 con tu peón de e4, 5.exd5. | flecha e4→d5 (A9, verde) |
+| estructura 4, paso 18 | Volvemos a la posición después de tu segunda jugada. El rival juega 2...d6, sin atacar tu e4, y sigues con 3.d4. | casilla e4 (A8, verde) |
+| estructura 4, paso 19 | El rival cambia: toma tu peón de d4 con su peón de c5, 3...cxd4. | flecha c5→d4 (A9, roja) |
+| estructura 4, paso 20 | Y retomas con tu peón de c3: 4.cxd4. | flecha c3→d4 (A9, verde) |
+| estructura 4, paso 21 | Su caballo sale a f6 y ataca tu peón de e4, 4...Cf6, y su caballo de dama sigue en b8. | casilla e4 (A8, verde); casilla b8 (A8, roja) |
+| estructura 4, paso 22 | Con su peón en d6, avanzar a e5 te cuesta un peón. | casilla d6 (A8, roja) |
+| estructura 4, paso 23 | Si su caballo de dama no ha salido, defiendes e4 con una pieza, 5.Cc3, o Ad3 si c3 está ocupado: no pierdes nada. | casilla e4 (A8, verde) |
+| estructura 4, paso 26 | Tus peones de e4 y d4, uno al lado del otro: son los dos peones del centro, y el rival ya no tiene peón en la columna c. | casilla e4 (A8, verde); casilla d4 (A8, verde) |
 | repaso 1, paso 4 | 5...Cc6 6.Cf3: primero el caballo de g1, que defiende d4. | flecha f3→d4 (A2, verde) |
 | repaso 1, paso 5 | 6...Ag4 7.Ae2 e6 8.Cc3: ahora sí, tu otro caballo ataca a la dama de d5. | flecha c3→d5 (A2, verde) |
 | plan moderna paso a paso, paso 1 | Tu plan: Cc3, tu caballo de b1 ataca a la dama de d5. | flecha c3→d5 (A2, verde) |
