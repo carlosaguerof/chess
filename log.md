@@ -1152,3 +1152,24 @@ Tres subagentes nuevos, uno tras otro, revisaron los textos, las marcas, los pla
 - **Por qué:** es lo que Carlos pidió, con la regla que ya le funcionó en la Caro-Kann. Lo aprendido: `iterations/v5/learning.md` n.º 39 a 46; lo propio de cada curso, en `specs/cursos.md` §2.1 («Lo propio de cada curso»).
 - **Quién:** Carlos lo pidió; el orchestrator ("Air - chess") escribió el prompt; el worker lo hizo, con subagentes de redacción, adversariales, visuales y de corrección.
 - **Dónde:** la rama `fix/estructura-siete-cursos` (sin integrar a `main` ni publicar); `conocimiento/cursos/*.json` (`piezas.estructura`); las listas de marcas `iterations/v4/marcas-por-jugada-*.md` y lo medido en `iterations/v4/comprobaciones-*.md`; las capturas de antes y después en `iterations/v5/capturas/estructura-siete-cursos/`; el reporte, `00_corridas/chess/2026-12-04_REPORTE_estructura-siete-cursos.md`.
+
+## [2026-12-10] cambio | La estructura de los otros siete cursos: lo que pidió la revisión
+
+- **Qué cambió:**
+  - **El plan del Geller** dice "tras ese cambio, contra Cg5, ...Ab7". Ya no se lee también tras 8.Cg5 directo, donde ...Ab7 pierde. Cambió en la lección, en la base y en `eslava.md`.
+  - **Avance contra la Francesa:** la captura al paso vale cada vez que empujas tu peón de b dos casillas, sin el "justo después".
+  - **Avance contra la Caro-Kann y contra la Francesa:** el peón de e4 que acaba de mover ya no lleva borde (v1.4).
+  - **Frases que hablaban de lo que el tablero no muestra:**
+    - la Italiana juega 3...Cf6 cuando lo dice;
+    - la segunda jugada de la Francesa va con su regreso;
+    - la casilla clave de la Alapin y de la Francesa dice qué pieza estaba ahí;
+    - el cierre del Cambio en la Eslava ya no habla de torres que no se ven.
+  - **Otras aperturas de blancas:** "Lo mejor es…" en vez de "El motor prefiere…".
+  - **Pruebas:** salió la que no podía fallar. El paso que quita las piezas ya no puede jugar ni regresar. "La base…" al inicio de una frase cuenta como el término.
+  - **`specs/cursos.md` §2.1:**
+    - ahora dice de 14 a 36 pasos (antes, de 13 a 34);
+    - el nombre de una forma, como "la Pelea del lado de dama", se conserva si se explica la primera vez;
+    - suma los aprendizajes 39, 41 y 42.
+- **Por qué:** la revisión del 2026-12-10 (`00_corridas/chess/2026-12-10_REVISION_estructura-siete-cursos.md`) dijo "entra así", con todo de severidad baja. El orchestrator pidió esta ronda corta en su nota 5.
+- **Quién:** el evaluator y `/code-review high` lo encontraron; el orchestrator lo pidió; el worker lo hizo.
+- **Dónde:** la rama `fix/estructura-siete-cursos`, commits 8dcf859, a98290f, 749482f, 7501071, 778ab60, e8f1f5d y 1238c66. El reporte es `00_corridas/chess/2026-12-10_REPORTE-correcciones_estructura-siete-cursos.md`.
