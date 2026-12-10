@@ -181,16 +181,33 @@ describe('El curso de la Escandinava · el mapa (chess.js)', () => {
   it('El mapa: cada respuesta tiene su nombre, y el paso a paso la muestra en el tablero', () => {
     const p = c.piezas.estructura.paginas[0]!
     expect(p.subtitulo).toBe('El mapa')
-    expect(p.texto[0]).toContain('¿a dónde se fue la dama cuando la atacaste?')
-    for (const [q, n] of [['A a5', 'la clavada'], ['De vuelta a d8', 'la dama en casa'], ['A e5 o a e6, con jaque', 'el jaque'], ['no hay dama que atacar', 'el centro grande']]) expect(p.texto[1], q).toContain(`${q}: ${n}`)
-    expect(p.texto[2]).toContain('d6')
+    // arriba, la pregunta; cada respuesta con su nombre pasó al paso a paso (La estructura, de la partida real a los
+    // peones: Carlos, 2026-12-04, "Aplícalo a los otros 7"; specs/cursos.md §2.1)
+    expect(p.texto.join(' ')).toContain('¿a dónde se fue la dama cuando la atacaste?')
+    const pasos = p.pasoAPaso!.pasos
     const fotos = fotosDePasos(p.pasoAPaso!)
-    const cuando = (texto: string) => new Chess(fotos[p.pasoAPaso!.pasos.findIndex((x) => x.frase.startsWith(texto))]!.fen)
-    expect(cuando('La clavada').get('a5')).toMatchObject({ type: 'q', color: 'b' })
-    expect(cuando('La dama en casa').get('d8')).toMatchObject({ type: 'q', color: 'b' })
-    expect(cuando('El centro grande').get('d5')).toMatchObject({ type: 'n', color: 'b' })
-    expect(cuando('El jaque').get('e5')).toMatchObject({ type: 'q', color: 'b' })
-    expect(cuando('El jaque').inCheck()).toBe(true)
+    const indice = (texto: string) => {
+      const k = pasos.findIndex((x) => x.frase.startsWith(texto))
+      expect(k, texto).toBeGreaterThanOrEqual(0)
+      return k
+    }
+    const cuando = (texto: string) => new Chess(fotos[indice(texto)]!.fen)
+    expect(pasos.some((x) => x.frase.includes('Tres respuestas, cada una con su nombre'))).toBe(true)
+    // las cuatro entradas, en el orden del mapa, y cada una con la dama (o el caballo) donde dice su nombre
+    const entradas = ['La clavada:', 'La dama en casa:', 'El jaque:', 'El centro grande:'].map(indice)
+    expect(entradas).toEqual([...entradas].sort((a, b) => a - b))
+    expect(cuando('La clavada:').get('a5')).toMatchObject({ type: 'q', color: 'b' })
+    expect(pasos[indice('La clavada:')]!.frase).toContain('se va a a5')
+    expect(cuando('La dama en casa:').get('d8')).toMatchObject({ type: 'q', color: 'b' })
+    expect(cuando('El jaque:').get('e5')).toMatchObject({ type: 'q', color: 'b' })
+    expect(cuando('El jaque:').inCheck()).toBe(true)
+    expect(pasos[indice('El jaque:')]!.frase).toContain('o desde e6')
+    // el centro grande: negras saca el caballo y recupera con él en el paso siguiente; no hay dama que atacar
+    expect(cuando('El centro grande:').get('f6')).toMatchObject({ type: 'n', color: 'b' })
+    expect(new Chess(fotos[indice('El centro grande:') + 1]!.fen).get('d5')).toMatchObject({ type: 'n', color: 'b' })
+    expect(pasos.slice(indice('El centro grande:')).some((x) => x.frase.includes('no hay dama que atacar'))).toBe(true)
+    // la dama en d6, fuera del mapa
+    expect(pasos.find((x) => /\bd6\b/.test(x.frase))!.frase).toContain('fuera del mapa')
     expect(c.piezas.estructura.paginas.map((x) => x.subtitulo)).toEqual(['El mapa', CLAVADA, CASA, 'El jaque', GRANDE])
   })
 
@@ -213,8 +230,10 @@ describe('El curso de la Escandinava · el mapa (chess.js)', () => {
     const c6 = tras('e4 d5 exd5 Qxd5 Nc3 Qe6+ Be2 Qc6 Bb5')
     expect(c6.attackers('c6', 'w')).toContain('b5')
     expect(c6.moves({ square: 'c6', verbose: true }).every((m) => m.to === 'b5' || ['d7', 'b5'].includes(m.to))).toBe(true)
+    // y el paso a paso de la página juega eso mismo (hasta el 2026-12-04 lo decía el texto de arriba: "contra ...Ag4, d4")
     const pagina = c.piezas.estructura.paginas.find((p) => p.subtitulo === 'El jaque')!
-    expect(pagina.texto.join(' ')).toContain('contra ...Ag4, d4')
+    const fens = fotosDePasos(pagina.pasoAPaso!).map((f) => f.fen)
+    for (const s of ['e4 d5 exd5 Qxd5 Nc3 Qe5+ Be2 Bg4 d4', 'e4 d5 exd5 Qxd5 Nc3 Qe5+ Be2 Nc6 Nf3', 'e4 d5 exd5 Qxd5 Nc3 Qe6+ Be2 Nc6 d4', 'e4 d5 exd5 Qxd5 Nc3 Qe6+ Be2 Qc6 Bb5']) expect(fens, s).toContain(tras(s).fen())
   })
 
   it('las lecciones del jaque: lo que dicen se ve en el tablero (chess.js)', () => {
@@ -262,47 +281,70 @@ describe('El curso de la Escandinava · el mapa (chess.js)', () => {
   })
 })
 
-describe('El curso de la Escandinava · las excepciones, cada una con su «Ver qué pasaría» (revisión final)', () => {
+describe('El curso de la Escandinava · las excepciones, jugadas en el paso a paso de su página (revisión final; La estructura, 2026-12-04)', () => {
   const pagina = (t: string) => c.piezas.estructura.paginas.find((p) => p.subtitulo === t)!
-  const tras = (jugadas: string[]) => {
+  const tras = (jugadas: string) => {
     const ch = new Chess()
-    for (const s of jugadas) ch.move(s)
+    for (const s of jugadas.split(' ')) ch.move(s)
     return ch
   }
-  const lineaDe = (v: { inicio: string[]; pasos: { jugadas?: string[] }[] }) => [...v.inicio, ...v.pasos.flatMap((p) => (p.jugadas ?? []).map((j) => j.replace(/^\.\.\./, '')))]
+  /**
+   * Las líneas de los «Ver qué pasaría» que traían las páginas (uno por párrafo, cada excepción con el suyo) hasta el
+   * 2026-12-04: desde La estructura de la partida real a los peones (specs/cursos.md §2.1), el paso a paso de la página las
+   * juega, con un regreso a un tablero ya visto ("Volvemos…") y las mismas jugadas. Cada una, desde 1.e4.
+   */
+  const A5 = 'e4 d5 exd5 Qxd5 Nc3 Qa5 d4'
+  const D8 = 'e4 d5 exd5 Qxd5 Nc3 Qd8 d4'
+  const LINEAS: Record<string, Record<string, string>> = {
+    'La clavada': {
+      cc6: `${A5} Nc6 d5 Nd8`,
+      excepcion: `${A5} Nf6 Nf3 Nc6 Bd2 Bg4 h3 Bxf3 Qxf3 O-O-O`,
+      ab5: `${A5} Nf6 Nf3 Bg4 h3 Bxf3 Qxf3 Nc6 Bb5 O-O-O Bxc6 bxc6 Qxc6`,
+    },
+    'La dama en casa': {
+      cc6: `${D8} Nc6 d5 Nb8`,
+      excepcion: `${D8} Nc6 Nf3 Bg4 h3 Bxf3 Qxf3 Nxd4`,
+      otra: `${D8} Nf6 Nf3 c6 Bc4 Bg4 h3 Bxf3 Qxf3 Qxd4`,
+      ab5: `${D8} Nf6 Nf3 Bg4 h3 Bxf3 Qxf3 Nc6 Bb5 Rb8 d5`,
+    },
+    'El jaque': { g5: 'e4 d5 exd5 Qxd5 Nc3 Qe5+ Be2 Qg5 Nf3 Qxg2 Rg1 Qh3 Rg3' },
+  }
+  /** El paso de la página que deja el tablero al final de esa línea. */
+  const pasoAl = (titulo: string, linea: string) => {
+    const pa = pagina(titulo).pasoAPaso!
+    const k = fotosDePasos(pa).findIndex((f) => f.fen === tras(linea).fen())
+    expect(k, `${titulo}: ${linea}`).toBeGreaterThanOrEqual(0)
+    return pa.pasos[k]!
+  }
 
-  it('cada página trae un "ver" por párrafo; cada excepción, el suyo; su línea es legal y la ventana la arma', () => {
-    for (const p of c.piezas.estructura.paginas) {
-      if (!p.ver) continue
-      expect(p.ver, p.subtitulo).toHaveLength(p.texto.length)
-      p.texto.forEach((t, k) => {
-        if (/^(Otra )?[Ee]xcepción/.test(t)) expect(p.ver![k], t).toBeTruthy()
-      })
-      for (const v of p.ver.filter((x) => x !== null)) {
-        // empieza en la posición de la que habla la frase, sin mover nada (specs/cursos.md §2.3, punto 3)
-        expect(v!.pasos[0]!.frase, p.subtitulo).toMatch(/^Esta es la posición después de /)
-        expect(v!.pasos[0]!.jugadas ?? [], p.subtitulo).toEqual([])
-        expect(() => tras(lineaDe(v!)), p.subtitulo).not.toThrow()
-        expect(fotosDePasos({ pasos: v!.pasos }, v!.inicio)).toHaveLength(v!.pasos.length)
-      }
-    }
-    expect(['La clavada', 'La dama en casa', 'El jaque'].map((t) => pagina(t).ver!.filter(Boolean).length)).toEqual([3, 4, 1])
+  it('ninguna página trae «Ver qué pasaría»: el paso a paso juega cada una de sus líneas, y cada excepción empieza con su nombre y un regreso', () => {
+    for (const p of c.piezas.estructura.paginas) expect(p.ver, p.subtitulo).toBeUndefined()
+    for (const [titulo, lineas] of Object.entries(LINEAS)) for (const l of Object.values(lineas)) pasoAl(titulo, l)
+    const excepciones = (t: string) => pagina(t).pasoAPaso!.pasos.filter((x) => /^(Otra )?[Ee]xcepción: volvemos/.test(x.frase))
+    expect(excepciones('La clavada').map((x) => x.reinicio?.length)).toEqual([9])
+    expect(excepciones('La dama en casa').map((x) => x.frase.split(':')[0])).toEqual(['Excepción', 'Otra excepción'])
   })
 
-  it('lo que dicen las ventanas se cumple en el tablero', () => {
+  it('lo que dicen esos pasos se cumple en el tablero', () => {
     // la clavada: tras 8...0-0-0, la torre y el caballo atacan d4 y nadie lo defiende
-    const cl = tras(lineaDe(pagina('La clavada').ver![4]!))
+    const cl = tras(LINEAS['La clavada']!.excepcion!)
     expect(cl.attackers('d4', 'b').sort()).toEqual(['c6', 'd8'])
     expect(cl.attackers('d4', 'w')).toEqual([])
+    expect(pasoAl('La clavada', LINEAS['La clavada']!.excepcion!).frase).toContain('atacan tu peón de d4 dos veces, y ninguna pieza tuya lo defiende')
     // la dama en casa: el caballo de d4 ataca a la dama; tras 8.Dxf3 nadie defiende d4, y la dama de d4 ataca al alfil de c4
-    expect(tras(lineaDe(pagina('La dama en casa').ver![3]!)).attackers('f3', 'b')).toContain('d4')
-    const v4 = pagina('La dama en casa').ver![4]!
-    expect(tras(lineaDe(v4).slice(0, -1)).attackers('d4', 'w')).toEqual([])
-    expect(tras(lineaDe(v4)).attackers('c4', 'b')).toContain('d4')
+    expect(tras(LINEAS['La dama en casa']!.excepcion!).attackers('f3', 'b')).toContain('d4')
+    expect(pasoAl('La dama en casa', LINEAS['La dama en casa']!.excepcion!).frase).toContain('ataca a tu dama')
+    const otra = LINEAS['La dama en casa']!.otra!
+    expect(tras(otra.split(' ').slice(0, -1).join(' ')).attackers('d4', 'w')).toEqual([])
+    expect(pasoAl('La dama en casa', otra.split(' ').slice(0, -1).join(' ')).frase).toContain('ya nadie defiende tu peón de d4')
+    expect(tras(otra).attackers('c4', 'b')).toContain('d4')
+    expect(pasoAl('La dama en casa', otra).frase).toContain('ataca a tu alfil de c4')
     // Ab5 clava: el caballo de c6 no se puede mover (con el peón en d5 atacándolo)
-    expect(tras(lineaDe(pagina('La dama en casa').ver![5]!)).moves({ square: 'c6' })).toEqual([])
+    expect(tras(LINEAS['La dama en casa']!.ab5!).moves({ square: 'c6' })).toEqual([])
+    expect(pasoAl('La dama en casa', LINEAS['La dama en casa']!.ab5!).frase).toContain('no se puede mover sin dejar a su rey en jaque')
     // el jaque: tras 7.Tg3, la torre ataca a la dama de h3
-    expect(tras(lineaDe(pagina('El jaque').ver![2]!)).attackers('h3', 'w')).toContain('g3')
+    expect(tras(LINEAS['El jaque']!.g5!).attackers('h3', 'w')).toContain('g3')
+    expect(pasoAl('El jaque', LINEAS['El jaque']!.g5!).frase).toContain('la vuelves a atacar')
   })
 
   it('las reglas del Repaso y de las lecciones son cortas: la idea en una frase; las excepciones, en la página de su forma', () => {
@@ -347,10 +389,13 @@ describe('El curso de la Escandinava · obligatorio y opcional', () => {
     // las dos, 2 % o más en una banda con 10 partidas o más: la más jugada es de La base; la otra, de las que más te van a salir
     for (const id of ['jaque-e5', 'jaque-e6']) expect(BANDAS.some((b) => FRECUENCIAS.lecciones[id]![b]!.pct! >= 2 && FRECUENCIAS.lecciones[id]![b]!.n >= 10), id).toBe(true)
     expect(max(LECCIONES['jaque-e5']!)).toBeGreaterThan(max(LECCIONES['jaque-e6']!))
-    // la página del jaque y su regla siguen; dice que ya tiene lecciones
+    // la página del jaque y su regla siguen, ahora en su paso a paso (desde el 2026-12-04): juega 4...Ag4 5.d4, y dice que
+    // ya tiene lecciones, con lo que enseña cada una
     const pagina = c.piezas.estructura.paginas.find((p) => p.subtitulo === 'El jaque')!
-    expect(pagina.texto.join(' ')).toContain('contra ...Ag4, d4')
-    expect(pagina.texto.at(-1)).toContain('Sus dos lecciones')
+    const jugadas = fotosDePasos(pagina.pasoAPaso!).flatMap((f) => f.hechas.map((m) => m.san))
+    expect(jugadas.join(' ')).toContain('Bg4 d4')
+    const lecciones = pagina.pasoAPaso!.pasos.find((x) => x.frase.startsWith('Sus dos lecciones'))
+    expect(lecciones?.frase).toContain('con la dama en e5, ...Ag4; con la dama en e6, ...Cc6')
   })
 
   it('la regla de §6 con los datos de este curso da la tabla: por forma, 5 % o más; por lección, 2 % o más', () => {
@@ -461,6 +506,15 @@ describe('El curso de la Escandinava · lo guardado de antes', () => {
 // La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
 describe('La estructura de la Escandinava · cada término se explica la primera vez que sale', () => {
   it('cada término común que usa, y "estructura de peones" en El mapa', () => {
-    cadaTerminoSeExplica(c, {})
+    cadaTerminoSeExplica(
+      c,
+      {
+        'estructura de peones': 'como un peón nunca regresa, esa forma dura y te dice qué plan toca',
+        clavada: 'si se moviera, la dama daría jaque a tu rey',
+        espacio: 'más casillas para tus piezas detrás de tus peones',
+      },
+      // el tiempo ganado, la idea de todo el curso
+      [[/\btiempo\b/, 'a eso se le llama ganar un tiempo']],
+    )
   })
 })

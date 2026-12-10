@@ -89,22 +89,23 @@ test.describe('El curso de la captura contra la Escandinava', () => {
     }
   })
 
-  test('una excepción de La dama en casa abre su «Ver qué pasaría» y juega su línea', async ({ page }) => {
+  test('una excepción de La dama en casa se juega en el paso a paso de su página (sin «Ver qué pasaría» en la página)', async ({ page }) => {
     await page.goto(`${URL_CURSO}/leer/estructura`)
     await page.getByTestId('pagina-siguiente').click()
     await page.getByTestId('pagina-siguiente').click()
     await expect(page.getByTestId('pieza-estructura')).toContainText('La dama en casa')
-    const vers = page.getByTestId('texto-pieza').getByTestId('ver-que-pasa')
-    await expect(vers).toHaveCount(4)
-    await vers.nth(1).click()
+    await expect(page.getByTestId('texto-pieza').getByTestId('ver-que-pasa')).toHaveCount(0)
+    await page.getByTestId('ver-paso-a-paso').click()
     const ventana = page.getByTestId('paso-a-paso')
     await expect(ventana).toBeVisible()
-    // empieza en la posición de la que habla la frase, sin mover nada; después, la jugada que la regla evita
-    await expect(ventana).toHaveAttribute('data-paso', '1')
-    await expect(ventana).toContainText('Esta es la posición después de 5...')
+    const pasos = C.piezas.estructura.paginas[2]!.pasoAPaso!.pasos
+    const k = pasos.findIndex((x) => x.frase.startsWith('Volvemos a la posición después de su Ag4 para ver qué pasa con 6.h3'))
+    expect(k).toBeGreaterThan(0)
+    for (let i = 0; i < k; i++) await page.getByTestId('pap-siguiente').click()
+    await expect(ventana).toHaveAttribute('data-paso', String(k + 1))
+    await expect(ventana).toContainText('para ver qué pasa con')
     await page.getByTestId('pap-siguiente').click()
-    await expect(ventana).toHaveAttribute('data-paso', '2')
-    await expect(ventana).toContainText('le preguntas al alfil')
+    await expect(ventana).toContainText('Su alfil toma tu caballo')
     await page.keyboard.press('Escape')
     await expect(ventana).toBeHidden()
   })

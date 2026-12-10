@@ -138,9 +138,7 @@
     {
      "subtitulo": "El mapa",
      "texto": [
-      "Después de 1.e4 d5 2.exd5, negras quiere recuperar su peón. Casi siempre lo hace con la dama, y tu caballo la ataca: 3.Cc3. De ahí sale la pregunta de este curso: ¿a dónde se fue la dama cuando la atacaste?",
-      "Tres respuestas, cada una con su nombre. A a5: la clavada. De vuelta a d8: la dama en casa. A e5 o a e6, con jaque: el jaque. Y si negras recuperó con el caballo, no hay dama que atacar: el centro grande.",
-      "La dama también puede irse a d6, pero casi no sale en tus partidas: sus dos lecciones son opcionales y quedan fuera del mapa. Lo que une a todo lo de la dama: cada ataque a la dama que no te cuesta nada es un tiempo ganado, y la página de cada entrada dice cuál."
+      "La estructura de peones es la forma que dejan los peones; como un peón nunca regresa, esa forma dura y te dice qué plan toca. Aquí tu plan lo decide otra pregunta: ¿a dónde se fue la dama cuando la atacaste?"
      ],
      "tablero": {
       "jugadas": [
@@ -150,7 +148,9 @@
       ]
      },
      "fuente": [
+      "WB-1e4",
       "WB-1d5",
+      "WB-2exd5",
       "WB-3Cc3",
       "WB-3Da5",
       "WB-3Dd8",
@@ -163,31 +163,70 @@
      "pasoAPaso": {
       "pasos": [
        {
-        "frase": "Después de 1.e4 d5 2.exd5, negras quiere recuperar su peón.",
+        "frase": "Abres con 1.e4 y negras contesta 1...d5: su peón ataca a tu peón de e4.",
         "jugadas": [
          "e4",
-         "d5",
-         "exd5"
+         "d5"
         ]
        },
        {
-        "frase": "Si lo recupera con la dama, 2...Dxd5, tu caballo la ataca: 3.Cc3.",
+        "frase": "Tomas su peón de d5 con tu peón de e4: 2.exd5.",
         "jugadas": [
-         "Qxd5",
+         "exd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "e4",
+          "a": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Ahora negras quiere recuperar su peón, y la pieza con la que lo recupere decide tu plan."
+       },
+       {
+        "frase": "Casi siempre, la dama de negras toma tu peón de d5: 2...Dxd5.",
+        "jugadas": [
+         "Qxd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d8",
+          "a": "d5",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Sacas tu caballo y atacas a la dama: 3.Cc3.",
+        "jugadas": [
          "Nc3"
         ]
        },
        {
-        "frase": "La pregunta de este curso es a dónde se fue la dama."
+        "frase": "La dama tiene que moverse otra vez: tú sacaste una pieza y negras no, y a eso se le llama ganar un tiempo."
        },
        {
-        "frase": "La clavada: 3...Da5.",
+        "frase": "La pregunta de este curso es a dónde se fue la dama cuando la atacaste. Tres respuestas, cada una con su nombre."
+       },
+       {
+        "frase": "La clavada: la dama se va a a5, 3...Da5. Cuando juegues d4, tu caballo de c3 quedará clavado: si se moviera, la dama daría jaque a tu rey.",
         "jugadas": [
          "Qa5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c3",
+          "color": "verde"
+         }
         ]
        },
        {
-        "frase": "La dama en casa: 3...Dd8.",
+        "frase": "La dama en casa: volvemos a la posición después de tu Cc3, y la dama vuelve a d8, 3...Dd8. Está segura, pero negras ya la movió dos veces.",
         "reinicio": [
          "e4",
          "d5",
@@ -200,7 +239,7 @@
         ]
        },
        {
-        "frase": "El jaque: 3...De5+.",
+        "frase": "El jaque: volvemos a la posición después de tu Cc3. La dama da jaque a tu rey desde e5, 3...De5+, o desde e6.",
         "reinicio": [
          "e4",
          "d5",
@@ -213,17 +252,46 @@
         ]
        },
        {
-        "frase": "El centro grande: 2...Cf6 3.d4 Cxd5, el caballo en d5.",
+        "frase": "La dama también puede irse a d6, pero casi no sale en tus partidas: sus dos lecciones son opcionales y quedan fuera del mapa."
+       },
+       {
+        "frase": "En todo lo de la dama, cada ataque a la dama que no te cuesta nada es un tiempo ganado; la página de cada entrada dice cuál."
+       },
+       {
+        "frase": "El centro grande: volvemos a la posición después de tu exd5. Negras no recupera enseguida: saca su caballo, 2...Cf6, que ataca a tu peón de d5.",
         "reinicio": [
          "e4",
          "d5",
          "exd5"
         ],
         "jugadas": [
-         "Nf6",
+         "Nf6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Ocupas el centro con 3.d4, y negras toma tu peón con su caballo: 3...Cxd5.",
+        "jugadas": [
          "d4",
          "Nxd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "f6",
+          "a": "d5",
+          "color": "rojo"
+         }
         ]
+       },
+       {
+        "frase": "Negras recuperó con el caballo: aquí no hay dama que atacar."
        }
       ]
      }
@@ -231,154 +299,7 @@
     {
      "subtitulo": "La clavada",
      "texto": [
-      "La dama de negras está en a5. Cuando juegas d4, tu caballo de c3 queda clavado: si se moviera, la dama daría jaque a tu rey.",
-      "Tu plan: sacas tus piezas y, antes de mover ese caballo, Ad2, que se pone entre el caballo y tu rey. Si su alfil clava tu caballo de f3 desde g4, h3, y si cambia en f3, retomas con la dama.",
-      "El salto Cd5 destapa a tu alfil de d2 contra la dama. Juégalo con tu caballo de f3 ya afuera, tu alfil en c4 apoyándolo y sin un alfil de negras en b4: si ese alfil llega a b4, primero a3.",
-      "Si en su cuarta jugada negras saca ...Cc6, d5 lo echa.",
-      "Excepción: si ya hay un caballo de negras en c6, contra ...Ag4 no lo eches con h3: negras puede cambiar en f3, enrocar largo y atacar tu peón de d4 dos veces. Clava ese caballo con Ab5, y si negras enroca largo, cámbialo en c6. Con tu alfil de c1 en d2, d5 es todavía mejor: el alfil tapa la columna d.",
-      "Si cambia en f3 y después saca su caballo a c6, Ab5 lo clava contra su rey."
-     ],
-     "ver": [
-      null,
-      null,
-      null,
-      {
-       "inicio": [
-        "e4",
-        "d5",
-        "exd5",
-        "Qxd5",
-        "Nc3",
-        "Qa5",
-        "d4",
-        "Nc6"
-       ],
-       "pasos": [
-        {
-         "frase": "Esta es la posición después de 4...Cc6."
-        },
-        {
-         "frase": "5.d5: tu peón ataca al caballo de c6.",
-         "jugadas": [
-          "d5"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "d5",
-           "a": "c6",
-           "color": "verde"
-          }
-         ]
-        },
-        {
-         "frase": "5...Cd8: el caballo vuelve atrás, y tú ganaste espacio.",
-         "jugadas": [
-          "Nd8"
-         ]
-        }
-       ]
-      },
-      {
-       "inicio": [
-        "e4",
-        "d5",
-        "exd5",
-        "Qxd5",
-        "Nc3",
-        "Qa5",
-        "d4",
-        "Nf6",
-        "Nf3",
-        "Nc6",
-        "Bd2",
-        "Bg4"
-       ],
-       "pasos": [
-        {
-         "frase": "Esta es la posición después de 6...Ag4."
-        },
-        {
-         "frase": "7.h3: le preguntas al alfil.",
-         "jugadas": [
-          "h3"
-         ]
-        },
-        {
-         "frase": "7...Axf3 8.Dxf3: negras cambia, y tu caballo ya no defiende d4.",
-         "jugadas": [
-          "Bxf3",
-          "Qxf3"
-         ]
-        },
-        {
-         "frase": "8...0-0-0: su torre y su caballo atacan tu peón de d4, y ninguna pieza tuya lo defiende.",
-         "jugadas": [
-          "O-O-O"
-         ],
-         "marcas": [
-          {
-           "tipo": "A4",
-           "de": "d8",
-           "a": "d4",
-           "color": "rojo"
-          },
-          {
-           "tipo": "A4",
-           "de": "c6",
-           "a": "d4",
-           "color": "rojo"
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "inicio": [
-        "e4",
-        "d5",
-        "exd5",
-        "Qxd5",
-        "Nc3",
-        "Qa5",
-        "d4",
-        "Nf6",
-        "Nf3",
-        "Bg4",
-        "h3",
-        "Bxf3",
-        "Qxf3",
-        "Nc6"
-       ],
-       "pasos": [
-        {
-         "frase": "Esta es la posición después de 7...Cc6."
-        },
-        {
-         "frase": "8.Ab5: tu alfil clava al caballo de c6 contra su rey.",
-         "jugadas": [
-          "Bb5"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "b5",
-           "a": "c6",
-           "color": "verde"
-          }
-         ]
-        },
-        {
-         "frase": "8...0-0-0 9.Axc6 bxc6 10.Dxc6: te comes un peón y abres el lado de su rey.",
-         "jugadas": [
-          "O-O-O",
-          "Bxc6",
-          "bxc6",
-          "Qxc6"
-         ]
-        }
-       ]
-      }
+      "Con la dama de negras en a5 y tu peón en d4, tu caballo de c3 queda clavado: si se moviera, la dama daría jaque a tu rey. Tu plan: sacas tus piezas y, antes de mover ese caballo, Ad2 lo libera."
      ],
      "tablero": {
       "jugadas": [
@@ -392,6 +313,10 @@
       ]
      },
      "fuente": [
+      "WB-1e4",
+      "WB-1d5",
+      "WB-2exd5",
+      "WB-3Cc3",
       "WB-3Da5",
       "WP-ESC",
       "HAR",
@@ -399,11 +324,53 @@
       "AJEDREZ"
      ],
      "pasoAPaso": {
-      "fen": "rnb1kbnr/ppp1pppp/8/q7/3P4/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 4",
-      "ilustrativo": true,
       "pasos": [
        {
-        "frase": "La dama de a5 mira a tu caballo de c3.",
+        "frase": "Las primeras jugadas: 1.e4 d5. Su peón de d5 ataca a tu peón de e4.",
+        "jugadas": [
+         "e4",
+         "d5"
+        ]
+       },
+       {
+        "frase": "Tomas su peón de d5 con tu peón de e4: 2.exd5.",
+        "jugadas": [
+         "exd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "e4",
+          "a": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "La dama de negras retoma en d5: 2...Dxd5.",
+        "jugadas": [
+         "Qxd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d8",
+          "a": "d5",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Sacas tu caballo y atacas a la dama, 3.Cc3: la dama tiene que moverse otra vez, y ganas un tiempo.",
+        "jugadas": [
+         "Nc3"
+        ]
+       },
+       {
+        "frase": "La dama se va a a5, 3...Da5, donde ninguna de tus piezas la ataca, y mira a tu caballo de c3.",
+        "jugadas": [
+         "Qa5"
+        ],
         "marcas": [
          {
           "tipo": "A4",
@@ -414,31 +381,76 @@
         ]
        },
        {
-        "frase": "Detrás del caballo está tu rey: el caballo está clavado."
-       },
-       {
-        "frase": "Ad2 pone tu alfil entre el caballo y tu rey: el caballo queda libre.",
+        "frase": "Ocupas el centro con 4.d4, y tu caballo de c3 queda clavado: detrás está tu rey.",
         "jugadas": [
-         "Bd2"
-        ]
-       },
-       {
-        "frase": "Con tu otro alfil en c4, Ac4, el caballo puede saltar a d5.",
-        "jugadas": [
-         "Bc4"
+         "d4"
         ],
         "marcas": [
          {
-          "tipo": "A3",
-          "de": "c3",
-          "a": "d5",
-          "color": "verde",
-          "punteada": true
+          "tipo": "A8",
+          "en": "c3",
+          "color": "verde"
          }
         ]
        },
        {
-        "frase": "Cd5: tu alfil de d2 queda atacando a la dama de a5.",
+        "frase": "Negras saca su caballo, 4...Cf6, y tú el tuyo de g1, 5.Cf3, que defiende d4 con una pieza más.",
+        "jugadas": [
+         "Nf6",
+         "Nf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Negras saca su alfil, 5...Af5, y tú el tuyo, 6.Ac4: más adelante apoya a tu caballo si salta a d5.",
+        "jugadas": [
+         "Bf5",
+         "Bc4"
+        ]
+       },
+       {
+        "frase": "Negras juega 6...e6, y pones tu alfil entre el caballo y tu rey, 7.Ad2: tu caballo de c3 ya se puede mover.",
+        "jugadas": [
+         "e6",
+         "Bd2"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c3",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Negras juega 7...c6, y ya puedes saltar a d5: tu caballo de f3 está afuera y tu alfil de c4 apoya el salto.",
+        "jugadas": [
+         "c6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "f3",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Ese salto va sin un alfil de negras en b4: si ese alfil llega a b4, primero a3."
+       },
+       {
+        "frase": "Tu caballo salta al centro, 8.Cd5, y destapa a tu alfil de d2 contra la dama de a5.",
         "jugadas": [
          "Nd5"
         ],
@@ -450,6 +462,286 @@
           "color": "verde"
          }
         ]
+       },
+       {
+        "frase": "Si negras toma tu caballo con el peón, pierde la dama; y si la dama lo toma, tu alfil de c4 la toma a ella.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu cuarta jugada. Si negras saca su caballo, 4...Cc6, d5 lo echa.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qa5",
+         "d4"
+        ],
+        "jugadas": [
+         "Nc6"
+        ]
+       },
+       {
+        "frase": "Tu peón lo echa, 5.d5, y el caballo vuelve atrás, 5...Cd8: ganaste espacio, más casillas para tus piezas detrás de tus peones.",
+        "jugadas": [
+         "d5",
+         "Nd8"
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu Cf3. Si su alfil clava tu caballo desde g4, 5...Ag4, le preguntas con 6.h3.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qa5",
+         "d4",
+         "Nf6",
+         "Nf3"
+        ],
+        "jugadas": [
+         "Bg4",
+         "h3"
+        ]
+       },
+       {
+        "frase": "Negras cambia: su alfil toma tu caballo, 6...Axf3.",
+        "jugadas": [
+         "Bxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "g4",
+          "a": "f3",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Retomas con la dama: 7.Dxf3.",
+        "jugadas": [
+         "Qxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d1",
+          "a": "f3",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Si después saca su caballo a c6, 7...Cc6, tu alfil lo clava contra su rey: 8.Ab5.",
+        "jugadas": [
+         "Nc6",
+         "Bb5"
+        ]
+       },
+       {
+        "frase": "Si negras enroca largo, 8...0-0-0, tu alfil toma su caballo: 9.Axc6.",
+        "jugadas": [
+         "O-O-O",
+         "Bxc6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "b5",
+          "a": "c6",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Negras retoma con su peón: 9...bxc6.",
+        "jugadas": [
+         "bxc6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "b7",
+          "a": "c6",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Y tu dama toma ese peón, 10.Dxc6: te comes un peón y abres el lado de su rey.",
+        "jugadas": [
+         "Qxc6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "f3",
+          "a": "c6",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Excepción: volvemos a la posición después de tu Cf3. Negras saca su otro caballo a c6, 5...Cc6, y sacas tu alfil, 6.Ad2.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qa5",
+         "d4",
+         "Nf6",
+         "Nf3"
+        ],
+        "jugadas": [
+         "Nc6",
+         "Bd2"
+        ]
+       },
+       {
+        "frase": "Su alfil clava tu caballo de f3, 6...Ag4. Con un caballo de negras en c6, no lo eches con h3.",
+        "jugadas": [
+         "Bg4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "f3",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "c6",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Mira por qué: si 7.h3, su alfil toma tu caballo, 7...Axf3.",
+        "jugadas": [
+         "h3",
+         "Bxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "g4",
+          "a": "f3",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Retomas con la dama, 8.Dxf3, y tu caballo ya no defiende d4.",
+        "jugadas": [
+         "Qxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d1",
+          "a": "f3",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Negras enroca largo, 8...0-0-0: su torre de d8 y su caballo de c6 atacan tu peón de d4 dos veces, y ninguna pieza tuya lo defiende.",
+        "jugadas": [
+         "O-O-O"
+        ],
+        "marcas": [
+         {
+          "tipo": "A4",
+          "de": "d8",
+          "a": "d4",
+          "color": "rojo"
+         },
+         {
+          "tipo": "A4",
+          "de": "c6",
+          "a": "d4",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de su Ag4. En vez de h3, clava ese caballo con tu alfil: 7.Ab5.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qa5",
+         "d4",
+         "Nf6",
+         "Nf3",
+         "Nc6",
+         "Bd2",
+         "Bg4"
+        ],
+        "jugadas": [
+         "Bb5"
+        ]
+       },
+       {
+        "frase": "Y si negras enroca largo, 7...0-0-0, cámbialo: tu alfil toma su caballo, 8.Axc6.",
+        "jugadas": [
+         "O-O-O",
+         "Bxc6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "b5",
+          "a": "c6",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de su Ag4. Con tu alfil de c1 en d2, como aquí, 7.d5 es todavía mejor: el alfil tapa la columna d.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qa5",
+         "d4",
+         "Nf6",
+         "Nf3",
+         "Nc6",
+         "Bd2",
+         "Bg4"
+        ],
+        "jugadas": [
+         "d5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d2",
+          "color": "verde"
+         }
+        ]
        }
       ]
      }
@@ -457,199 +749,7 @@
     {
      "subtitulo": "La dama en casa",
      "texto": [
-      "La dama de negras volvió a d8. Está segura, pero negras ya la movió dos veces y tú ya sacaste un caballo.",
-      "Tu plan: ocupas el centro con d4, sacas tus piezas y enrocas. Si su alfil clava tu caballo de f3 desde g4, h3, y si cambia en f3, retomas con una pieza, no con un peón.",
-      "Si en su cuarta jugada negras saca ...Cc6, d5 lo echa.",
-      "Excepción: si ya hay un caballo de negras en c6, contra ...Ag4 juegas d5, no h3. Con h3, negras cambia en f3 y su caballo se come tu peón de d4.",
-      "Otra excepción: con su peón en c6, contra ...Ag4 juegas primero Ae3, que defiende tu peón de d4, y después h3. Con h3 antes, negras cambia en f3, tu dama deja d1 y la suya se come d4.",
-      "Si cambia en f3 y después saca su caballo a c6, Ab5 lo clava contra su rey."
-     ],
-     "ver": [
-      null,
-      null,
-      {
-       "inicio": [
-        "e4",
-        "d5",
-        "exd5",
-        "Qxd5",
-        "Nc3",
-        "Qd8",
-        "d4",
-        "Nc6"
-       ],
-       "pasos": [
-        {
-         "frase": "Esta es la posición después de 4...Cc6."
-        },
-        {
-         "frase": "5.d5: tu peón ataca al caballo de c6.",
-         "jugadas": [
-          "d5"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "d5",
-           "a": "c6",
-           "color": "verde"
-          }
-         ]
-        },
-        {
-         "frase": "5...Cb8: el caballo vuelve a su casilla, y tú ganaste espacio.",
-         "jugadas": [
-          "Nb8"
-         ]
-        }
-       ]
-      },
-      {
-       "inicio": [
-        "e4",
-        "d5",
-        "exd5",
-        "Qxd5",
-        "Nc3",
-        "Qd8",
-        "d4",
-        "Nc6",
-        "Nf3",
-        "Bg4"
-       ],
-       "pasos": [
-        {
-         "frase": "Esta es la posición después de 5...Ag4."
-        },
-        {
-         "frase": "6.h3: le preguntas al alfil.",
-         "jugadas": [
-          "h3"
-         ]
-        },
-        {
-         "frase": "6...Axf3 7.Dxf3: negras cambia, y tu caballo ya no defiende d4.",
-         "jugadas": [
-          "Bxf3",
-          "Qxf3"
-         ]
-        },
-        {
-         "frase": "7...Cxd4: su caballo se come tu peón y ataca a tu dama.",
-         "jugadas": [
-          "Nxd4"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "d4",
-           "a": "f3",
-           "color": "verde"
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "inicio": [
-        "e4",
-        "d5",
-        "exd5",
-        "Qxd5",
-        "Nc3",
-        "Qd8",
-        "d4",
-        "Nf6",
-        "Nf3",
-        "c6",
-        "Bc4",
-        "Bg4"
-       ],
-       "pasos": [
-        {
-         "frase": "Esta es la posición después de 6...Ag4."
-        },
-        {
-         "frase": "7.h3: le preguntas al alfil.",
-         "jugadas": [
-          "h3"
-         ]
-        },
-        {
-         "frase": "7...Axf3 8.Dxf3: retomas con la dama, que deja d1. Ya nadie defiende tu peón de d4.",
-         "jugadas": [
-          "Bxf3",
-          "Qxf3"
-         ]
-        },
-        {
-         "frase": "8...Dxd4: su dama se come tu peón y ataca a tu alfil de c4.",
-         "jugadas": [
-          "Qxd4"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "d4",
-           "a": "c4",
-           "color": "verde"
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "inicio": [
-        "e4",
-        "d5",
-        "exd5",
-        "Qxd5",
-        "Nc3",
-        "Qd8",
-        "d4",
-        "Nf6",
-        "Nf3",
-        "Bg4",
-        "h3",
-        "Bxf3",
-        "Qxf3",
-        "Nc6"
-       ],
-       "pasos": [
-        {
-         "frase": "Esta es la posición después de 7...Cc6."
-        },
-        {
-         "frase": "8.Ab5: tu alfil clava al caballo de c6 contra su rey.",
-         "jugadas": [
-          "Bb5"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "b5",
-           "a": "c6",
-           "color": "verde"
-          }
-         ]
-        },
-        {
-         "frase": "8...Tb8 9.d5: tu peón ataca al caballo, que no se puede mover sin dejar a su rey en jaque.",
-         "jugadas": [
-          "Rb8",
-          "d5"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "d5",
-           "a": "c6",
-           "color": "verde"
-          }
-         ]
-        }
-       ]
-      }
+      "La dama de negras volvió a d8: está segura, pero ya se movió dos veces y tú ya sacaste un caballo. Tu plan: ocupas el centro con d4, sacas tus piezas y enrocas."
      ],
      "tablero": {
       "jugadas": [
@@ -662,41 +762,134 @@
       ]
      },
      "fuente": [
+      "WB-1e4",
+      "WB-1d5",
+      "WB-2exd5",
+      "WB-3Cc3",
       "WB-3Dd8",
       "WP-ESC",
+      "HAR",
       "MOTOR",
       "AJEDREZ"
      ],
      "pasoAPaso": {
-      "fen": "rnbqkbnr/ppp1pppp/8/8/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 4",
       "pasos": [
        {
-        "frase": "La dama de negras volvió a d8: ya la movió dos veces, y tú ya sacaste un caballo."
-       },
-       {
-        "frase": "Ocupas el centro, 4.d4, y negras saca su caballo, 4...Cf6.",
+        "frase": "Las primeras jugadas: 1.e4 d5. Su peón de d5 ataca a tu peón de e4.",
         "jugadas": [
-         "d4",
-         "Nf6"
+         "e4",
+         "d5"
         ]
        },
        {
-        "frase": "Sacas tu otro caballo, 5.Cf3, y negras lo clava con su alfil: 5...Ag4.",
+        "frase": "Tomas su peón de d5 con tu peón de e4: 2.exd5.",
         "jugadas": [
-         "Nf3",
+         "exd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "e4",
+          "a": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "La dama de negras retoma en d5: 2...Dxd5.",
+        "jugadas": [
+         "Qxd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d8",
+          "a": "d5",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Sacas tu caballo y atacas a la dama, 3.Cc3: la dama tiene que moverse otra vez, y ganas un tiempo.",
+        "jugadas": [
+         "Nc3"
+        ]
+       },
+       {
+        "frase": "La dama vuelve a su casilla de inicio, 3...Dd8: ahí está segura, pero negras ya la movió dos veces.",
+        "jugadas": [
+         "Qd8"
+        ]
+       },
+       {
+        "frase": "Ocupas el centro con 4.d4: tienes un peón en el centro y un caballo afuera, y negras todavía no saca ninguna pieza.",
+        "jugadas": [
+         "d4"
+        ]
+       },
+       {
+        "frase": "Negras saca su caballo, 4...Cf6, y tú el tuyo de g1, 5.Cf3, que defiende d4 con una pieza más.",
+        "jugadas": [
+         "Nf6",
+         "Nf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Su alfil clava tu caballo de f3, 5...Ag4: si el caballo se moviera, el alfil atacaría a tu dama.",
+        "jugadas": [
          "Bg4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "f3",
+          "color": "verde"
+         }
         ]
        },
        {
-        "frase": "Contra ...Ag4, 6.h3. Si negras cambia, 6...Axf3, retomas con la dama: 7.Dxf3.",
+        "frase": "Le preguntas al alfil con tu peón, 6.h3: si se cambia por tu caballo, te quedas con los dos alfiles; si se retira, pierde tiempo.",
         "jugadas": [
-         "h3",
-         "Bxf3",
-         "Qxf3"
+         "h3"
         ]
        },
        {
-        "frase": "Tu dama queda mirando a b7.",
+        "frase": "Negras cambia: su alfil toma tu caballo de f3, 6...Axf3.",
+        "jugadas": [
+         "Bxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "g4",
+          "a": "f3",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Retomas con una pieza, tu dama, 7.Dxf3, no con un peón: tus peones quedan sanos.",
+        "jugadas": [
+         "Qxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d1",
+          "a": "f3",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Tienes los dos alfiles, y tu dama queda mirando a b7.",
         "marcas": [
          {
           "tipo": "A2",
@@ -705,6 +898,261 @@
           "color": "verde"
          }
         ]
+       },
+       {
+        "frase": "Si su dama se come tu peón de d4, la tuya se come b7.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Y después, la torre de a8.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "a8",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu cuarta jugada. Si negras saca su caballo, 4...Cc6, d5 lo echa.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qd8",
+         "d4"
+        ],
+        "jugadas": [
+         "Nc6"
+        ]
+       },
+       {
+        "frase": "Tu peón lo echa, 5.d5, y el caballo vuelve a su casilla, 5...Cb8: ganaste espacio.",
+        "jugadas": [
+         "d5",
+         "Nb8"
+        ]
+       },
+       {
+        "frase": "Excepción: volvemos a la posición después de su Cc6. Sacas tu caballo, 5.Cf3, y su alfil lo clava: 5...Ag4.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qd8",
+         "d4",
+         "Nc6"
+        ],
+        "jugadas": [
+         "Nf3",
+         "Bg4"
+        ]
+       },
+       {
+        "frase": "Con un caballo de negras en c6, contra Ag4 juegas 6.d5, no h3.",
+        "jugadas": [
+         "d5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c6",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de su Ag4 para ver qué pasa con 6.h3.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qd8",
+         "d4",
+         "Nc6",
+         "Nf3",
+         "Bg4"
+        ],
+        "jugadas": [
+         "h3"
+        ]
+       },
+       {
+        "frase": "Su alfil toma tu caballo, 6...Axf3.",
+        "jugadas": [
+         "Bxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "g4",
+          "a": "f3",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Retomas con la dama, 7.Dxf3, y tu caballo ya no defiende d4.",
+        "jugadas": [
+         "Qxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d1",
+          "a": "f3",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Su caballo toma tu peón de d4 y ataca a tu dama: 7...Cxd4.",
+        "jugadas": [
+         "Nxd4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "c6",
+          "a": "d4",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Otra excepción: volvemos a la posición después de tu Cf3. Negras juega 5...c6, y tú sacas tu alfil, 6.Ac4.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qd8",
+         "d4",
+         "Nf6",
+         "Nf3"
+        ],
+        "jugadas": [
+         "c6",
+         "Bc4"
+        ]
+       },
+       {
+        "frase": "Su alfil clava tu caballo, 6...Ag4. Con su peón en c6, primero juegas Ae3, que defiende tu peón de d4, y después h3.",
+        "jugadas": [
+         "Bg4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c6",
+          "color": "rojo"
+         },
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Con h3 antes, 7.h3, su alfil toma tu caballo: 7...Axf3.",
+        "jugadas": [
+         "h3",
+         "Bxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "g4",
+          "a": "f3",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Retomas con la dama, 8.Dxf3: tu dama deja d1, y ya nadie defiende tu peón de d4.",
+        "jugadas": [
+         "Qxf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d1",
+          "a": "f3",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Su dama toma tu peón de d4 y ataca a tu alfil de c4: 8...Dxd4.",
+        "jugadas": [
+         "Qxd4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d8",
+          "a": "d4",
+          "color": "rojo"
+         },
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu Dxf3. Si negras saca su caballo a c6, 7...Cc6, tu alfil lo clava contra su rey: 8.Ab5.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qd8",
+         "d4",
+         "Nf6",
+         "Nf3",
+         "Bg4",
+         "h3",
+         "Bxf3",
+         "Qxf3"
+        ],
+        "jugadas": [
+         "Nc6",
+         "Bb5"
+        ]
+       },
+       {
+        "frase": "Negras juega 8...Tb8, y tu peón ataca al caballo, 9.d5: no se puede mover sin dejar a su rey en jaque.",
+        "jugadas": [
+         "Rb8",
+         "d5"
+        ]
        }
       ]
      }
@@ -712,83 +1160,7 @@
     {
      "subtitulo": "El jaque",
      "texto": [
-      "La dama de negras da jaque en e5 o en e6. Lo tapas con tu alfil de f1: Ae2.",
-      "Después sigues sacando piezas sin regalar nada. Con la dama en e5, la vuelves a atacar: contra ...Ag4, d4; contra lo demás, Cf3. Con la dama en e6: contra ...Cc6, d4, que amenaza d5 contra la dama y el caballo; contra lo demás, Cf3.",
-      "Si la dama se va a g5 o a g6 y ataca tu peón de g2, Cf3: si se lo come, Tg1 la echa y sacas tus piezas con tiempo.",
-      "Si la dama se va a c6, Ab5 la clava contra su rey y la ganas. Cuando la dama se vaya, mira a dónde fue y sigue el mapa.",
-      "Sus dos lecciones enseñan lo que más se juega: con la dama en e5, 4...Ag4; con la dama en e6, 4...Cc6."
-     ],
-     "ver": [
-      null,
-      null,
-      {
-       "inicio": [
-        "e4",
-        "d5",
-        "exd5",
-        "Qxd5",
-        "Nc3",
-        "Qe5+",
-        "Be2",
-        "Qg5"
-       ],
-       "pasos": [
-        {
-         "frase": "Esta es la posición después de 4...Dg5."
-        },
-        {
-         "frase": "5.Cf3: sacas tu caballo y atacas a la dama, aunque tu peón de g2 quede sin defensa.",
-         "jugadas": [
-          "Nf3"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "f3",
-           "a": "g5",
-           "color": "verde"
-          }
-         ]
-        },
-        {
-         "frase": "5...Dxg2: la dama se come el peón.",
-         "jugadas": [
-          "Qxg2"
-         ]
-        },
-        {
-         "frase": "6.Tg1: tu torre la ataca.",
-         "jugadas": [
-          "Rg1"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "g1",
-           "a": "g2",
-           "color": "verde"
-          }
-         ]
-        },
-        {
-         "frase": "6...Dh3 7.Tg3: la dama huye y la vuelves a atacar. Cada ataque es un tiempo.",
-         "jugadas": [
-          "Qh3",
-          "Rg3"
-         ],
-         "marcas": [
-          {
-           "tipo": "A2",
-           "de": "g3",
-           "a": "h3",
-           "color": "verde"
-          }
-         ]
-        }
-       ]
-      },
-      null,
-      null
+      "La dama de negras da jaque en e5 o en e6, y lo tapas con tu alfil de f1: Ae2. Después sigues sacando piezas sin regalar nada."
      ],
      "tablero": {
       "jugadas": [
@@ -801,6 +1173,9 @@
       ]
      },
      "fuente": [
+      "WB-1e4",
+      "WB-1d5",
+      "WB-2exd5",
       "WB-3Cc3",
       "WP-ESC",
       "MOTOR",
@@ -808,10 +1183,53 @@
       "AJEDREZ"
      ],
      "pasoAPaso": {
-      "fen": "rnb1kbnr/ppp1pppp/8/4q3/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 4",
       "pasos": [
        {
-        "frase": "La dama de negras da jaque a tu rey de e1 desde e5.",
+        "frase": "Las primeras jugadas: 1.e4 d5. Su peón de d5 ataca a tu peón de e4.",
+        "jugadas": [
+         "e4",
+         "d5"
+        ]
+       },
+       {
+        "frase": "Tomas su peón de d5 con tu peón de e4: 2.exd5.",
+        "jugadas": [
+         "exd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "e4",
+          "a": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "La dama de negras retoma en d5: 2...Dxd5.",
+        "jugadas": [
+         "Qxd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d8",
+          "a": "d5",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Sacas tu caballo y atacas a la dama, 3.Cc3: la dama tiene que moverse otra vez, y ganas un tiempo.",
+        "jugadas": [
+         "Nc3"
+        ]
+       },
+       {
+        "frase": "La dama se va a e5 y da jaque a tu rey de e1: 3...De5+.",
+        "jugadas": [
+         "Qe5+"
+        ],
         "marcas": [
          {
           "tipo": "A4",
@@ -822,27 +1240,183 @@
         ]
        },
        {
-        "frase": "Lo tapas con tu alfil: 4.Ae2.",
+        "frase": "Lo tapas con tu alfil de f1, 4.Ae2, y así sacas una pieza: la dama de negras ya se movió dos veces.",
         "jugadas": [
          "Be2"
         ]
        },
        {
-        "frase": "Si negras saca su alfil, 4...Ag4, vuelves a atacar a la dama con el peón: 5.d4.",
+        "frase": "Negras saca su alfil y ataca a tu alfil de e2: 4...Ag4.",
         "jugadas": [
-         "Bg4",
+         "Bg4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A4",
+          "de": "g4",
+          "a": "e2",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Avanzas tu peón al centro y vuelves a atacar a la dama: 5.d4. Ganas otro tiempo.",
+        "jugadas": [
          "d4"
         ]
        },
        {
-        "frase": "Si en cambio saca su caballo, 4...Cc6, la atacas con tu caballo: 5.Cf3.",
+        "frase": "La dama se va a e6, 5...De6: defiende a su alfil de g4 y clava tu alfil de e2 contra tu rey.",
+        "jugadas": [
+         "Qe6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A4",
+          "de": "e6",
+          "a": "g4",
+          "color": "rojo"
+         },
+         {
+          "tipo": "A4",
+          "de": "e6",
+          "a": "e2",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu Ae2. Contra lo demás, como 4...Cc6, atacas a la dama de e5 con tu caballo: 5.Cf3.",
         "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qe5+",
          "Be2"
         ],
         "jugadas": [
          "Nc6",
          "Nf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A2",
+          "de": "f3",
+          "a": "e5",
+          "color": "verde"
+         }
         ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu Ae2. Si la dama se va a g5, 4...Dg5, o a g6, ataca tu peón de g2.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qe5+",
+         "Be2"
+        ],
+        "jugadas": [
+         "Qg5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A4",
+          "de": "g5",
+          "a": "g2",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Sacas tu caballo y atacas a la dama de g5, 5.Cf3, aunque tu peón de g2 quede sin defensa.",
+        "jugadas": [
+         "Nf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A2",
+          "de": "f3",
+          "a": "g5",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "g2",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "La dama toma tu peón de g2: 5...Dxg2.",
+        "jugadas": [
+         "Qxg2"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "g5",
+          "a": "g2",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Tu torre la echa: 6.Tg1.",
+        "jugadas": [
+         "Rg1"
+        ]
+       },
+       {
+        "frase": "La dama huye, 6...Dh3, y la vuelves a atacar, 7.Tg3: sacas tus piezas con tiempo.",
+        "jugadas": [
+         "Qh3",
+         "Rg3"
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu Cc3. Si la dama da jaque desde e6, 3...De6+, también lo tapas: 4.Ae2.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3"
+        ],
+        "jugadas": [
+         "Qe6+",
+         "Be2"
+        ]
+       },
+       {
+        "frase": "Contra 4...Cc6, 5.d4, que amenaza d5 contra la dama y el caballo; contra lo demás, Cf3.",
+        "jugadas": [
+         "Nc6",
+         "d4"
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu Ae2, con la dama en e6. Si se va a c6, 4...Dc6, tu alfil la clava contra su rey, 5.Ab5, y la ganas.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Qxd5",
+         "Nc3",
+         "Qe6+",
+         "Be2"
+        ],
+        "jugadas": [
+         "Qc6",
+         "Bb5"
+        ]
+       },
+       {
+        "frase": "Sus dos lecciones enseñan lo que más se juega: con la dama en e5, ...Ag4; con la dama en e6, ...Cc6."
        },
        {
         "frase": "Cuando la dama se vaya, mira a dónde fue y sigue el mapa."
@@ -853,8 +1427,7 @@
     {
      "subtitulo": "El centro grande",
      "texto": [
-      "Negras recupera el peón con el caballo. Tu peón del centro es d4; después le sumas el de c4, que lo acompaña, y negras ya no tiene peón en la columna d.",
-      "Tu plan: d4 y Cf3; después c4 echa al caballo de d5, y tus peones de c4 y d4 quedan juntos, dominando el centro. Si su alfil sale a f5, primero Ad3 y lo cambias. Negras presiona d4 con sus piezas: mantenlo defendido. Con tu caballo en c3, si un caballo de negras va a c6, d5 lo echa."
+      "Negras recupera su peón con el caballo, y no hay dama que atacar. Tu plan: c4 echa a ese caballo, y tus peones de c4 y d4 quedan juntos, dominando el centro."
      ],
      "tablero": {
       "jugadas": [
@@ -873,28 +1446,277 @@
        "c4",
        "Nb6",
        "Nc3"
-      ],
-      "soloPeones": true
+      ]
      },
      "fuente": [
+      "WB-1e4",
+      "WB-1d5",
+      "WB-2exd5",
       "WP-ESC",
       "WB-2Cf6",
       "MOTOR",
       "AJEDREZ"
      ],
      "pasoAPaso": {
-      "fen": "r2qkb1r/ppp2ppp/1nn1p3/8/2PP2b1/2N2N2/PP2BPPP/R1BQ1RK1 b kq - 2 8",
-      "ilustrativo": true,
-      "soloPeones": true,
       "pasos": [
        {
-        "frase": "Tus peones de c4 y d4 quedan juntos, dominando el centro."
+        "frase": "Las primeras jugadas: 1.e4 d5. Su peón de d5 ataca a tu peón de e4.",
+        "jugadas": [
+         "e4",
+         "d5"
+        ]
+       },
+       {
+        "frase": "Tomas su peón de d5 con tu peón de e4: 2.exd5.",
+        "jugadas": [
+         "exd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "e4",
+          "a": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Negras no recupera enseguida: saca su caballo, 2...Cf6, que ataca a tu peón de d5.",
+        "jugadas": [
+         "Nf6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Ocupas el centro con 3.d4: dejas que negras recupere su peón, y tú te quedas con el centro.",
+        "jugadas": [
+         "d4"
+        ]
+       },
+       {
+        "frase": "Su caballo toma tu peón de d5: 3...Cxd5.",
+        "jugadas": [
+         "Nxd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "f6",
+          "a": "d5",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Sacas tu caballo de g1, 4.Cf3, que defiende d4 con una pieza más.",
+        "jugadas": [
+         "Nf3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Su alfil clava tu caballo de f3, el que defiende d4: 4...Ag4.",
+        "jugadas": [
+         "Bg4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "f3",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Pones tu alfil entre el caballo y tu dama, 5.Ae2: el caballo ya no está clavado.",
+        "jugadas": [
+         "Be2"
+        ]
+       },
+       {
+        "frase": "Negras juega 5...e6, y enrocas corto, 6.0-0: tu rey se pone a salvo.",
+        "jugadas": [
+         "e6",
+         "O-O"
+        ]
+       },
+       {
+        "frase": "Negras saca su otro caballo y presiona tu peón de d4: 6...Cc6.",
+        "jugadas": [
+         "Nc6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A4",
+          "de": "c6",
+          "a": "d4",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Echas al caballo de d5 con un peón, 7.c4: tus peones de c4 y d4 quedan juntos, dominando el centro.",
+        "jugadas": [
+         "c4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d5",
+          "color": "rojo"
+         },
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "El caballo se retira a b6, 7...Cb6, y ataca a tu peón de c4.",
+        "jugadas": [
+         "Nb6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A4",
+          "de": "b6",
+          "a": "c4",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Sacas tu caballo de b1, 8.Cc3: vigila d5 y e4, y tu alfil de e2 sigue defendiendo c4.",
+        "jugadas": [
+         "Nc3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "e2",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu Cf3. Si su alfil sale a f5, 4...Af5, primero pones el tuyo enfrente: 5.Ad3.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Nf6",
+         "d4",
+         "Nxd5",
+         "Nf3"
+        ],
+        "jugadas": [
+         "Bf5",
+         "Bd3"
+        ]
+       },
+       {
+        "frase": "Negras cambia: su alfil toma el tuyo, 5...Axd3.",
+        "jugadas": [
+         "Bxd3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "f5",
+          "a": "d3",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Retomas con la dama, 6.Dxd3, que de paso sale al juego.",
+        "jugadas": [
+         "Qxd3"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "d1",
+          "a": "d3",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu Cc3.",
+        "reinicio": [
+         "e4",
+         "d5",
+         "exd5",
+         "Nf6",
+         "d4",
+         "Nxd5",
+         "Nf3",
+         "Bg4",
+         "Be2",
+         "e6",
+         "O-O",
+         "Nc6",
+         "c4",
+         "Nb6",
+         "Nc3"
+        ]
+       },
+       {
+        "frase": "Quitamos las demás piezas para ver solo los peones.",
+        "soloPeones": true,
+        "ilustrativo": true
+       },
+       {
+        "frase": "Es el centro grande: tus peones de c4 y d4 le quitan casillas a las piezas de negras.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
        },
        {
         "frase": "Negras ya no tiene peón en la columna d."
        },
        {
-        "frase": "Negras presiona d4 con sus piezas: mantenlo defendido."
+        "frase": "Negras presiona d4 con sus piezas: mantenlo defendido.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "verde"
+         }
+        ]
        },
        {
         "frase": "Con tu caballo en c3, si un caballo de negras está en c6, d5 lo echa y ganas espacio.",
@@ -1065,7 +1887,7 @@
      ],
      "texto": [
       "La pregunta: ¿a dónde se fue la dama cuando la atacaste? Si negras recuperó con el caballo, es el centro grande. La respuesta te dice qué plan toca.",
-      "Tres reglas: 1) Saca tus piezas; si una puede atacar a la dama sin costarte nada, mejor: cada ataque es un tiempo. 2) Con la dama en a5, Ad2 antes de mover tu caballo de c3. 3) Con la dama en a5 o en d8, si su alfil clava tu caballo de f3 desde g4, h3. Las excepciones de las reglas 2 y 3, cada una con su «Ver qué pasaría», están en las páginas de la clavada y de la dama en casa."
+      "Tres reglas: 1) Saca tus piezas; si una puede atacar a la dama sin costarte nada, mejor: cada ataque es un tiempo. 2) Con la dama en a5, Ad2 antes de mover tu caballo de c3. 3) Con la dama en a5 o en d8, si su alfil clava tu caballo de f3 desde g4, h3. Las excepciones de las reglas 2 y 3 están en el paso a paso de las páginas de la clavada y de la dama en casa."
      ],
      "fuente": [
       "WB-3Cc3",
