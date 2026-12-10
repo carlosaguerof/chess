@@ -204,18 +204,33 @@ describe('Los cursos del Avance · las lecciones y su mapa', () => {
   })
 
   it('la página de cada forma: sus peones son los de la forma (chess.js)', () => {
-    for (const c of [CK, FR]) {
-      const pagina = (t: string) => c.piezas.estructura.paginas.find((p) => p.subtitulo === t)
-      const entera = new Chess(pagina('La cadena entera')!.tablero!.fen!)
-      expect(peones(entera, 'w')).toEqual(expect.arrayContaining(['c3', 'd4', 'e5']))
-      expect(peones(entera, 'b')).toEqual(expect.arrayContaining(['c5', 'd5', 'e6']))
-      const sola = new Chess(pagina('La base sola')!.tablero!.fen!)
-      expect(peones(sola, 'w').some((s) => s[0] === 'c') || peones(sola, 'b').some((s) => s[0] === 'c')).toBe(false)
-      expect(peones(sola, 'w')).toEqual(expect.arrayContaining(['d4', 'e5']))
+    // el tablero de arriba es la posición real de la lección, con todas las piezas (La estructura, de la partida real a los
+    // peones, 2026-12-04): se miden los peones en esa posición, y en el paso a paso, después de quitar las demás piezas
+    const tablero = (t: string, c: DatosCurso) => {
+      const p = c.piezas.estructura.paginas.find((x) => x.subtitulo === t)!
+      return posicion(p.tablero!.jugadas!, p.tablero!.jugadas!.length)
     }
-    const cerrada = new Chess(FR.piezas.estructura.paginas.find((p) => p.subtitulo === 'La cadena cerrada')!.tablero!.fen!)
-    expect(cerrada.get('c4')).toMatchObject({ type: 'p', color: 'b' })
-    expect(cerrada.attackers('d4', 'b')).toEqual([])
+    const enPaso = (t: string, c: DatosCurso, inicio: string) => {
+      const pa = c.piezas.estructura.paginas.find((x) => x.subtitulo === t)!.pasoAPaso!
+      const i = pa.pasos.findIndex((p) => p.frase.startsWith(inicio))
+      expect(i, `${c.id} ${t}: «${inicio}…»`).toBeGreaterThanOrEqual(0)
+      return new Chess(fotosDePasos(pa)[i]!.fen)
+    }
+    for (const c of [CK, FR]) {
+      for (const entera of [tablero('La cadena entera', c), enPaso('La cadena entera', c, 'Tu cadena: d4 y e5')]) {
+        expect(peones(entera, 'w')).toEqual(expect.arrayContaining(['c3', 'd4', 'e5']))
+        expect(peones(entera, 'b')).toEqual(expect.arrayContaining(['c5', 'd5', 'e6']))
+      }
+      for (const sola of [tablero('La base sola', c), enPaso('La base sola', c, 'Tus peones del centro: d4 y e5')]) {
+        expect(peones(sola, 'w').some((s) => s[0] === 'c') || peones(sola, 'b').some((s) => s[0] === 'c')).toBe(false)
+        expect(peones(sola, 'w')).toEqual(expect.arrayContaining(['d4', 'e5']))
+      }
+    }
+    // con todas las piezas, "ningún peón de negras ataca d4": se cuentan solo los peones (la dama y el caballo sí lo atacan)
+    for (const cerrada of [tablero('La cadena cerrada', FR), enPaso('La cadena cerrada', FR, 'Tu cadena: d4 y e5')]) {
+      expect(cerrada.get('c4')).toMatchObject({ type: 'p', color: 'b' })
+      expect(cerrada.attackers('d4', 'b').filter((s) => cerrada.get(s)?.type === 'p')).toEqual([])
+    }
     expect(CK.piezas.estructura.paginas.map((p) => p.subtitulo)).toEqual(['El mapa', 'La cadena entera', 'La base sola'])
     expect(FR.piezas.estructura.paginas.map((p) => p.subtitulo)).toEqual(['El mapa', 'La cadena entera', 'La base sola', 'La cadena cerrada'])
   })
@@ -324,7 +339,13 @@ describe('Los cursos del Avance · lo guardado, el Repaso y Refuerza', () => {
 // La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
 describe('La estructura de el Avance contra la Caro-Kann · cada término se explica la primera vez que sale', () => {
   it('cada término común que usa, y "estructura de peones" en El mapa', () => {
-    cadaTerminoSeExplica(CK, {})
+    cadaTerminoSeExplica(CK, {
+      'estructura de peones': 'La estructura de peones es la forma que dejan tus peones y los del rival; como un peón nunca regresa, esa forma dura y te dice qué plan toca',
+      cadena: 'tus peones de d4 y e5 quedan en diagonal, y d4 protege a e5, como en una cadena',
+      base: 'El peón de atrás, d4, es la base de tu cadena: ningún peón lo protege',
+      clavada: 'clava tu caballo de f3 contra tu dama: si el caballo se mueve, el alfil se come la dama',
+      'casilla clave': 'La casilla clave, la más importante aquí, es f5',
+    })
   })
 })
 
@@ -333,6 +354,16 @@ describe('La estructura de el Avance contra la Caro-Kann · cada término se exp
 // La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
 describe('La estructura de el Avance contra la Francesa · cada término se explica la primera vez que sale', () => {
   it('cada término común que usa, y "estructura de peones" en El mapa', () => {
-    cadaTerminoSeExplica(FR, {})
+    // "cadena" quiere decir lo mismo en los dos cursos: peones en diagonal, donde el de atrás protege al de adelante (también
+    // los de negras en la cadena cerrada: c4, d5 y e6)
+    cadaTerminoSeExplica(FR, {
+      'estructura de peones': 'La estructura de peones es la forma que dejan tus peones y los del rival; como un peón nunca regresa, esa forma dura y te dice qué plan toca',
+      cadena: 'tus peones de d4 y e5 quedan en diagonal, y d4 protege a e5, como en una cadena',
+      base: 'El peón de atrás, d4, es la base de tu cadena: ningún peón lo protege',
+      'casilla clave': 'La casilla clave, la más importante aquí, es f5',
+      cabeza: 'la cabeza de tu cadena, e5, el peón de adelante',
+      'al paso': 'lo captura al paso: su peón de c4 toma tu peón de b4 como si solo hubiera avanzado una casilla',
+      'lado de rey': 'al lado de rey, las columnas de la e a la h',
+    })
   })
 })
