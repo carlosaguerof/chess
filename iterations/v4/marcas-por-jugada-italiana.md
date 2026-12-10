@@ -123,8 +123,8 @@
 | estructura 1, paso 15 | El Centro abierto: volvemos a la posición de la pregunta. Negras juega 3...h6, y atacas su peón de e5: 4.d4. | casilla e5 (A8, roja) |
 | estructura 1, paso 16 | Negras toma tu peón de d4 con su peón de e5: 4...exd4. | flecha e5→d4 (A9, roja) |
 | estructura 1, paso 17 | Retomas con tu caballo, 5.Cxd4: es el Centro abierto, ya sin peón de negras en e5 ni tuyo en d4. | flecha f3→d4 (A9, verde) |
-| estructura 1, paso 21 | Después: si el caballo de negras ya está en f6, atacando tu peón de e4, juegas d3 y preparas d4. | casilla e4 (A8, verde) |
-| estructura 1, paso 22 | Si negras juega pasivo, sin atacar e4, con ...d6, ...h6 o ...Ae7, juegas d4 de inmediato. | casilla e4 (A8, verde) |
+| estructura 1, paso 21 | Después: si negras saca su caballo, 3...Cf6, que ataca tu peón de e4, juegas d3 y preparas d4. | casilla e4 (A8, verde) |
+| estructura 1, paso 22 | Volvemos a la posición de la pregunta. Si negras juega pasivo, sin atacar e4, con ...d6, ...h6 o ...Ae7, juegas d4 de inmediato. | casilla e4 (A8, verde) |
 | estructura 2, paso 2 | Sacas tu alfil, 3.Ac4, y negras saca su otro caballo, 3...Cf6, contra tu peón de e4. | casilla e4 (A8, verde) |
 | estructura 2, paso 3 | Defiendes e4 con otro peón, 4.d3, y negras saca su alfil, 4...Ac5, que apunta a f2. | casilla e4 (A8, verde); flecha c5→f2 (A4, roja) |
 | estructura 2, paso 5 | Negras sostiene su peón de e5: 5...d6. | casilla e5 (A8, roja) |

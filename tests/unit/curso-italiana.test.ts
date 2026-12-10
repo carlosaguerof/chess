@@ -154,7 +154,7 @@ describe('La Italiana por estructuras · el curso', () => {
     for (const s of troncoDelCurso(c)) pregunta.move(s)
     expect(fotos[k]!.fen).toBe(pregunta.fen())
     const regla = mapa.pasoAPaso!.pasos.slice(k).map((p) => p.frase).join(' ')
-    expect(regla).toMatch(/caballo de negras ya está en f6.*juegas d3/)
+    expect(regla).toMatch(/saca su caballo, 3...Cf6, que ataca tu peón de e4, juegas d3/)
     expect(regla).toMatch(/pasivo.*juegas d4 de inmediato/)
   })
 

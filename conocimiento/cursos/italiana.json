@@ -433,7 +433,10 @@
                 "frase": "Primero mira si atacan una pieza tuya: si la atacan, la salvas, y la forma espera."
               },
               {
-                "frase": "Después: si el caballo de negras ya está en f6, atacando tu peón de e4, juegas d3 y preparas d4.",
+                "frase": "Después: si negras saca su caballo, 3...Cf6, que ataca tu peón de e4, juegas d3 y preparas d4.",
+                "jugadas": [
+                  "Nf6"
+                ],
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -443,7 +446,14 @@
                 ]
               },
               {
-                "frase": "Si negras juega pasivo, sin atacar e4, con ...d6, ...h6 o ...Ae7, juegas d4 de inmediato.",
+                "frase": "Volvemos a la posición de la pregunta. Si negras juega pasivo, sin atacar e4, con ...d6, ...h6 o ...Ae7, juegas d4 de inmediato.",
+                "reinicio": [
+                  "e4",
+                  "e5",
+                  "Nf3",
+                  "Nc6",
+                  "Bc4"
+                ],
                 "marcas": [
                   {
                     "tipo": "A8",
