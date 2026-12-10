@@ -1241,3 +1241,29 @@ Tres subagentes nuevos, uno tras otro, revisaron los textos, las marcas, los pla
 - **Por qué:** la revisión del 2026-12-10 (`00_corridas/chess/2026-12-10_REVISION_estructura-siete-cursos.md`) dijo "entra así", con todo de severidad baja. El orchestrator pidió esta ronda corta en su nota 5.
 - **Quién:** el evaluator y `/code-review high` lo encontraron; el orchestrator lo pidió; el worker lo hizo.
 - **Dónde:** la rama `fix/estructura-siete-cursos`, commits 8dcf859, a98290f, 749482f, 7501071, 778ab60, e8f1f5d y 1238c66. El reporte es `00_corridas/chess/2026-12-10_REPORTE-correcciones_estructura-siete-cursos.md`.
+
+## [2026-12-10] corrida | Publicada la ventana del 9 de diciembre: Inicio E, el Repaso sin la guía, los detalles de los comentarios y La estructura de los siete cursos
+
+- **Qué:** cuatro ramas, ya revisadas, integradas con `--no-ff` en `integrar/ventana-2026-12-09`, en este orden: `feat/inicio-e` (`758ae24`, merge `54c9e50`), `fix/sin-referencias-guia` (`042b869`, merge `cb5e4f2`), `fix/comentarios-detalles` (`afd4fac`, merge `2aa7291`) y `fix/estructura-siete-cursos` (`40a9fee`, merge `364faef`). `main` avanzó de `f04d46c` a `364faef` sin `--force`, y `364faef` se publicó con `npm run publicar` en `gh-pages` `0ed1f82` (encima de `a06f778`), desde un clon nuevo y sin `VITE_PUBLIC_POSTHOG_*` en la terminal. Las revisiones: `00_corridas/chess/2026-12-09_REVISION_inicio-opcion-e.md`, `…_REVISION-2_inicio-opcion-e.md`, `2026-12-09_REVISION_sin-referencias-a-la-guia.md`, `2026-12-09_REVISION_comentarios-detalles.md` y `2026-12-10_REVISION_estructura-siete-cursos.md`.
+- **Los choques:**
+  - `log.md` y `iterations/v5/feedback.md`: se quedaron las entradas de las dos ramas, en orden de fecha; ningún renglón de ninguna se perdió (comparado con `git diff` contra cada lado).
+  - `iterations/v5/learning.md`: todos los aprendizajes, renumerados en el orden de integración (tabla abajo), con sus citas corregidas en `log.md`, `specs/cursos.md`, `specs/analitica.md` y `AGENTS.md`.
+  - `conocimiento/cursos/escandinava.json`, el renglón del Repaso sobre las excepciones de las reglas 2 y 3: el texto de `fix/estructura-siete-cursos` ("…están en el paso a paso de las páginas de la clavada y de la dama en casa.") con el formato de `fix/sin-referencias-guia` (títulos y lista numerada). Fue el único curso donde las dos ramas tocaron la misma pieza: en los demás, La estructura es la de la rama 4 y el Repaso y La idea los de la rama 2, tal cual.
+  - `iterations/v4/marcas-por-jugada-italiana.md`: rehecha con `scripts/listas-generadas.sh`; las demás listas salieron iguales. `npm run base` dejó `conocimiento/base.json` igual.
+  - No hubo que arreglar nada por la mezcla.
+- **La renumeración de `iterations/v5/learning.md`:**
+
+  | Rama | Antes | Ahora |
+  |---|---|---|
+  | `feat/inicio-e` | 39 a 44 | 39 a 44 |
+  | `fix/sin-referencias-guia` | 39 a 45 | 45 a 51 |
+  | `fix/comentarios-detalles` | 42 a 48 | 52 a 58 |
+  | `fix/estructura-siete-cursos` | 39 a 46 | 59 a 66 |
+
+- **En la Air, sobre la mezcla:** `npm test` 97 de 97 archivos (1364 pasan, 267 se saltan); `npm run build` sin error; Playwright en Chromium, 312 pasan, 36 se saltan, 0 fallan (13 min). Las capturas viejas que la suite rehízo se regresaron con `git restore`.
+- **La corrida final, en GitHub:** [`48499143369`](https://github.com/carlosaguerof/chess/actions/runs/48499143369), sobre `364faef` (en su registro, paso "Baja la rama"), 37 min: `npm test` 97 de 97 archivos (1364 pasan, 267 se saltan); `npm run e2e`, los dos perfiles (iPhone en WebKit `webkit-2370`, escritorio en Chromium `chromium-1248`): **656 pasan, 40 se saltan, 0 fallan**.
+- **Comprobación de lo publicado:** `curl -sI https://carlosaguerof.github.io/chess/` da 200 y `motor/stockfish-19-lite-single.wasm` sale como `application/wasm`. La página sirve `assets/index-BSygorF-.js`, idéntico byte a byte al del build (SHA-256 `2659c8a3dadd628a…`). El bundle trae "Seguir aprendiendo", "Ideas que se confunden", "Quitamos las demás piezas para ver solo los peones." y "Enviar un comentario"; la llave del proyecto `chess` una vez y ninguna otra llave `phc_`; y no trae "Lo que tu guía decía distinto".
+- **Las pruebas contra la página publicada:** [`48504985570`](https://github.com/carlosaguerof/chess/actions/runs/48504985570), con las pruebas de `364faef`, 8 min: **31 pasan, 1 se salta, 0 fallan**, con el iPhone en WebKit; `tests/publicado/sin-posthog.spec.ts` pasó en los dos perfiles. No hubo que corregir ninguna prueba de `tests/publicado/`. Nadie abrió la página publicada en un navegador.
+- **Por qué esta entrada va aparte:** los números de las corridas y el `gh-pages` se conocen después de publicar, y las entradas de la bitácora no se reescriben.
+- **Quién:** Carlos pidió lo que se publica: "Sí me funcionó. Aplícalo a los otros 7." (La estructura); "Escojo opción E" (Inicio); "Mi guía inicial no tiene que estar referenciada aquí" y "todo ese texto está muy «sucio»" (el Repaso del curso); y los detalles de "Enviar un comentario" (2026-12-05). Para este repo dijo el 2026-11-25 "no te detengas hasta terminar todo lo pendiente" ("todo es reversible"), y el 2026-12-05, sobre la ventana: "Lo demás sí que espere a la ventana acordada". El 2026-12-09 a las 22:02 el orchestrator le escribió "Cuando entregue cada sesión, la reviso, la corrijo y la publico", y Carlos no pidió detenerse. El orchestrator ("Air - chess") lo tomó como su "sí" y escribió la corrida; la sesión que publica la ejecutó.
+- **Dónde:** `main` `364faef`; `gh-pages` `0ed1f82`; el instructivo, `00_corridas/chess/2026-12-10_PROMPT_integrar-ventana-1.md`; el reporte, `00_corridas/chess/2026-12-10_REPORTE_integrar-ventana-1.md`.
