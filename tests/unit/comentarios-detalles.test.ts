@@ -153,9 +153,19 @@ describe('2. la espera del candado entre pestañas tiene tope', () => {
     expect(estado().aviso).toMatchObject({ resultado: 'pendiente' })
   })
 
-  it('un reintento de fondo de otra pestaña (15 s a lo más) no hace rendirse a la caja', async () => {
-    const { ESPERA_CANDADO } = await import('../../src/comentarios/pendientes.ts')
-    expect(ESPERA_CANDADO).toBeGreaterThan(15_000)
+  it('el peor reintento de fondo de otra pestaña (un 413 y su segundo intento: 2 × 15 s) no hace rendirse a la caja', async () => {
+    vi.useFakeTimers()
+    const soltarOtra = candadoTomadoPorOtra()
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{}', { status: 200 }))))
+    vi.resetModules()
+    const p: Pendientes = await import('../../src/comentarios/pendientes.ts')
+    const e = { ...evento('detrás de un reintento lento'), copia: 1 }
+    const r = p.enviarComentario(C, e)
+    // la otra pestaña tiene el candado lo que duran sus dos intentos, y lo suelta
+    await vi.advanceTimersByTimeAsync(2 * p.ESPERA_FONDO)
+    await soltarOtra()
+    await vi.advanceTimersByTimeAsync(10)
+    expect(await r).toBe('enviado')
   })
 })
 
@@ -193,6 +203,15 @@ describe('8. el tope de la cola se cumple de verdad', () => {
     expect(p.guardarPendiente(lista.at(-1)!)).toBe(true)
     expect(localStorage.getItem(p.CLAVE_PENDIENTES)!.length).toBeGreaterThan(p.MAX_GUARDADO)
     expect(p.leerPendientes().map((x) => x.properties.texto)).toEqual(lista.map((x) => x.properties.texto))
+  })
+
+  it('a uno que ya solo trae lo esencial no se le marca como recortado: no se le quitó nada', async () => {
+    vi.resetModules()
+    const p: Pendientes = await import('../../src/comentarios/pendientes.ts')
+    const lista = Array.from({ length: 600 }, (_, i) => evento(`${i} ` + 't'.repeat(495)))
+    localStorage.setItem(p.CLAVE_PENDIENTES, JSON.stringify(lista.slice(0, -1)))
+    expect(p.guardarPendiente(lista.at(-1)!)).toBe(true)
+    expect(p.leerPendientes().filter((x) => x.properties.datos_estado)).toEqual([])
   })
 })
 

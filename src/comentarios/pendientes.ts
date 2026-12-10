@@ -81,12 +81,17 @@ export const ESPERA_ENVIO = 60_000
 /** Esta pestaña. */
 const PESTANA = idNuevo()
 
+/** Lo más que un reintento de fondo espera a PostHog en cada intento (ms). */
+export const ESPERA_FONDO = 15_000
+
 /**
- * Lo más que la caja espera su turno en el candado entre pestañas (ms). Más que un reintento de fondo de otra pestaña
- * (15 s): ese no la hace rendirse. Si otra pestaña lo tiene más tiempo (dormida a medio envío), la caja se rinde: el
- * comentario queda guardado como pendiente y el aviso termina (detalles de la tercera revisión, 2026-12-09).
+ * Lo más que la caja espera su turno en el candado entre pestañas (ms). Más que el peor reintento de fondo de otra
+ * pestaña (dos intentos de 15 s, si el primero fue un 413, y un margen): ese no la hace rendirse. Si otra pestaña lo
+ * tiene más tiempo (dormida a medio envío, o mandando su propia caja con PostHog muy lento), la caja se rinde: el
+ * comentario queda guardado como pendiente, sale después, y el aviso termina (detalles de la tercera revisión,
+ * 2026-12-09).
  */
-export const ESPERA_CANDADO = 30_000
+export const ESPERA_CANDADO = 2 * ESPERA_FONDO + 10_000
 
 /** No le tocó el candado entre pestañas a tiempo (`ESPERA_CANDADO`). */
 export class CandadoOcupado extends Error {
@@ -264,8 +269,10 @@ function escribir(lista: EventoComentario[]): boolean {
   let largo = t.length
   for (let i = 0; i < l.length && largo > MAX_GUARDADO; i++) {
     const r = recortado(l[i]!)
-    if (r === l[i]) continue
-    largo += JSON.stringify(r).length - JSON.stringify(l[i]).length
+    // si ya solo traía lo esencial, recortarlo no ahorra nada: se queda como estaba (y no se marca)
+    const ahorro = JSON.stringify(l[i]).length - JSON.stringify(r).length
+    if (r === l[i] || ahorro <= 0) continue
+    largo -= ahorro
     l = l.map((e, j) => (j === i ? r : e))
   }
   if (largo !== t.length) t = JSON.stringify(l)
@@ -371,7 +378,7 @@ let enCurso: Promise<void> | null = null
 let otraVuelta = false
 
 /** Manda los que estén guardados, uno por uno, cada uno con el candado entre pestañas. Nunca lanza. */
-export function enviarPendientes(c: ConfigPosthog | null, ms = 15_000): Promise<void> {
+export function enviarPendientes(c: ConfigPosthog | null, ms = ESPERA_FONDO): Promise<void> {
   if (!c) return Promise.resolve()
   if (enCurso) {
     otraVuelta = true
