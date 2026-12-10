@@ -36,3 +36,13 @@ Y para que no esperara la ventana de trabajo de la semana:
 > Ya avanza con eso de posthog y poderte dejar comentarios. Lo demás sí que espere a la ventana acordada
 
 Quedó como "Enviar un comentario" (`specs/ux.md`) y la analítica con PostHog (`specs/analitica.md`).
+
+## 2026-12-04 — La estructura de los otros siete cursos: "Aplícalo a los otros 7"
+
+En la sesión "Air - chess", cuando el orchestrator le recordó los cambios de La estructura de la Caro-Kann (publicada el 2026-11-28) y le preguntó si se aplicaban a los otros siete cursos:
+
+> Sí me funcionó. Aplícalo a los otros 7.
+
+No contestó una por una las preguntas de la prueba en su iPhone (`00_corridas/chess/2026-11-28_REPORTE_estructura-caro-kann.md`, "Para el iPhone de Carlos", y la tarea de Todoist). **Lectura del orchestrator, no palabras de Carlos:** las tomó como (A) en todas, que es dejar todo como en la Caro-Kann: se entiende por qué falta un peón de cada lado; el largo del paso a paso está bien; las marcas ayudan; queda claro qué es una estructura de peones; el cuadro de la pieza nombrada va **solo con el borde**; y las letras y números del tablero chico siguen **encima de las piezas**.
+
+Quedó en `specs/cursos.md` §2.1 ("La estructura, de la partida real a los peones", ahora para los ocho cursos).
