@@ -46,8 +46,12 @@ test.describe('el Repaso del curso, en bloques', () => {
     await expect(listas.nth(0).locator('li strong').first()).toHaveText('Cadena:')
     await expect(listas.nth(1)).toHaveJSProperty('tagName', 'OL')
     await expect(listas.nth(1).locator('li')).toHaveCount(3)
-    // y las jugadas, en la notación de Ajustes (figuras, de entrada)
-    await expect(listas.nth(1).locator('li').nth(0)).toContainText('♗')
+    // la página 2: «Ideas que se confunden», una lista con el tema destacado y las jugadas en la notación de Ajustes
+    await page.getByTestId('pagina-siguiente').click()
+    await expect(page.locator('.subtitulo-pieza')).toHaveText('Ideas que se confunden')
+    const ideas = texto.getByTestId('lista-pieza').locator('li')
+    await expect(ideas).toHaveCount(5)
+    await expect(ideas.nth(2).locator('strong')).toHaveText('3.♘c3, en la Clásica,')
   })
 
   test('un texto de antes, sin marcas, se ve igual: un párrafo por renglón', async ({ page }) => {
