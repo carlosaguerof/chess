@@ -336,3 +336,7 @@ Las afirmaciones nuevas de `piezas.estructura` y de dónde sale cada una. Solo u
 | S-ten-3e3 | La Tensión: «Contra 3.e3 también sirve: tu alfil sale de una vez, 3...Af5» | `G-3e3` (arriba) | +0.18 Bf5, la mejor | Se sostiene |
 | S-pe-geller | La Pelea: la Geller, 5.e4 b5 6.e5 Cd5 7.a4, «primero juegas 7...e6» | `E-ge-7` (arriba), la lección `geller` | −0.31 e6, la mejor | Se sostiene |
 | S-ch-b5 | La Checa (antes, con solo peones, decía que axb5 «se queda con tu peón»: falso, tu peón de c6 retoma): ahora con las piezas, 5...b5 6.axb5 cxb5 7.Cxb5, «perdiste un peón, y tu peón de c4 sigue solo» | `E-err2-a` a `E-err2-d` (arriba), el error `b5-tras-a4` | +1.68 axb5 cxb5 Nxb5 · tras 7.Cxb5: +1.46 | Se sostiene |
+
+### El plan del Geller: «tras ese cambio» (2026-12-10, la revisión de la corrida `estructura-siete-cursos`)
+
+"Después, contra Cg5, ...Ab7" se podía leer también tras 8.Cg5 directo, sin cambiar antes en b5, donde ...Ab7 pierde (`O-ge-cg5-directo`, arriba). Ahora dice "Tras ese cambio, contra Cg5, ...Ab7": vale solo después de axb5 Cxc3 bxc3 cxb5, como mide `O-ge-cg5`. Igual en el plan de la base (`curso-geller`). No se agrega la línea de 8.Cg5 directo (la regla de la opción A de Carlos).

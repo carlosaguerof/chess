@@ -5226,7 +5226,7 @@
       "e6"
      ],
      "lado": "negras",
-     "plan": "Contra 5.e4, ...b5 guarda el peón de más. Tras 6.e5, tu caballo va al centro con ...Cd5, y ...e6 lo sostiene. Si blancas cambia en b5, primero ...Cxc3 y retomas con tu peón de c; después, contra Cg5, ...Ab7, y contra Dh5, ...g6. Después termina tu desarrollo y enroca.",
+     "plan": "Contra 5.e4, ...b5 guarda el peón de más. Tras 6.e5, tu caballo va al centro con ...Cd5, y ...e6 lo sostiene. Si blancas cambia en b5, primero ...Cxc3 y retomas con tu peón de c; tras ese cambio, contra Cg5, ...Ab7, y contra Dh5, ...g6. Después termina tu desarrollo y enroca.",
      "autorPlan": "ia",
      "frecuencia": 3,
      "fuenteFrecuencia": "sin dato (regla: 3)",

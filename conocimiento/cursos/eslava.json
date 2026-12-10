@@ -1030,7 +1030,7 @@
         "frase": "Tus peones y los suyos forman la misma figura, como en un espejo, y nadie tiene peón en la columna c."
        },
        {
-        "frase": "Esa columna queda abierta, y tus torres pelean por ella."
+        "frase": "Esa columna queda abierta, sin ningún peón: tu plan es llevar ahí tus torres."
        }
       ]
      }
@@ -2610,7 +2610,7 @@
    "intro": "Estás en la Pelea del lado de dama: tu objetivo es que blancas gaste jugadas mientras tú sacas tus piezas. Blancas saca sus dos caballos y después juega 5.e4.",
    "idea": "Contra e4 y e5, ...b5 sostiene c4 y tu caballo se va al centro, a d5.",
    "plan": {
-    "tuyo": "Si blancas cambia en b5, primero ...Cxc3 y retomas en b5 con tu peón de c. Después, contra Cg5, ...Ab7; contra Dh5, ...g6; y sacas tus piezas y enrocas.",
+    "tuyo": "Si blancas cambia en b5, primero ...Cxc3 y retomas en b5 con tu peón de c. Tras ese cambio, contra Cg5, ...Ab7; contra Dh5, ...g6. Luego sacas tus piezas y enrocas.",
     "rival": "Blancas va a atacar en el lado de rey con sus piezas.",
     "marcas": [],
     "fuente": [
