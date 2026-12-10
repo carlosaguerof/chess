@@ -111,7 +111,7 @@
 | idea 1, paso 3 | 2.Cf3: tu caballo sale y ataca el peón de e5. | flecha f3→e5 (A2, verde) |
 | idea 1, paso 5 | 3.Ac4: tu alfil apunta a f7, que solo cuida el rey de negras. | flecha c4→f7 (A2, verde) |
 | estructura 3, paso 3 | Si negras golpea con ...d5, tomas en d5 con tu peón de e4. | flecha d6→d5 (A7, roja, punteada); flecha e4→d5 (A3, verde, punteada) |
-| repaso 2, paso 1 | «Apuntas el alfil a f7»: 1.e4 e5 2.Cf3 Cc6 3.Ac4, y tu alfil apunta a f7. | flecha c4→f7 (A2, verde) |
+| repaso 2, paso 1 | 1.e4 e5 2.Cf3 Cc6 3.Ac4: tu alfil apunta a f7. | flecha c4→f7 (A2, verde) |
 | plan dos-caballos-d3 paso a paso, paso 6 | Negras busca ...d5, o cambiar tu alfil con ...Ae6. | flecha d6→d5 (A7, roja, punteada); flecha c8→e6 (A7, roja, punteada) |
 | plan la-bourdonnais paso a paso, paso 3 | Cc3: tu otro caballo cuida el peón de e4. | flecha c3→e4 (A2, verde) |
 | plan principal paso a paso, paso 6 | Negras busca ...d5, o cambiar tu alfil con ...Ae6. | flecha d6→d5 (A7, roja, punteada); flecha c8→e6 (A7, roja, punteada) |
