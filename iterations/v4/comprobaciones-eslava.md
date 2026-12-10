@@ -324,3 +324,15 @@ Carlos eligió que solo se corrige lo que sale en las partidas contadas o en la 
 - **Se queda** (sale en el libro, medido como hoy): el cambio en b5 (...Cxc3 y ...cxb5: `O-ge-axb5`, `O-ge-a6`), y después de 10.Cg5, ...Ab7 y contra Dh5, ...g6 (`O-ge-cg5`); el desarrollo y el enroque (`E-ge-w8`).
 - **Se va del texto, anotado, sin cambio:** `O-ge-cg5-directo` (8.Cg5 sin cambiar antes en b5, ...Ae7) y `O-ge-cg5-axg5` (con el alfil en e7, tomar en g5 antes de retomar en b5; contra h4, ...h6). Las dos mediciones siguen arriba y siguen siendo ciertas; 8.Cg5 directo no sale en las partidas contadas ni en la línea del libro.
 - **El plan nuevo:** "Si blancas cambia en b5, primero ...Cxc3 y retomas en b5 con tu peón de c. Después, contra Cg5, ...Ab7; contra Dh5, ...g6; y sacas tus piezas y enrocas." (antes, 62 palabras y cuatro "si"; ahora, 32 palabras y uno).
+
+## La estructura, lo que encontró su pase adversarial (2026-12-09)
+
+Las afirmaciones nuevas de `piezas.estructura` y de dónde sale cada una. Solo una se midió hoy (con `node scripts/motor-comprobar.ts`, un hilo, profundidad 18); las demás ya estaban medidas arriba.
+
+| Id | Afirmación (página, paso) | Comando o respaldo | Resultado | Veredicto |
+|---|---|---|---|---|
+| S-ten-db6 | La Tensión: con su caballo ya en c3 (3.Cc3 Cf6 4.e3 Af5 5.cxd5 cxd5 6.Db3), «ponerte frente a su dama tampoco sirve: si juegas 6...Db6, su caballo de c3 toma tu peón de d5: 7.Cxd5»; «si tu dama toma la suya, su caballo toma tu caballo de f6 con jaque, y blancas se queda con el peón que ganó» | `jugada "d4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3" "Qb6" --prof 18` · y con chess.js: la posición es la misma que la de `G-db6-sin-e6` (`d4 d5 c4 c6 e3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3`, otro orden) | mejor: +0.23 Nc6 Qxb7 Bd7 · Qb6: +1.45 Qb6 Nxd5 Qxb3 Nxf6+ gxf6 axb3 · pierde 122 (lo mismo que `G-db6-sin-e6`; ...Db6 tampoco está entre las 4 de `M-tr-bf5-db3`) | Se sostiene |
+| S-ten-g3 | La Tensión: «Contra 4.g3, tu alfil también sale, 4...Ag4, aunque tomar en c4 también vale» | `E-mo-4bg4` y `G-g3-dxc4` (arriba) | 4...Ag4 pierde 16 · 4...dxc4 pierde 5: las dos a menos de 0.2 de la mejor | Se sostiene |
+| S-ten-3e3 | La Tensión: «Contra 3.e3 también sirve: tu alfil sale de una vez, 3...Af5» | `G-3e3` (arriba) | +0.18 Bf5, la mejor | Se sostiene |
+| S-pe-geller | La Pelea: la Geller, 5.e4 b5 6.e5 Cd5 7.a4, «primero juegas 7...e6» | `E-ge-7` (arriba), la lección `geller` | −0.31 e6, la mejor | Se sostiene |
+| S-ch-b5 | La Checa (antes, con solo peones, decía que axb5 «se queda con tu peón»: falso, tu peón de c6 retoma): ahora con las piezas, 5...b5 6.axb5 cxb5 7.Cxb5, «perdiste un peón, y tu peón de c4 sigue solo» | `E-err2-a` a `E-err2-d` (arriba), el error `b5-tras-a4` | +1.68 axb5 cxb5 Nxb5 · tras 7.Cxb5: +1.46 | Se sostiene |

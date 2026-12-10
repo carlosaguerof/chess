@@ -197,7 +197,7 @@
         ]
        },
        {
-        "frase": "La pregunta de este curso es qué pasa con el peón de c4. Son tres preguntas en fila, y cada forma tiene su página.",
+        "frase": "Qué pasa con el peón de c4 se contesta en tres partes, una tras otra, y cada forma tiene su página.",
         "marcas": [
          {
           "tipo": "A8",
@@ -235,7 +235,7 @@
         ]
        },
        {
-        "frase": "Segunda, si no cambia: volvemos a la posición después de tu ...c6. Si blancas saca su caballo, 3.Cf3, primero sacas el tuyo: 3...Cf6.",
+        "frase": "Si blancas no cambia: volvemos a la posición después de tu ...c6. Si saca su caballo, 3.Cf3, primero sacas el tuyo: 3...Cf6.",
         "reinicio": [
          "d4",
          "d5",
@@ -248,7 +248,7 @@
         ]
        },
        {
-        "frase": "Si blancas juega 4.e3, no tomas en c4: tu alfil sale, 4...Af5.",
+        "frase": "Segunda: si blancas juega 4.e3 antes de que tomes en c4, no lo tomas: tu alfil sale, 4...Af5.",
         "jugadas": [
          "e3",
          "Bf5"
@@ -277,7 +277,7 @@
         ]
        },
        {
-        "frase": "Si no jugó e3 (ni Cbd2): volvemos a la posición después de tu ...Cf6, y blancas saca el otro caballo, 4.Cc3.",
+        "frase": "Si no jugó e3 ni llevó su caballo de b1 a d2: volvemos a la posición después de tu ...Cf6, y lo saca a c3: 4.Cc3.",
         "reinicio": [
          "d4",
          "d5",
@@ -305,19 +305,29 @@
         ]
        },
        {
-        "frase": "Tercera: si blancas alcanza a jugar 5.a4, es la Checa.",
+        "frase": "Tercera: si blancas alcanza a jugar a4 antes de que defiendas tu peón de c4 con ...b5, es la Checa: 5.a4.",
         "jugadas": [
          "a4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         }
         ]
        },
        {
-        "frase": "Si no alcanza a jugar a4: volvemos a la posición después de tu ...c6. Blancas juega 3.Cc3 y tomas el peón de c4 con tu peón de d5: 3...dxc4.",
+        "frase": "Si no alcanza, defiendes ese peón con ...b5; lo vemos por el camino más directo: volvemos a la posición después de tu ...c6.",
         "reinicio": [
          "d4",
          "d5",
          "c4",
          "c6"
-        ],
+        ]
+       },
+       {
+        "frase": "Si blancas juega 3.Cc3, tomas el peón de c4 con tu peón de d5 de una vez: 3...dxc4.",
         "jugadas": [
          "Nc3",
          "dxc4"
@@ -349,7 +359,7 @@
         "frase": "Es la Pelea del lado de dama, el de las columnas de la a a la d."
        },
        {
-        "frase": "Volvemos a la posición después de tu ...c6. Si blancas empuja 3.c5, su peón deja de atacar d5.",
+        "frase": "Un caso aparte, fuera de esas tres partes: volvemos a la posición después de tu ...c6. Si blancas empuja 3.c5, su peón deja de atacar d5.",
         "reinicio": [
          "d4",
          "d5",
@@ -374,7 +384,13 @@
         ]
        },
        {
-        "frase": "Lo que une a todo el curso: con ...c6 defiendes d5 sin encerrar a tu alfil de c8.",
+        "frase": "Volvemos a la posición después de tu ...c6. Lo que une a todo el curso: con ...c6 defiendes d5 sin encerrar a tu alfil de c8.",
+        "reinicio": [
+         "d4",
+         "d5",
+         "c4",
+         "c6"
+        ],
         "marcas": [
          {
           "tipo": "A8",
@@ -387,6 +403,9 @@
           "color": "verde"
          }
         ]
+       },
+       {
+        "frase": "Con ...e6 también lo defenderías, pero tu propio peón le taparía la salida a ese alfil."
        }
       ]
      }
@@ -497,17 +516,7 @@
         ]
        },
        {
-        "frase": "Si la dama blanca va a b3 antes de cambiar en d5, la tuya se le pone enfrente en b6.",
-        "marcas": [
-         {
-          "tipo": "A8",
-          "en": "d5",
-          "color": "verde"
-         }
-        ]
-       },
-       {
-        "frase": "Volvemos a la posición después de tu ...c6. También llegas aquí si blancas juega 3.e3.",
+        "frase": "Volvemos a la posición después de tu ...c6. Contra 3.e3 también sirve: tu alfil sale de una vez, 3...Af5.",
         "reinicio": [
          "d4",
          "d5",
@@ -515,11 +524,12 @@
          "c6"
         ],
         "jugadas": [
-         "e3"
+         "e3",
+         "Bf5"
         ]
        },
        {
-        "frase": "Volvemos a la posición después de su Cf3 y tu ...Cf6. Contra 4.g3 también sirve: tu alfil sale, 4...Ag4.",
+        "frase": "Volvemos a la posición después de su Cf3 y tu ...Cf6. Contra 4.g3, tu alfil también sale, 4...Ag4, aunque tomar en c4 también vale.",
         "reinicio": [
          "d4",
          "d5",
@@ -531,6 +541,13 @@
         "jugadas": [
          "g3",
          "Bg4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "rojo"
+         }
         ]
        },
        {
@@ -547,7 +564,7 @@
         ]
        },
        {
-        "frase": "Blancas juega 4.e3: con su caballo ya en c3, lo más sencillo es primero ...e6.",
+        "frase": "Blancas juega 4.e3: con su caballo ya en c3, lo más sencillo es primero ...e6, aunque tu alfil se quede adentro. Mira por qué.",
         "jugadas": [
          "e3"
         ],
@@ -606,7 +623,37 @@
         "frase": "O tu alfil vuelve a c8 a cuidarlo, o entregas ese peón."
        },
        {
-        "frase": "Volvemos a la posición después de tu ...e6.",
+        "frase": "Ponerte frente a su dama tampoco sirve: si juegas 6...Db6…",
+        "jugadas": [
+         "Qb6"
+        ]
+       },
+       {
+        "frase": "…su caballo de c3 toma tu peón de d5: 7.Cxd5.",
+        "jugadas": [
+         "Nxd5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "c3",
+          "a": "d5",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Si tu dama toma la suya, su caballo toma tu caballo de f6 con jaque, y blancas se queda con el peón que ganó.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "f6",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de tu ...e6, con tu alfil en f5.",
         "reinicio": [
          "d4",
          "d5",
@@ -618,6 +665,27 @@
          "Bf5",
          "Nc3",
          "e6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "f5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Aquí sí: si su dama va a b3 antes de cambiar en d5, 6.Db3, la tuya se le pone enfrente: 6...Db6.",
+        "jugadas": [
+         "Qb3",
+         "Qb6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d5",
+          "color": "verde"
+         }
         ]
        },
        {
@@ -719,7 +787,7 @@
     {
      "subtitulo": "El Cambio",
      "texto": [
-      "Blancas cambia su peón de c4 por tu peón de d5, y la columna c se queda sin peones. Tu plan: sacar tus piezas igual que blancas, mirando sus amenazas, y pelear con tus torres por esa columna."
+      "Blancas cambia su peón de c4 por tu peón de d5, y la columna c se queda sin peones. Tu plan: sacar tus piezas a casillas parecidas a las de blancas, sin copiarlo, mirando antes sus amenazas, y pelear con tus torres por esa columna."
      ],
      "tablero": {
       "jugadas": [
@@ -1010,7 +1078,7 @@
         ]
        },
        {
-        "frase": "Como blancas no impidió ...b5 con a4, ni jugó g3 y Ag2, defiendes tu peón de c4 con otro peón: 4...b5.",
+        "frase": "Como blancas no impidió ...b5 con a4, defiendes tu peón de c4 con otro peón: 4...b5.",
         "jugadas": [
          "b5"
         ],
@@ -1160,10 +1228,76 @@
         ]
        },
        {
-        "frase": "En la Geller, con tu caballo en d5, si blancas ataca tu peón de b5, primero juegas ...e6."
+        "frase": "La Geller: volvemos a la posición después de tu ...dxc4, con tu caballo en f6, y blancas juega 5.e4.",
+        "reinicio": [
+         "d4",
+         "d5",
+         "c4",
+         "c6",
+         "Nf3",
+         "Nf6",
+         "Nc3",
+         "dxc4"
+        ],
+        "jugadas": [
+         "e4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "f6",
+          "color": "verde"
+         }
+        ]
        },
        {
-        "frase": "Volvemos a la posición después de tu ...b5, con su peón en e4.",
+        "frase": "Defiendes tu peón de c4 con otro peón, 5...b5, y blancas empuja 6.e5 contra tu caballo de f6.",
+        "jugadas": [
+         "b5",
+         "e5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "f6",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Tu caballo salta al centro, 6...Cd5, y blancas ataca tu peón de b5: 7.a4.",
+        "jugadas": [
+         "Nd5",
+         "a4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "b5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Primero juegas 7...e6: sostienes a tu caballo de d5 con un peón.",
+        "jugadas": [
+         "e6"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición de arriba, después de tu ...b5, con su peón en e4.",
         "reinicio": [
          "d4",
          "d5",
@@ -1188,7 +1322,7 @@
         "ilustrativo": true
        },
        {
-        "frase": "Tu peón de b5 sostiene al de c4, tu peón de más.",
+        "frase": "Tu peón de b5 sostiene al de c4, el peón que ganaste.",
         "marcas": [
          {
           "tipo": "A8",
@@ -1254,7 +1388,8 @@
       "WB-6e3",
       "WP-Slav",
       "MOTOR",
-      "BASE"
+      "BASE",
+      "INV"
      ],
      "pasoAPaso": {
       "pasos": [
@@ -1303,7 +1438,7 @@
         ]
        },
        {
-        "frase": "Con tu caballo en f6, tu alfil sale, 5...Af5, porque tu peón de c4 cuida b3.",
+        "frase": "Con tu caballo en f6, tu alfil sale: 5...Af5.",
         "jugadas": [
          "Bf5"
         ],
@@ -1312,10 +1447,20 @@
           "tipo": "A8",
           "en": "f6",
           "color": "verde"
-         },
+         }
+        ]
+       },
+       {
+        "frase": "Tu peón de c4 cuida b3: su dama no puede ir ahí contra tu peón de b7.",
+        "marcas": [
          {
           "tipo": "A8",
           "en": "c4",
+          "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "b7",
           "color": "verde"
          }
         ]
@@ -1342,7 +1487,7 @@
         ]
        },
        {
-        "frase": "Tu alfil sale, 7...Ab4, y blancas enroca: 8.0-0.",
+        "frase": "Tu alfil de f8 sale, 7...Ab4, y blancas enroca: 8.0-0.",
         "jugadas": [
          "Bb4",
          "O-O"
@@ -1355,7 +1500,7 @@
         ]
        },
        {
-        "frase": "Volvemos a la posición después de tu ...Af5. Contra 6.Ce5, sigues con 6...Cbd7.",
+        "frase": "Volvemos a la posición después de tu ...Af5. Contra 6.Ce5, llevas tu caballo de b8 a d7: 6...Cbd7.",
         "reinicio": [
          "d4",
          "d5",
@@ -1395,9 +1540,97 @@
         ]
        },
        {
-        "frase": "Y empujas tu peón de e: 8...e5.",
+        "frase": "Rompes en el centro con tu peón de e, 8...e5: tu dama y tu caballo de d7 lo apoyan.",
         "jugadas": [
          "e5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d7",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Volvemos a la posición después de su a4. Si defiendes tu peón de c4 con 5...b5…",
+        "reinicio": [
+         "d4",
+         "d5",
+         "c4",
+         "c6",
+         "Nf3",
+         "Nf6",
+         "Nc3",
+         "dxc4",
+         "a4"
+        ],
+        "jugadas": [
+         "b5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "a4",
+          "color": "rojo"
+         },
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "…blancas toma tu peón de b5 con su peón de a4: 6.axb5.",
+        "jugadas": [
+         "axb5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "a4",
+          "a": "b5",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Retomas con tu peón de c6: 6...cxb5.",
+        "jugadas": [
+         "cxb5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "c6",
+          "a": "b5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Y su caballo de c3 toma tu peón de b5: 7.Cxb5.",
+        "jugadas": [
+         "Nxb5"
+        ],
+        "marcas": [
+         {
+          "tipo": "A9",
+          "de": "c3",
+          "a": "b5",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Perdiste un peón, y tu peón de c4 sigue solo.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c4",
+          "color": "verde"
+         }
         ]
        },
        {
@@ -1442,38 +1675,7 @@
         ]
        },
        {
-        "frase": "Si lo defiendes con ...b5…",
-        "jugadas": [
-         "...b5"
-        ]
-       },
-       {
-        "frase": "…blancas toma tu peón de b5 con su peón de a4, axb5, y se queda con tu peón.",
-        "jugadas": [
-         "axb5"
-        ],
-        "marcas": [
-         {
-          "tipo": "A9",
-          "de": "a4",
-          "a": "b5",
-          "color": "rojo"
-         }
-        ]
-       },
-       {
-        "frase": "Volvemos atrás: por eso lo dejas, sacas tus piezas y blancas recupera el peón cuando puede.",
-        "reinicio": [
-         "d4",
-         "d5",
-         "c4",
-         "c6",
-         "Nf3",
-         "Nf6",
-         "Nc3",
-         "dxc4",
-         "a4"
-        ]
+        "frase": "Por eso lo dejas, sacas tus piezas y blancas recupera el peón cuando puede."
        }
       ]
      }
