@@ -2,7 +2,7 @@
 
 > Generado con `node scripts/marcas-por-jugada.ts` (correcciones, C5; reglas de las marcas v1.3, 2026-10-30). La prueba `tests/unit/correcciones-marcas.test.ts` revisa que esté al día. Sirve para revisar que solo se marque lo que no se ve solo (R8): lo del rival en su frase, antes de tu jugada; lo tuyo, después. Una marca de una frase de tu jugada se ve después de jugarla; las de "hace", solo en Practicar.
 
-**Jugadas con marcas: 30 de 83.** Más 33 frases del plan y del paso a paso.
+**Jugadas con marcas: 30 de 83.** Más 85 frases del plan y del paso a paso.
 
 | Jugada | Línea | De quién | Marcas | En qué frase |
 |---|---|---|---|---|
@@ -110,7 +110,59 @@
 | plan rousseau rival frase 1 | Negras ataca tu peón de e5 con ...d6. | flecha d7→d6 (A7, roja, punteada) |
 | idea 1, paso 3 | 2.Cf3: tu caballo sale y ataca el peón de e5. | flecha f3→e5 (A2, verde) |
 | idea 1, paso 5 | 3.Ac4: tu alfil apunta a f7, que solo cuida el rey de negras. | flecha c4→f7 (A2, verde) |
-| estructura 3, paso 3 | Si negras golpea con ...d5, tomas en d5 con tu peón de e4. | flecha d6→d5 (A7, roja, punteada); flecha e4→d5 (A3, verde, punteada) |
+| estructura 1, paso 2 | Sacas tu caballo, 2.Cf3, contra su peón de e5, y negras lo defiende con su caballo: 2...Cc6. | casilla e5 (A8, roja) |
+| estructura 1, paso 3 | Sacas tu alfil, 3.Ac4. Aquí está la pregunta: qué pasa con el peón de e5 de negras. | casilla e5 (A8, roja) |
+| estructura 1, paso 4 | El Centro cerrado: si negras saca su otro caballo, 3...Cf6, contra tu peón de e4, lo defiendes con otro peón: 4.d3. | casilla e4 (A8, verde) |
+| estructura 1, paso 5 | Su peón sigue en e5 y tu peón de d está en d3: nadie cambia peones y el centro se queda cerrado. | casilla e5 (A8, roja); casilla d3 (A8, verde) |
+| estructura 1, paso 7 | Tomas su peón de d5 con tu peón de e4: 5.exd5. | flecha e4→d5 (A9, verde) |
+| estructura 1, paso 8 | Negras retoma con su caballo de f6: 5...Cxd5. | flecha f6→d5 (A9, roja) |
+| estructura 1, paso 10 | Llevas tu torre a e1, 7.Te1, contra su peón de e5. | flecha e1→e5 (A2, verde) |
+| estructura 1, paso 12 | Negras sostiene su peón de e5, 4...d6, y lo atacas: 5.d4. | casilla e5 (A8, roja) |
+| estructura 1, paso 13 | Negras toma tu peón de d4 con su peón de e5: 5...exd4. | flecha e5→d4 (A9, roja) |
+| estructura 1, paso 14 | Retomas con tu peón de c3, 6.cxd4: es el Centro ideal, con tus peones de d4 y e4 juntos. | flecha c3→d4 (A9, verde); casilla e4 (A8, verde) |
+| estructura 1, paso 15 | El Centro abierto: volvemos a la posición de la pregunta. Negras juega 3...h6, y atacas su peón de e5: 4.d4. | casilla e5 (A8, roja) |
+| estructura 1, paso 16 | Negras toma tu peón de d4 con su peón de e5: 4...exd4. | flecha e5→d4 (A9, roja) |
+| estructura 1, paso 17 | Retomas con tu caballo, 5.Cxd4: es el Centro abierto, sin peón de negras frente a tu peón de e4. | flecha f3→d4 (A9, verde); casilla e4 (A8, verde) |
+| estructura 1, paso 21 | Después: si el caballo de negras ya está en f6, atacando tu peón de e4, juegas d3 y preparas d4. | casilla e4 (A8, verde) |
+| estructura 1, paso 22 | Si negras juega pasivo, sin atacar e4, con ...d6, ...h6 o ...Ae7, juegas d4 de inmediato. | casilla e4 (A8, verde) |
+| estructura 2, paso 2 | Sacas tu alfil, 3.Ac4, y negras saca su otro caballo, 3...Cf6, contra tu peón de e4. | casilla e4 (A8, verde) |
+| estructura 2, paso 3 | Defiendes e4 con otro peón, 4.d3, y negras saca su alfil, 4...Ac5, que apunta a f2. | casilla e4 (A8, verde); flecha c5→f2 (A4, roja) |
+| estructura 2, paso 4 | Preparas d4 con 5.c3: tu peón de c3 lo apoyará. Negras sostiene su peón de e5: 5...d6. | casilla e5 (A8, roja) |
+| estructura 2, paso 6 | Tu torre cuida e4 desde atrás: 7.Te1. Cuando llegue d4, tu peón de e4 no se quedará solo. | flecha e1→e4 (A2, verde) |
+| estructura 2, paso 7 | Después siguen Ab3, el caballo de b1 por d2 y h3. | casilla b1 (A8, verde) |
+| estructura 2, paso 9 | Volvemos a la posición después de Te1. Si su caballo salta a g4, 7...Cg4, mira si un alfil de negras apunta a f2. | flecha c5→f2 (A4, roja) |
+| estructura 2, paso 10 | Aquí es el de c5; vale igual si ese alfil está en b6 o a7. | flecha c5→b6 (A7, roja, punteada); flecha b6→a7 (A7, roja, punteada) |
+| estructura 2, paso 12 | Si no está ahí, llévala: si no has enrocado, enroca; si está en e1, como aquí, regrésala, o llévala a e2 si tu caballo ya está en f1. | casilla e1 (A8, verde) |
+| estructura 2, paso 18 | Tus peones del centro: d3 y e4. | casilla d3 (A8, verde); casilla e4 (A8, verde) |
+| estructura 2, paso 19 | Los de negras: d6 y e5. Nadie ha cambiado peones. | casilla d6 (A8, roja); casilla e5 (A8, roja) |
+| estructura 2, paso 21 | Llega cuando la apoyen tu peón de c3 y tu caballo de f3, con tu torre de e1 cuidando e4. | casilla c3 (A8, verde); casilla e4 (A8, verde) |
+| estructura 2, paso 22 | La casilla clave, la casilla vacía más importante aquí, es d4. | casilla d4 (A6, verde) |
+| estructura 3, paso 3 | Preparas d4 con 4.c3, y negras sostiene su peón de e5 con otro peón: 4...d6. | casilla e5 (A8, roja) |
+| estructura 3, paso 4 | Avanzas al centro y atacas su peón de e5: 5.d4. | casilla e5 (A8, roja) |
+| estructura 3, paso 5 | Negras toma tu peón de d4 con su peón de e5: 5...exd4. | flecha e5→d4 (A9, roja) |
+| estructura 3, paso 6 | Retomas con tu peón de c3: 6.cxd4. Tus peones de d4 y e4 quedan juntos en el centro: el Centro ideal. | flecha c3→d4 (A9, verde); casilla e4 (A8, verde) |
+| estructura 3, paso 7 | Tu peón de d4 atacaba a su alfil: negras lo retira, 6...Ab6, y desde ahí ataca d4, como su caballo de c6. | flecha b6→d4 (A4, roja); casilla c6 (A8, roja) |
+| estructura 3, paso 8 | Le quitas la casilla g4 a su alfil de c8: 7.h3. | casilla c8 (A8, roja) |
+| estructura 3, paso 9 | Negras saca su caballo, 7...Cf6, contra tu peón de e4. | casilla e4 (A8, verde) |
+| estructura 3, paso 10 | Antes de d5, Cc3 no cuida tu peón de e4 de verdad: ...Cxe4 y ...d5 recuperan la pieza. | casilla e4 (A8, verde) |
+| estructura 3, paso 11 | Avanzas tu peón y echas al caballo de c6: 8.d5. Después de d5, Cc3 sí cuida e4. | casilla c6 (A8, roja); casilla e4 (A8, verde) |
+| estructura 3, paso 14 | En el Blackburne, otra lección, Cc3 cuida e4; si negras golpea con ...d5, tomas en d5 con tu peón de e4. | flecha d6→d5 (A7, roja, punteada); flecha e4→d5 (A3, verde, punteada) |
+| estructura 3, paso 16 | Tus peones de d4 y e4, juntos en el centro: el Centro ideal. | casilla d4 (A8, verde); casilla e4 (A8, verde) |
+| estructura 3, paso 17 | A negras le queda el peón de d6; ya no tiene peón en e5. | casilla d6 (A8, roja) |
+| estructura 3, paso 19 | Negras toma tu peón de e5 con su peón de d6, ...dxe5, y tu centro desaparece. | flecha d6→e5 (A9, roja) |
+| estructura 4, paso 3 | Atacas su peón de e5 y abres el centro: 4.d4. Su jugada fue lenta: aquí no hace falta preparar con c3. | casilla e5 (A8, roja) |
+| estructura 4, paso 4 | Negras toma tu peón de d4 con su peón de e5: 4...exd4. | flecha e5→d4 (A9, roja) |
+| estructura 4, paso 5 | Retomas con tu caballo: 5.Cxd4. Ya no hay peón de negras en e5 ni tuyo en d4: el centro está abierto. | flecha f3→d4 (A9, verde) |
+| estructura 4, paso 6 | Negras saca su caballo, 5...Cf6, y ataca tu peón de e4: ese caballo suele atacarlo. | casilla e4 (A8, verde) |
+| estructura 4, paso 7 | Cuidas tu peón de e4 y sacas tu otro caballo: 6.Cc3. Tienes tres piezas afuera; negras, dos. | casilla e4 (A8, verde) |
+| estructura 4, paso 8 | Volvemos a la posición después de Cxd4. Antes de sacar otra pieza, mira tu caballo de d4: su caballo de c6 ya lo ataca. | casilla d4 (A8, verde); casilla c6 (A8, roja) |
+| estructura 4, paso 10 | Entonces cambias caballos en c6 antes de sacar otra pieza: tomas el suyo, 6.Cxc6. | flecha d4→c6 (A9, verde) |
+| estructura 4, paso 11 | Si después su dama sale a f6, 6...Df6, cuida f2: enrocas, 7.0-0. | flecha f6→f2 (A4, roja) |
+| estructura 4, paso 12 | Negras retoma tu caballo con su peón de d7: 7...dxc6. | flecha d7→c6 (A9, roja) |
+| estructura 4, paso 13 | Volvemos a la posición después de Cxd4. Si negras cambia caballos en d4, su caballo toma el tuyo: 5...Cxd4. | flecha c6→d4 (A9, roja) |
+| estructura 4, paso 14 | Retomas con tu dama: 6.Dxd4. | flecha d1→d4 (A9, verde) |
+| estructura 4, paso 17 | Tu peón de e4, sin peón de negras enfrente. | casilla e4 (A8, verde) |
+| estructura 4, paso 18 | Su peón de d sigue en d7; o en d6, si negras ya lo movió. | casilla d7 (A8, roja) |
 | repaso 2, paso 1 | «Apuntas el alfil a f7»: 1.e4 e5 2.Cf3 Cc6 3.Ac4, y tu alfil apunta a f7. | flecha c4→f7 (A2, verde) |
 | plan dos-caballos-d3 paso a paso, paso 6 | Negras busca ...d5, o cambiar tu alfil con ...Ae6. | flecha d6→d5 (A7, roja, punteada); flecha c8→e6 (A7, roja, punteada) |
 | plan la-bourdonnais paso a paso, paso 3 | Cc3: tu otro caballo cuida el peón de e4. | flecha c3→e4 (A2, verde) |

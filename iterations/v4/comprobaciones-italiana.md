@@ -261,3 +261,14 @@ La revisión de lo corregido (`00_corridas/chess/2026-11-26_REVISION_lecciones-d
 | W3-d3-plan | El plan de la Dos Caballos con 4.d3, en el orden de la página: Ab3, Cbd2 y h3 | `plan "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O Re1" "Bb3 Nbd2 h3 Bb5"` · `jugada "… Re1 Na5" "Bb3"` | | contra ...a6: Ab3 a 6 · contra ...Ae6: Ab3 a 5 · contra ...Ca5: Ab3 a 53, sin material (Ab5 +0.26) | Se sostiene |
 
 **La tercera revisión (2026-11-26, N4 y N5):** la regla queda corta, por su motivo: "h3 solo con tu torre en f1; si no está ahí, llévala" (enroca, o regrésala de e1; con tu caballo en f1, Te2), "si negras apoya su caballo con ...h5 y no ha enrocado, no lo tomes" y "si además atacan una pieza tuya, primero eso", que remite a la regla 1 del Repaso. Lo sostienen las filas `W3-ng4-*` de arriba; con ...d5 contra tu alfil de c4, h3 pierde una pieza (la revisión: `jugada "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 Ng4 O-O d5" "h3" --prof 24`, pierde 1000; Axd5 +3.94). El "(o a e2)" que quedaba repetido en un plan de la base se quitó.
+
+## La estructura, de la partida real a los peones (2026-12-09)
+
+Las jugadas que el paso a paso de La estructura juega fuera de las líneas de sus lecciones (Carlos, 2026-12-04: "Sí me funcionó. Aplícalo a los otros 7."; `specs/cursos.md` §2.1). Cada una sale de una frase que la página ya decía; aquí, que el motor la sostiene. Stockfish 19 lite, un hilo (`node scripts/motor-comprobar.ts`).
+
+| Id | Dónde y qué juega | Comando | Resultado del motor | Veredicto |
+|---|---|---|---|---|
+| E-mapa-4d5 | El mapa: contra 4.d3, 4...d5 5.exd5 Cxd5 6.0-0 Ae7 7.Te1 ("toma en d5, enroca y lleva tu torre a e1") | `mejores "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5" --prof 18 --n 3` · `mejores "… d3 d5 exd5 Nxd5 O-O" --prof 18 --n 3` · `jugada "… exd5 Nxd5 O-O Be7" "Re1" --prof 18` | exd5 la mejor (+0.41); tras 6.0-0, ...Ae7 entre las tres mejores (+0.57; ...Ag4 +0.53); Te1 a 5 de la mejor (+0.47) | Se sostiene (la línea de `D-4d5-c3` y `Y-2cd3-a3`) |
+| E-cerrado-tf1 | El Centro cerrado: 7...Cg4 8.Tf1 ("si está en e1, regrésala") | `jugada "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O Re1 Ng4" "Rf1" --prof 18` | la de `D-te1-ng4-tf1`: Tf1 a 3 de la mejor (+0.20) | Se sostiene |
+| E-ideal-ab4 | El Centro ideal: 6...Ab4+ 7.Cc3 ("si negras da jaque con ...Ab4+, tapa con Cc3") | `jugada "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4+" "Nc3" --prof 18` | mejor: +0.84 Cc3 · Cc3: +0.93 · pierde -9 centipeones contra la mejor | Se sostiene: Cc3 es la mejor |
+| E-abierto-ac5 | El Centro abierto: 5...Ac5 6.Cxc6 Df6 7.0-0 dxc6, y 5...Cxd4 6.Dxd4 | las líneas de "Ver qué pasaría" de 5.Cxd4 (`inventario`, `D-h6-df6-cxc6`) | ya comprobadas | Se sostiene |
