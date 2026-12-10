@@ -158,3 +158,37 @@ describe('2. la espera del candado entre pestañas tiene tope', () => {
     expect(ESPERA_CANDADO).toBeGreaterThan(15_000)
   })
 })
+
+describe('7. la caja abierta no repinta la partida ni las lecciones con cada cambio del aviso', () => {
+  beforeEach(() => {
+    instalarLocalStorage()
+    vi.stubGlobal('navigator', { onLine: true })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('lo que ve la pantalla (`useCajaAbierta`) solo cambia al abrir o cerrar la caja', async () => {
+    let contestar: (r: Response) => void = () => undefined
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((r) => (contestar = r))))
+    const { c } = await cargarCaja()
+    tiendas.length = 0
+    c.useCajaAbierta()
+    const pantalla = tiendas.at(-1)!
+    // React vuelve a pintar cuando la foto del estado (`getSnapshot`) cambia (Object.is)
+    let repintadas = 0
+    let antes = pantalla.leer()
+    pantalla.suscribir(() => {
+      const ahora = pantalla.leer()
+      if (!Object.is(ahora, antes)) repintadas++
+      antes = ahora
+    })
+    c.abrirComentario('mas')
+    expect(repintadas).toBe(1)
+    const r = c.enviar('sin repintar') // cierra la caja: "Enviando…"
+    await vueltas()
+    expect(repintadas).toBe(2)
+    contestar(new Response('{}', { status: 200 }))
+    expect(await r).toBe('enviado') // "Comentario enviado."
+    c.quitarAviso() // el aviso se va
+    expect(repintadas).toBe(2)
+  })
+})

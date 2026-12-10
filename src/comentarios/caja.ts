@@ -51,18 +51,20 @@ const cambiar = (e: Partial<Estado>) => {
   for (const f of oyentes) f()
 }
 
-export function useCaja(): Estado {
-  return useSyncExternalStore(
-    (f) => {
-      oyentes.add(f)
-      return () => oyentes.delete(f)
-    },
-    () => estado,
-  )
+const suscribir = (f: () => void) => {
+  oyentes.add(f)
+  return () => void oyentes.delete(f)
 }
 
-/** La caja está abierta: la partida se detiene mientras tanto (el reloj y el bot). */
-export const useCajaAbierta = (): boolean => useCaja().abierta
+export function useCaja(): Estado {
+  return useSyncExternalStore(suscribir, () => estado)
+}
+
+/**
+ * La caja está abierta: la partida se detiene mientras tanto (el reloj y el bot). La pantalla solo se entera de eso: los
+ * cambios del aviso no la vuelven a pintar (detalles de la tercera revisión, 2026-12-09).
+ */
+export const useCajaAbierta = (): boolean => useSyncExternalStore(suscribir, () => estado.abierta)
 
 /** Al abrir la app: lo pendiente se manda, y la librería de la foto se baja después de cargar (sin frenar nada). */
 export function iniciarComentarios(): void {
