@@ -14,7 +14,7 @@ Dos cosas: ver qué usa de verdad la app (visitas, clics y grabaciones) y que ca
 
 | # | Pregunta | Con qué se contesta |
 |---|----------|---------------------|
-| 1 | ¿Desde Inicio, usa "Seguir aprendiendo"? | Autocaptura del clic en "Seguir" o "Repasar" (`$autocapture` con ese texto en `#/`) contra las visitas a Inicio. |
+| 1 | ¿Desde Inicio, usa "Seguir aprendiendo"? | Autocaptura del clic en "Seguir aprendiendo" o "Repasar" (`$autocapture` con ese texto en `#/`) contra las visitas a Inicio. Hasta la opción E de Inicio (2026-12-04) el botón decía "Seguir" (con el curso y el paso en el mismo botón). |
 | 2 | ¿Qué cursos abre y en qué lección se queda? | Visitas (`$pageview`) a `#/curso/<curso>/linea/<lección>`: la última de cada curso es donde se quedó. La jugada exacta dentro de la lección, en la grabación. |
 | 3 | ¿Usa el Repaso? | Visitas a `#/repaso` y a `#/leccion/…?repaso=1`. |
 | 4 | ¿Usa Refuerza? | Visitas a `#/refuerza`. |

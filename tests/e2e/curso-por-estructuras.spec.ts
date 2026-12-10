@@ -304,6 +304,8 @@ test.describe('El curso por estructuras', () => {
     }, [JSON.stringify(progreso), JSON.stringify(registro)] as const)
     await page.reload()
     await expect(page.getByTestId('repaso-hoy')).toHaveAttribute('data-n', '1')
+    // Refuerza, en Aprender (opción E de Inicio, 2026-12-04)
+    await page.goto('/#/cursos')
     await expect(page.getByTestId('ir-refuerza')).toHaveAttribute('data-n', '0')
     await page.goto('/#/repaso')
     await expect(page.getByTestId('nombre-linea')).toHaveText(mostrarTexto(ACTUAL.variantes.find((x) => x.id === 'cambio')!.nombre, 'figuras'))
@@ -311,7 +313,7 @@ test.describe('El curso por estructuras', () => {
     await expect(page.getByTestId('refuerza-vacia')).toBeVisible()
     // un fallo en una obligatoria sí sale
     await page.evaluate((r) => localStorage.setItem('ajedrez.v1.registro', r), JSON.stringify([...registro, fallo(['e4', 'c6', 'd4', 'd5', 'e5'], 'Bf5')]))
-    await page.goto('/#/')
+    await page.goto('/#/cursos')
     await page.reload()
     await expect(page.getByTestId('ir-refuerza')).toHaveAttribute('data-n', '1')
     // nada se borró

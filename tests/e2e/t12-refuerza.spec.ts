@@ -16,8 +16,8 @@ test('fallo una jugada en un curso y aparece en "Refuerza lo que fallas" (solo e
   await expect(page.getByTestId('aviso-leccion')).toHaveAttribute('data-resultado', 'incorrecta')
   await jugar(page, info, 'e2e4')
   await expect(page.getByTestId('aviso-leccion')).toHaveAttribute('data-resultado', 'correcta')
-  // a Refuerza, desde el inicio
-  await page.goto('/#/')
+  // a Refuerza, desde Aprender: su tarjeta va abajo de los cursos (opción E de Inicio, 2026-12-04)
+  await page.goto('/#/cursos')
   // el botón de la tarjeta (en el centro del iPhone puede quedar el ⓘ de "cómo funciona")
   await page.getByTestId('ir-refuerza').getByRole('link', { name: 'Reforzar' }).click()
   await expect(page.getByTestId('jugada-refuerza')).toHaveCount(1)

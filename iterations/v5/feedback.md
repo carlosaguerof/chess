@@ -36,3 +36,21 @@ Y para que no esperara la ventana de trabajo de la semana:
 > Ya avanza con eso de posthog y poderte dejar comentarios. Lo demás sí que espere a la ventana acordada
 
 Quedó como "Enviar un comentario" (`specs/ux.md`) y la analítica con PostHog (`specs/analitica.md`).
+
+## 2026-12-04 — Inicio: "Escojo opción E"
+
+Carlos probó "Seguir" en su iPhone y dijo, en la sesión "Air - chess":
+
+> En general la idea y el funcionamiento me gusta. Lo he usado y me sirve. Lo que creo que podría mejorar es el UI. Mándame este mockup en 4 opciones más y te digo cuál.
+
+El orchestrator le mandó cuatro opciones y tres preguntas. Sus respuestas, tal cual:
+
+> 1. B. Y no dice seguir que cosa? O sea no hace referencia a que es la sección de cursos o de aprender etc.
+> 2. [...] uso principalmente los curso y repaso. Refuerza no me gusta mucho, me distrae. Jugar está bien, pero la app su enfoque principal no es el juego, sino aprender jugadas y aperturas. Para jugar no tiene caso "competir" con lo que ya existe y funciona (chess.com y lichess).
+> 3. A.
+
+(La pregunta 1 era "¿qué no te encantó?" y la B, "«Seguir» no dice bien qué sigue: «2.Bc4» solo". La 3 era "¿qué avance quieres ver en Inicio?" y la A, "el del curso en el que voy".) Con eso, el orchestrator armó una quinta opción, la E, y Carlos contestó:
+
+> Escojo opción E
+
+Quedó como la tarjeta "Seguir aprendiendo" (`specs/aprender.md`, "Seguir", punto 1), Jugar en una fila chica al final de Inicio (`specs/ux.md`, "Jugar contra un bot", paso 1) y Refuerza en Aprender, abajo de los cursos (`specs/aprender.md`, "Refuerza").
