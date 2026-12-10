@@ -265,8 +265,12 @@ describe('lo que se ve en la app', () => {
     const { BASE } = await import('../../src/base/base.ts')
     const cita = /\btu gu[ií]a\b|\bmi gu[ií]a\b|gu[ií]a (dec[ií]a|dice|no dec[ií]a)|«(?!¿Y si…\?»)[^»]+»\s*:|^«[^»]+»,? dice/i
     const textos = TODOS_LOS_CURSOS.flatMap((c) => textosQueSeVen(c))
-    // los planes de la base se ven en la lección y en la guía de la partida
-    for (const a of BASE.aperturas) for (const v of a.variantes) textos.push({ donde: `base ${a.id}/${v.id}.plan`, texto: v.plan ?? '' })
+    // la base se ve en Aperturas y defensas, en la lección y en la guía de la partida: su idea, sus nombres y sus planes
+    // ("Tu guía lo dice claro", en la idea de otros-1e4, se escapaba cuando solo se miraban los planes: pase adversarial)
+    for (const a of BASE.aperturas) {
+      textos.push({ donde: `base ${a.id}.idea`, texto: a.idea ?? '' }, { donde: `base ${a.id}.nombre`, texto: a.nombre })
+      for (const v of a.variantes) textos.push({ donde: `base ${a.id}/${v.id}.plan`, texto: v.plan ?? '' }, { donde: `base ${a.id}/${v.id}.nombre`, texto: v.nombre })
+    }
     expect(textos.length).toBeGreaterThan(1000)
     expect(textos.filter((t) => /\bCarlos\b/.test(t.texto) || cita.test(t.texto)).map((t) => `${t.donde}: ${t.texto.slice(0, 90)}`)).toEqual([])
   })

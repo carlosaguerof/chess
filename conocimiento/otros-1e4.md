@@ -2,7 +2,7 @@
 
 *Other defenses to 1.e4* · ECO B00–B09 · se juega con blancas · empieza con 1.e4
 
-> Tu guía lo dice claro: desarrolla, controla el centro, enroca. Contra estas defensas no hace falta teoría: pon peones en e4 y d4, saca los caballos (Cc3, Cf3) y los alfiles, y enroca corto. Si negras gasta jugadas en peones de los flancos, tu ventaja de desarrollo crece. *(redactado por la IA)*
+> Desarrolla, controla el centro y enroca. Contra estas defensas no hace falta teoría: pon peones en e4 y d4, saca los caballos (Cc3, Cf3) y los alfiles, y enroca corto. Si negras gasta jugadas en peones de los flancos, tu ventaja de desarrollo crece. *(redactado por la IA)*
 
 Las líneas salen de la lista abierta de aperturas de lichess (`lichess-org/chess-openings`, CC0) y están validadas con el motor: ninguna jugada del lado que aprendes pierde más de 1 peón contra la mejor (Stockfish 19 lite, profundidad 18). Los planes los redactó la IA.
 
