@@ -176,7 +176,7 @@ describe('8. el tope de la cola se cumple de verdad', () => {
   /** Un comentario sin foto con sus datos de más (la narración, las jugadas, el navegador): unos 5 000 caracteres. */
   const conDatos = (i: number) =>
     evento(`comentario ${i}`, {
-      properties: { texto: `comentario ${i}`, abierto_en: `2026-12-09T22:${String(i % 60).padStart(2, '0')}:00-06:00`, pantalla_nombre: 'Partida', foto_estado: 'no_se_tomo', narracion: 'n'.repeat(3000), jugadas: Array.from({ length: 80 }, () => 'Nf3'), navegador: 'x'.repeat(400) },
+      properties: { texto: `comentario ${i}`, abierto_en: `2026-12-09T22:${String(i % 60).padStart(2, '0')}:00-06:00`, pantalla_nombre: 'Partida', foto_estado: 'no_se_tomo', fen: 'rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', leccion: 'v:avance-tal', ply: 11, lado: 'negras', pieza: 'p'.repeat(100), narracion: 'n'.repeat(3000), jugadas: Array.from({ length: 80 }, () => 'Nf3'), navegador: 'x'.repeat(400) },
     })
 
   it('sin fotos y sin caber todavía, se recortan los datos de más de los más viejos; el texto y la hora de todos se quedan', async () => {
@@ -191,6 +191,9 @@ describe('8. el tope de la cola se cumple de verdad', () => {
     // los más viejos, recortados (y lo dicen); el más nuevo, completo
     expect(g[0]!.properties).toMatchObject({ datos_estado: 'recortados_en_el_telefono', pantalla_nombre: 'Partida' })
     expect(g[0]!.properties.narracion).toBeUndefined()
+    // lo que veía se queda (revisión, 2026-12-10): la posición y, si son cortos, la lección y el paso; lo largo, no
+    expect(g[0]!.properties).toMatchObject({ fen: todos[0]!.properties.fen, leccion: 'v:avance-tal', ply: 11, lado: 'negras' })
+    expect(g[0]!.properties.pieza).toBeUndefined()
     expect(g.at(-1)!.properties.narracion).toHaveLength(3000)
     expect(g.at(-1)!.properties.datos_estado).toBeUndefined()
   })

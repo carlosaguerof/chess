@@ -209,15 +209,21 @@ const sinFoto = (e: EventoComentario, estado = 'no_cupo_en_el_telefono'): Evento
   e.properties.foto ? { ...e, properties: { ...e.properties, foto: undefined, foto_estado: estado } } : e
 
 /**
- * Lo que se queda de un comentario al que, sin fotos, todavía no le cabe la cola: el texto, su hora y dónde estaba (la
- * pantalla, la versión y la grabación, que tiene lo demás). Lo de más (la narración, las jugadas, el navegador…) se va,
- * y `datos_estado` lo dice (detalles de la tercera revisión, 2026-12-09).
+ * Lo que se queda de un comentario al que, sin fotos, todavía no le cabe la cola: el texto, su hora, dónde estaba (la
+ * pantalla, la versión, el enlace a la grabación) y lo que veía: la posición (`fen`) y, si son cortos, el curso, la
+ * lección, el paso, el lado o el bot. La grabación no basta: si los comentarios se juntan sin salir, lo más probable es
+ * que PostHog no se alcanzara y tampoco haya grabación (revisión, 2026-12-10). Lo de más (la narración, las jugadas, el
+ * navegador…) se va, y `datos_estado` lo dice (detalles de la tercera revisión, 2026-12-09).
  */
-const ESENCIALES = ['texto', 'abierto_en', 'enviado_en', 'zona_horaria', 'pantalla_ruta', 'pantalla_nombre', 'abierto_desde', 'version', 'foto_estado', 'grabacion_url', '$session_id', '$lib', '$process_person_profile', 'error_al_armar']
+const ESENCIALES = ['texto', 'abierto_en', 'enviado_en', 'zona_horaria', 'pantalla_ruta', 'pantalla_nombre', 'abierto_desde', 'version', 'foto_estado', 'grabacion_url', '$session_id', '$lib', '$process_person_profile', 'error_al_armar', 'fen', 'paso_a_paso_fen']
+/** Lo que dice en qué iba: se queda si cabe en `CORTO` caracteres. */
+const SI_SON_CORTOS = ['curso', 'leccion', 'leccion_numero', 'vuelta', 'momento', 'paso', 'ply', 'lado', 'bot', 'pieza', 'pagina', 'paso_a_paso_paso']
+const CORTO = 60
 const recortado = (e: EventoComentario): EventoComentario => {
   const f = sinFoto(e)
   if (f.properties.datos_estado) return f
-  const p = Object.fromEntries(ESENCIALES.filter((k) => k in f.properties).map((k) => [k, f.properties[k]]))
+  const queda = (k: string) => ESENCIALES.includes(k) || (SI_SON_CORTOS.includes(k) && String(f.properties[k]).length <= CORTO)
+  const p = Object.fromEntries(Object.keys(f.properties).filter(queda).map((k) => [k, f.properties[k]]))
   return { ...f, properties: { ...p, datos_estado: 'recortados_en_el_telefono' } }
 }
 
