@@ -194,15 +194,25 @@
         ]
        },
        {
-        "frase": "2.d4 d5: el peón de c4 ataca tu peón de d5, con su peón de d en d4.",
+        "frase": "Blancas pone también su peón de d en el centro: 2.d4.",
         "jugadas": [
-         "d4",
+         "d4"
+        ]
+       },
+       {
+        "frase": "2...d5: el peón de c4 ataca tu peón de d5, con su peón de d en d4.",
+        "jugadas": [
          "d5"
         ],
         "marcas": [
          {
           "tipo": "A8",
           "en": "c4",
+          "color": "rojo"
+         },
+         {
+          "tipo": "A8",
+          "en": "d4",
           "color": "rojo"
          }
         ]
@@ -256,7 +266,7 @@
         ]
        },
        {
-        "frase": "La única excepción es la Húngara, la apertura que blancas empieza con g3, donde ya jugaste ...e5."
+        "frase": "La única excepción sale en otra apertura, la Húngara, que blancas empieza con g3: ahí ya jugaste ...e5."
        }
       ]
      }
@@ -308,9 +318,10 @@
         ],
         "marcas": [
          {
-          "tipo": "A8",
-          "en": "d5",
-          "color": "verde"
+          "tipo": "A4",
+          "de": "g2",
+          "a": "d5",
+          "color": "rojo"
          }
         ]
        },
@@ -440,6 +451,11 @@
         "marcas": [
          {
           "tipo": "A8",
+          "en": "g2",
+          "color": "rojo"
+         },
+         {
+          "tipo": "A8",
           "en": "g3",
           "color": "rojo"
          }
@@ -477,16 +493,11 @@
         ]
        },
        {
-        "frase": "El motor prefiere sacar antes tu alfil de f8 por g7, con ...g6 y ...Ag7.",
+        "frase": "El motor prefiere sacar antes tu alfil de f8, con ...g6 y ...Ag7.",
         "marcas": [
          {
           "tipo": "A8",
           "en": "f8",
-          "color": "verde"
-         },
-         {
-          "tipo": "A8",
-          "en": "g7",
           "color": "verde"
          }
         ]
@@ -695,17 +706,13 @@
         ]
        },
        {
-        "frase": "Tu caballo tapa la diagonal del alfil de b2 hacia g7, en el lado donde vas a enrocar.",
+        "frase": "Tu caballo de f6 tapa la diagonal del alfil de b2, en el lado donde vas a enrocar.",
         "marcas": [
          {
-          "tipo": "A8",
-          "en": "b2",
+          "tipo": "A4",
+          "de": "b2",
+          "a": "f6",
           "color": "rojo"
-         },
-         {
-          "tipo": "A8",
-          "en": "g7",
-          "color": "verde"
          }
         ]
        },
@@ -1143,6 +1150,13 @@
         "frase": "Blancas busca Db3 contra b7: si llega antes de ...e6, ...Ca5 echa a la dama.",
         "marcas": [
          {
+          "tipo": "A7",
+          "de": "d1",
+          "a": "b3",
+          "color": "rojo",
+          "punteada": true
+         },
+         {
           "tipo": "A8",
           "en": "b7",
           "color": "verde"
@@ -1160,7 +1174,7 @@
         ]
        },
        {
-        "frase": "Con ...e6 ya jugado, ese alfil se pone en b4, donde ataca al caballo de c3.",
+        "frase": "Cuando hayas jugado ...e6, ese alfil podrá ponerse en b4, donde atacará al caballo de c3.",
         "marcas": [
          {
           "tipo": "A8",
