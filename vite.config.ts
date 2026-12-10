@@ -8,12 +8,27 @@ import react from '@vitejs/plugin-react'
  * Va escrita aquí para que el build de publicación la traiga desde cualquier Mac, sin un archivo que solo existe en una
  * máquina (specs/publicacion.md). Entra a cualquier build de producción (`npm run build`, `build:pages`, `publicar`):
  * `npm run dev`, Vitest y Playwright corren sin ella y no mandan nada. Una variable de la terminal le gana:
- * `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN= npm run build` construye sin medir nada (así corre `npm run casa`). La llave personal de la API de PostHog es secreta y nunca va al repo.
+ * `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN= npm run build` construye sin medir nada (así corre `npm run casa`). Las tres variables (llave, servidor y número) van juntas: `variablesPosthog`. La llave personal de la API de PostHog es secreta y nunca va al repo.
  */
 const POSTHOG_LLAVE = 'phc_yXu9cewh6eR9jSfBPTUWpauR5W2Mj3hrSnobmviRZTfg'
 const POSTHOG_SERVIDOR = 'https://us.i.posthog.com'
 /** El número del proyecto: para que el enlace a la grabación de cada comentario abra directo (`…/project/793136/replay/…`). */
 const POSTHOG_PROYECTO = '793136'
+
+type VariablePosthog = 'VITE_PUBLIC_POSTHOG_PROJECT_TOKEN' | 'VITE_PUBLIC_POSTHOG_HOST' | 'VITE_PUBLIC_POSTHOG_PROJECT_ID'
+
+/**
+ * Las tres variables de PostHog van juntas, nunca se pisan por separado (detalles de la tercera revisión, 2026-12-09).
+ * Sin llave en la terminal (o con la de chess), las tres son las de chess. Si la llave viene de la terminal, el servidor
+ * y el número del proyecto también, o ninguno: nunca el número de chess con otra llave (el enlace a la grabación se
+ * reescribiría con un proyecto que no es el de esa llave). Sin número no se reescribe; sin servidor, el de EE. UU.
+ */
+export function variablesPosthog(env: Partial<Record<string, string>>): Record<VariablePosthog, string> {
+  const llave = env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN
+  if (llave === undefined || llave === POSTHOG_LLAVE)
+    return { VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: POSTHOG_LLAVE, VITE_PUBLIC_POSTHOG_HOST: POSTHOG_SERVIDOR, VITE_PUBLIC_POSTHOG_PROJECT_ID: POSTHOG_PROYECTO }
+  return { VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: llave, VITE_PUBLIC_POSTHOG_HOST: env.VITE_PUBLIC_POSTHOG_HOST ?? '', VITE_PUBLIC_POSTHOG_PROJECT_ID: env.VITE_PUBLIC_POSTHOG_PROJECT_ID ?? '' }
+}
 
 /** La versión de la app (el commit), para cada comentario. */
 function versionDeLaApp(): string {
@@ -25,11 +40,7 @@ function versionDeLaApp(): string {
 }
 
 export default defineConfig(({ mode }) => {
-  if (mode === 'production') {
-    process.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN ??= POSTHOG_LLAVE
-    process.env.VITE_PUBLIC_POSTHOG_HOST ??= POSTHOG_SERVIDOR
-    process.env.VITE_PUBLIC_POSTHOG_PROJECT_ID ??= POSTHOG_PROYECTO
-  }
+  if (mode === 'production') Object.assign(process.env, variablesPosthog(process.env))
   return {
     plugins: [react()],
     define: { __VERSION_APP__: JSON.stringify(versionDeLaApp()) },
