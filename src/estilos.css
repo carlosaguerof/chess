@@ -106,7 +106,7 @@ h1, h2, h3 { margin: 0; }
 .recomendado-nombre { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* el enlace va en su renglón, pero su zona de toque mide 44 de alto sin que el renglón crezca (como `.enlace-chico`) */
 .enlace-fila { position: relative; align-self: flex-start; color: var(--texto-suave); font-size: 13px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--borde); text-underline-offset: 3px; padding: 2px 0; }
-.enlace-fila::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.enlace-fila::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 44px; } /* 44 px de toque, solo hacia abajo: hacia arriba pisaría el nombre del bot */
 .enlace-fila:hover { color: var(--texto); }
 .recomendado .boton { flex-shrink: 0; }
 /* la tarjeta "Seguir aprendiendo": el renglón, la barra y el tablero tienen alto fijo (nada brinca al cambiar el paso) */

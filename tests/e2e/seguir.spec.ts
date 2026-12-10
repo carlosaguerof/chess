@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { Chess } from 'chess.js'
-import { obligatorias } from '../../src/curso/datos.ts'
+import { obligatorias, troncoDelCurso } from '../../src/curso/datos.ts'
 import { cambiarNotacion, mostrarTexto } from '../../src/ajedrez/mostrar.ts'
 import { abrirInicioCon, cursosTerminados, enTurno, ESTADOS, NOMBRES_LARGOS, nombresPosibles, nuevoDe, ORDEN, otros } from './_seguir.ts'
 
@@ -268,6 +268,51 @@ test.describe('La frase junto al tablero (revisión, 2026-12-09)', () => {
     })
     await expect.poll(async () => (await medirFrase(page)).renglones).toBeLessThan(antes.renglones)
     expect(await medirFrase(page)).toMatchObject({ dentro: true, enteros: true })
+  })
+})
+
+test.describe('Inicio nunca queda en blanco por un dato (nota 2 de la revisión, 2026-12-10)', () => {
+  test('con el curso de la Italiana roto (una jugada que no se puede jugar), la tarjeta sale con el tablero del tronco y lleva a La idea', async ({ page }) => {
+    const errores: string[] = []
+    page.on('pageerror', (e) => errores.push(e.message))
+    // el servidor de pruebas da el curso tal cual; aquí se rompe "Bc4" en todo el archivo (el tablero de La idea la juega)
+    await page.route(/\/conocimiento\/cursos\/italiana\.json/, async (route) => {
+      const r = await route.fetch()
+      const cuerpo = (await r.text()).replace(/(\\?")Bc4(\\?")/g, '$1Zz9$2')
+      expect(cuerpo).toContain('Zz9')
+      await route.fulfill({ response: r, body: cuerpo })
+    })
+    await abrirInicioCon(page, ESTADOS['un-curso'])
+    await expect(page.getByTestId('seguir-curso')).toHaveText('Tu curso: Apertura Italiana')
+    await expect(page.getByTestId('fila-jugar')).toBeVisible()
+    // el tablero de La idea (tras 3.Bc4) no se pudo calcular: el del tronco del curso, que sale de la base
+    await expect(tablero(page)).toHaveAttribute('data-fen', fenTras(troncoDelCurso(nuevoDe('italiana:w'))))
+    await expect(tablero(page)).toHaveAttribute('data-orientacion', 'white')
+    expect(errores).toEqual([])
+    await boton(page).click()
+    await expect(page).toHaveURL(new RegExp(`#/curso/${enc('italiana:w')}/leer/idea$`))
+  })
+})
+
+test.describe('La fila de Jugar (nota 2 de la revisión, 2026-12-10)', () => {
+  test('la zona de toque de "Escoger otro bot o color" no pisa el nombre del bot, y sigue midiendo 44 px', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await abrirInicioCon(page, ESTADOS.vacio)
+    const r = await page.getByTestId('fila-jugar').evaluate((fila) => {
+      const nombre = fila.querySelector('.recomendado-nombre')!.getBoundingClientRect()
+      const enlace = fila.querySelector('.enlace-fila') as HTMLElement
+      const e = enlace.getBoundingClientRect()
+      const zona = getComputedStyle(enlace, '::after')
+      const toca = (x: number, y: number) => enlace.contains(document.elementFromPoint(x, y))
+      return {
+        // en el nombre, de arriba abajo: nada lleva a Bots
+        nombre: [0.2, 0.5, 0.8, 0.95].map((f) => toca(nombre.left + 10, nombre.top + nombre.height * f)),
+        // el enlace se toca en todo su alto y hasta 44 px desde su borde de arriba
+        enlace: toca(e.left + 10, e.top + e.height / 2) && toca(e.left + 10, e.top + 40),
+        alto: parseFloat(zona.height),
+      }
+    })
+    expect(r).toEqual({ nombre: [false, false, false, false], enlace: true, alto: 44 })
   })
 })
 

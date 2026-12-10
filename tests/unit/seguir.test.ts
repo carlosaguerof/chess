@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { instalarLocalStorage } from './memoria-navegador.ts'
 import { Chess } from 'chess.js'
-import { ORDEN_SEGUIR, plyDelNombre, primeraFrase, seguir, tarjetaSeguir, textoTerminaste } from '../../src/curso/seguir.ts'
+import { ORDEN_SEGUIR, plyDelNombre, primeraFrase, seguir, tableroConRespaldo, tableroDelPaso, tarjetaSeguir, textoTerminaste } from '../../src/curso/seguir.ts'
 import { readFileSync } from 'node:fs'
-import { jugadasDeVariante } from '../../src/curso/datos.ts'
+import { jugadasDeVariante, troncoDelCurso } from '../../src/curso/datos.ts'
 import { sanAEspanol } from '../../src/ajedrez/notacion.ts'
 import { cursos, cursoPorId } from '../../src/cursos/datos.ts'
 import { CURSOS_NUEVOS, cursoNuevo, obligatorias, opcionales } from '../../src/curso/datos.ts'
@@ -383,13 +383,13 @@ describe('La tarjeta "Seguir aprendiendo" (opción E de Inicio, 2026-12-04)', ()
     const t = tarjetaSeguir()
     if (t.fin) throw new Error('no')
     expect({ cursoId: t.cursoId, n: t.n, hechos: t.hechos, m: t.m }).toEqual({ cursoId: 'italiana:w', n: 1, hechos: 0, m: obligatorias(it).length + 4 })
-    expect(t.tablero.orientacion).toBe('white')
+    expect(t.tablero!.orientacion).toBe('white')
     // con todo hecho menos el Repaso del curso: su tablero es el de La idea
     guardarAvance(it.id, { ...terminado(it), piezas: { idea: 1, estructura: 1, errores: 1 } })
     const r = tarjetaSeguir()
     if (r.fin) throw new Error('no')
     expect({ nombre: r.nombre, n: r.n, hechos: r.hechos, tipo: r.tipo }).toEqual({ nombre: it.piezas.repaso.titulo, n: r.m, hechos: r.m - 1, tipo: 'pieza' })
-    expect(r.tablero.fen).toBe(t.tablero.fen)
+    expect(r.tablero!.fen).toBe(t.tablero!.fen)
   })
 
   it('Otras defensas contra 1.e4: "Lección N de M", el nombre de la defensa, sin frase y el tablero tras su primera jugada', () => {
@@ -450,5 +450,65 @@ describe('"Terminaste los nueve cursos" sale del mismo número que "9 de 9" (rev
     const inicio = readFileSync(new URL('../../src/pantallas/Inicio.tsx', import.meta.url), 'utf8')
     expect(inicio).not.toMatch(/Terminaste los/)
     expect(inicio).toContain('{textoTerminaste(sigue.cursos)}')
+  })
+})
+
+describe('Inicio nunca queda en blanco por un dato (nota 2 de la revisión, 2026-12-10)', () => {
+  it('si la posición del paso no se puede calcular, la del tronco; si tampoco, sin tablero', () => {
+    const roto = () => new Chess().move('Zz9') as never
+    const bueno = () => ({ fen: new Chess().fen(), orientacion: 'white' as const })
+    expect(tableroConRespaldo(bueno, roto)).toEqual(bueno())
+    expect(tableroConRespaldo(roto, bueno)).toEqual(bueno())
+    expect(tableroConRespaldo(roto, roto)).toBeUndefined()
+    expect(tableroConRespaldo(roto)).toBeUndefined()
+  })
+
+  it('con una jugada rota en el tablero de La idea, la tarjeta sale igual, con el tablero del tronco, y lleva a La idea', () => {
+    const c = nuevo('caro-kann:b')
+    const pagina = c.piezas.idea.paginas.find((p) => p.tablero?.jugadas)!
+    const antes = pagina.tablero!.jugadas!
+    const sano = tarjetaSeguir()
+    try {
+      pagina.tablero!.jugadas = [...antes.slice(0, 2), 'Zz9']
+      expect(() => tableroDelPaso(c, 'idea')).toThrow()
+      const t = tarjetaSeguir()
+      if (t.fin || sano.fin) throw new Error('no')
+      expect({ curso: t.curso, paso: t.paso, url: t.url, n: t.n }).toEqual({ curso: sano.curso, paso: sano.paso, url: sano.url, n: sano.n })
+      expect(t.tablero).toEqual({ ...tras(troncoDelCurso(c)), orientacion: 'black' })
+    } finally {
+      pagina.tablero!.jugadas = antes
+    }
+  })
+
+  it('cada paso de los ocho cursos da su tarjeta y su tablero, sin caer en el respaldo', () => {
+    let pasos = 0
+    for (const [i, id] of ORDEN_SEGUIR.slice(0, 8).entries()) {
+      const c = nuevo(id)
+      for (const p of pasosDelCurso(c, leerAvance(c.id))) {
+        local.clear()
+        for (const antes of ORDEN_SEGUIR.slice(0, i)) terminar(antes)
+        // hecho todo lo de antes de este paso: así es el que toca
+        const todos = pasosDelCurso(c, leerAvance(c.id))
+        const previos = todos.slice(
+          0,
+          todos.findIndex((x) => x.id === p.id),
+        )
+        guardarAvance(c.id, {
+          piezas: Object.fromEntries(previos.filter((x) => !x.id.startsWith('v:')).map((x) => [x.id, 1])),
+          variantes: Object.fromEntries(previos.filter((x) => x.id.startsWith('v:')).map((x) => [x.id.slice(2), { aprendida: 1, terminada: 1 }])),
+          errores: {},
+        })
+        const t = tarjetaSeguir()
+        expect(t, `${id} ${p.id}`).toMatchObject({ fin: false, cursoId: id, paso: p.nombre, url: p.url })
+        if (t.fin) continue
+        // el cálculo directo no lanza (los datos cuadran) y la tarjeta trae ese mismo tablero; un tablero de ocho filas
+        // (los de La estructura van solo con peones, sin reyes: no son una posición legal, y así se quiere)
+        const directo = tableroDelPaso(c, p.id)
+        expect(t.tablero, `${id} ${p.id}`).toEqual(directo)
+        expect(directo.fen.split(' ')[0]!.split('/'), `${id} ${p.id}`).toHaveLength(8)
+        pasos++
+      }
+    }
+    expect(pasos).toBeGreaterThanOrEqual(60)
   })
 })

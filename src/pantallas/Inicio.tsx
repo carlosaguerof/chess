@@ -139,9 +139,12 @@ function SeguirAprendiendo({ sigue }: { sigue: TarjetaSeguir }) {
       </span>
       <Avance hechos={sigue.hechos} m={sigue.m} texto={`${sigue.cuenta} ${sigue.n} de ${sigue.m}`} etiqueta="Avance del curso" />
       <div className="seguir-paso">
-        <div className="seguir-tablero">
-          <TableroMini fen={sigue.tablero.fen} orientacion={sigue.tablero.orientacion} ultima={sigue.tablero.ultima} testid="seguir-tablero" etiqueta={mostrarTexto(sigue.nombre)} />
-        </div>
+        {/* sin tablero solo si un dato no dejó calcularlo: el texto toma el ancho y el bloque conserva su alto */}
+        {sigue.tablero && (
+          <div className="seguir-tablero">
+            <TableroMini fen={sigue.tablero.fen} orientacion={sigue.tablero.orientacion} ultima={sigue.tablero.ultima} testid="seguir-tablero" etiqueta={mostrarTexto(sigue.nombre)} />
+          </div>
+        )}
         <TextoDelPaso tipo={sigue.tipo} nombre={sigue.nombre} frase={sigue.frase} />
       </div>
       <button type="button" className="boton primario grande" onClick={() => navegar(sigue.url)} data-testid="seguir-inicio" data-curso={sigue.cursoId}>
@@ -178,7 +181,7 @@ const MINIMO_FRASE = 2
 /**
  * Al lado del tablero: "Lección", el nombre del paso (hasta tres renglones) y la frase de qué trata, en los renglones
  * enteros que quepan en el alto del tablero; si caben menos de dos, sin frase. Así el bloque nunca crece y la frase no
- * se corta a la mitad de un renglón: se corta al final de una palabra, con «…».
+ * se corta a la mitad de un renglón: el último renglón termina en «…», que puede caer a media palabra (`line-clamp`).
  *
  * Se mide al pintar y otra vez cuando cambia el alto de "Lección" o del nombre (otra notación, otro ancho) o cuando
  * termina de cargar una letra: la primera vez que se abre la app, Inter llega después y el nombre puede cambiar de
@@ -215,7 +218,7 @@ function TextoDelPaso({ tipo, nombre, frase }: { tipo: 'leccion' | 'pieza'; nomb
       obs.disconnect()
       letras?.removeEventListener('loadingdone', medir)
     }
-  }, [nombre, frase])
+  }, [tipo, nombre, frase])
   return (
     <div className="seguir-texto" ref={caja}>
       {tipo === 'leccion' && <span className="seguir-tipo">Lección</span>}

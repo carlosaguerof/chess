@@ -5,6 +5,7 @@ import { leerProgreso } from '../repertorio/estado.ts'
 import { pasosDelCurso, siguientePaso } from '../pantallas/CursoPagina.tsx'
 import { leerAvance } from './avance.ts'
 import { cursoNuevo, jugadasDeVariante, troncoDelCurso } from './datos.ts'
+import { frasesDe } from './textos.ts'
 import { soloPeones } from './pasos.ts'
 import { cursoQueQueda } from './queda.ts'
 import type { DatosCurso, TableroLeer } from './tipos.ts'
@@ -44,7 +45,8 @@ export type TarjetaSeguir =
       nombre: string
       /** de qué trata la lección: la primera frase de su introducción; las piezas no llevan */
       frase?: string
-      tablero: TableroSeguir
+      /** Sin tablero solo si ni la posición del paso ni la del tronco del curso se pudieron calcular (un dato roto). */
+      tablero?: TableroSeguir
     })
   | { fin: true; url: string; cursos: number }
 
@@ -83,8 +85,11 @@ export function plyDelNombre(nombre: string): number | undefined {
   return max
 }
 
-/** La primera frase de un texto (las de "1.e4" o "3...Af5" no cortan: después del punto no va un espacio). */
-export const primeraFrase = (t: string): string => t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/)[0]!.trim()
+/**
+ * La primera frase de un texto, cortada igual que en la lección (`frasesDe`): las de "1.e4" o "3...Af5" no cortan,
+ * porque después del punto no va un espacio.
+ */
+export const primeraFrase = (t: string): string => (frasesDe(t)[0] ?? t).trim()
 
 /** El tablero de una pieza para leer: el de su primera página que lo tenga. */
 function tableroDePieza(t: TableroLeer | undefined, orientacion: TableroSeguir['orientacion']): TableroSeguir | undefined {
@@ -102,7 +107,7 @@ function tableroDePieza(t: TableroLeer | undefined, orientacion: TableroSeguir['
  * distingue de las demás (sin ella, donde empieza la lección, o lo que comparten todas). La idea y La estructura: el de
  * su primera página con tablero; Errores y trampas y el Repaso del curso, que no traen, el de La idea.
  */
-function tableroDelPaso(c: DatosCurso, id: string): TableroSeguir {
+export function tableroDelPaso(c: DatosCurso, id: string): TableroSeguir {
   const lado = c.color === 'w' ? 'white' : 'black'
   const deLaIdea = () => tableroDePieza(c.piezas.idea.paginas.find((p) => p.tablero)?.tablero, lado) ?? posicion(troncoDelCurso(c), troncoDelCurso(c).length, lado)
   if (id.startsWith('v:')) {
@@ -115,6 +120,25 @@ function tableroDelPaso(c: DatosCurso, id: string): TableroSeguir {
   if (id === 'estructura') return tableroDePieza(c.piezas.estructura.paginas.find((p) => p.tablero)?.tablero, lado) ?? deLaIdea()
   return deLaIdea()
 }
+
+/**
+ * El tablero de la tarjeta, sin tumbar Inicio: si la posición del paso no se puede calcular (una jugada que no se puede
+ * jugar, una lección que ya no está), la del tronco del curso; si tampoco, sin tablero. La tarjeta y su botón salen
+ * igual (nota 2 de la revisión, 2026-12-10). Que los datos de hoy no caigan aquí lo prueba `tests/unit/seguir.test.ts`.
+ */
+export function tableroConRespaldo(calcular: () => TableroSeguir, respaldo?: () => TableroSeguir): TableroSeguir | undefined {
+  for (const intento of [calcular, respaldo]) {
+    if (!intento) continue
+    try {
+      return intento()
+    } catch {
+      // un dato que no cuadra: el siguiente intento
+    }
+  }
+  return undefined
+}
+
+const delTronco = (c: DatosCurso) => () => posicion(troncoDelCurso(c), troncoDelCurso(c).length, c.color === 'w' ? 'white' : 'black')
 
 /** El paso que toca en un curso, o `undefined` si ya lo terminé. */
 function pasoDe(id: string, leer: LecturaSeguir): { paso: string; url: string; detalle: Detalle } | undefined {
@@ -137,7 +161,7 @@ function pasoDe(id: string, leer: LecturaSeguir): { paso: string; url: string; d
         tipo: v ? 'leccion' : 'pieza',
         nombre: p.nombre,
         ...(v?.intro ? { frase: primeraFrase(v.intro) } : {}),
-        tablero: tableroDelPaso(nuevo, p.id),
+        tablero: tableroConRespaldo(() => tableroDelPaso(nuevo, p.id), delTronco(nuevo)),
       },
     }
   }
@@ -166,7 +190,7 @@ function pasoDe(id: string, leer: LecturaSeguir): { paso: string; url: string; d
       hechos: cuentan.filter((x) => hechas[x.id]).length,
       tipo: 'leccion',
       nombre,
-      tablero: posicion(l.jugadas, curso.color === 'w' ? 2 : 1, curso.color === 'w' ? 'white' : 'black'),
+      tablero: tableroConRespaldo(() => posicion(l.jugadas, curso.color === 'w' ? 2 : 1, curso.color === 'w' ? 'white' : 'black')),
     },
   }
 }
