@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { Chess } from 'chess.js'
 import { obligatorias } from '../../src/curso/datos.ts'
 import { cambiarNotacion, mostrarTexto } from '../../src/ajedrez/mostrar.ts'
-import { abrirInicioCon, cursosTerminados, ESTADOS, nombresPosibles, nuevoDe, ORDEN, otros } from './_seguir.ts'
+import { abrirInicioCon, cursosTerminados, enTurno, ESTADOS, NOMBRES_LARGOS, nombresPosibles, nuevoDe, ORDEN, otros } from './_seguir.ts'
 
 /**
  * "Seguir aprendiendo" en Inicio, la opción E (Carlos, 2026-12-04; `specs/aprender.md`, "Seguir"): una tarjeta con el
@@ -51,7 +51,7 @@ async function esperarCuenta(page: Page, texto: string, hechos: number, m: numbe
 test.describe('Seguir aprendiendo en Inicio', () => {
   test('es lo primero de Inicio; debajo, el Repaso de hoy y al final Jugar; un solo botón verde grande y sin Refuerza', async ({ page }) => {
     await abrirInicioCon(page, ESTADOS.vacio)
-    await expect(page.locator('.inicio > *').first()).toHaveAttribute('data-testid', 'tarjeta-seguir')
+    await expect(page.locator('.inicio > :not(.solo-lectores)').first()).toHaveAttribute('data-testid', 'tarjeta-seguir')
     const y = async (id: string) => (await page.getByTestId(id).boundingBox())!.y
     expect(await y('tarjeta-seguir')).toBeLessThan(await y('repaso-hoy'))
     expect(await y('repaso-hoy')).toBeLessThan(await y('fila-jugar'))
@@ -226,6 +226,64 @@ test.describe('Seguir aprendiendo en Inicio', () => {
       [[...nombres.map((n) => mostrarTexto(n)), ...conLetras(nombres)], cursosLargos] as const,
     )
     expect(medidas.filter((m) => !m.cabe).map((m) => m.n)).toEqual([])
+  })
+})
+
+/** La frase junto al tablero: cuántos renglones se ven (0 si no sale), si queda dentro de la caja y en renglones enteros. */
+const medirFrase = (page: Page) =>
+  page.evaluate(() => {
+    const f = document.querySelector('[data-testid="seguir-frase"]') as HTMLElement | null
+    if (!f || getComputedStyle(f).display === 'none') return { renglones: 0, dentro: true, enteros: true }
+    const r = f.getBoundingClientRect()
+    const caja = f.parentElement!.getBoundingClientRect()
+    return { renglones: Math.round(r.height / 19), dentro: r.bottom <= caja.bottom + 0.5, enteros: Math.abs(r.height / 19 - Math.round(r.height / 19)) < 0.05 }
+  })
+
+test.describe('La frase junto al tablero (revisión, 2026-12-09)', () => {
+  test('con los nombres más largos, a 390 y a 360: la frase sale en dos renglones o más, o no sale; nunca en uno', async ({ page }) => {
+    const vistos: string[] = []
+    for (const ancho of [390, 360]) {
+      await page.setViewportSize({ width: ancho, height: 800 })
+      for (const [id, v] of NOMBRES_LARGOS) {
+        await abrirInicioCon(page, enTurno(id, v))
+        await expect(page.getByTestId('seguir-paso')).toHaveText(mostrarTexto(obligatorias(nuevoDe(id)).find((x) => x.id === v)!.nombre))
+        const f = await medirFrase(page)
+        vistos.push(`${ancho} ${v}: ${f.renglones}`)
+        expect(f, `${ancho} ${v}`).toMatchObject({ dentro: true, enteros: true })
+        expect(f.renglones, `${ancho} ${v}`).not.toBe(1)
+      }
+    }
+    // el peor caso, a 360, se queda sin frase: así la prueba sí mira el muñón que la regla evita
+    expect(vistos).toContain('360 valenciana: 0')
+  })
+
+  test('se vuelve a medir cuando el nombre cambia de renglones sin que cambie la caja (como cuando carga la letra)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await abrirInicioCon(page, ESTADOS['a-medias'])
+    const antes = await medirFrase(page)
+    expect(antes.renglones).toBeGreaterThanOrEqual(2)
+    // la letra de reemplazo es más angosta que Inter: al llegar Inter, el nombre puede tomar un renglón más
+    await page.getByTestId('seguir-paso').evaluate((n) => {
+      n.style.letterSpacing = '6px'
+    })
+    await expect.poll(async () => (await medirFrase(page)).renglones).toBeLessThan(antes.renglones)
+    expect(await medirFrase(page)).toMatchObject({ dentro: true, enteros: true })
+  })
+})
+
+test.describe('Para quien no ve la pantalla (revisión, 2026-12-09)', () => {
+  test('Inicio tiene su título; el tablero se nombra en la notación de Ajustes; con todo terminado, la barra es de los cursos', async ({ page }) => {
+    const [id, v] = NOMBRES_LARGOS[2] // "3...Ac5 y 4...d6 (La Bourdonnais)": un alfil, que cambia entre figuras y letras
+    const nombre = obligatorias(nuevoDe(id)).find((x) => x.id === v)!.nombre
+    await abrirInicioCon(page, { ...enTurno(id, v), notacion: 'letras' })
+    await expect(page.getByRole('heading', { level: 1, name: 'Inicio' })).toBeAttached()
+    const [enLetras] = conLetras([nombre])
+    expect(enLetras).toContain('Bc5')
+    await expect(page.getByTestId('seguir-paso')).toHaveText(enLetras!)
+    await expect(page.getByRole('img', { name: enLetras })).toBeVisible()
+    await expect(page.getByRole('progressbar', { name: 'Avance del curso' })).toBeVisible()
+    await abrirInicioCon(page, ESTADOS.todo)
+    await expect(page.getByRole('progressbar', { name: 'Cursos terminados' })).toBeVisible()
   })
 })
 

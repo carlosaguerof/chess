@@ -129,7 +129,16 @@ function pasoDe(id: string, leer: LecturaSeguir): { paso: string; url: string; d
     return {
       paso: p.nombre,
       url: p.url,
-      detalle: { cuenta: 'Paso', n: pasos.findIndex((x) => x.id === p.id) + 1, m: pasos.length, hechos: pasos.filter((x) => x.hecho).length, tipo: v ? 'leccion' : 'pieza', nombre: p.nombre, ...(v?.intro ? { frase: primeraFrase(v.intro) } : {}), tablero: tableroDelPaso(nuevo, p.id) },
+      detalle: {
+        cuenta: 'Paso',
+        n: pasos.findIndex((x) => x.id === p.id) + 1,
+        m: pasos.length,
+        hechos: pasos.filter((x) => x.hecho).length,
+        tipo: v ? 'leccion' : 'pieza',
+        nombre: p.nombre,
+        ...(v?.intro ? { frase: primeraFrase(v.intro) } : {}),
+        tablero: tableroDelPaso(nuevo, p.id),
+      },
     }
   }
   // Otras defensas contra 1.e4, con la lección de antes: terminado con sus lecciones hechas; si no, la que fallé en esta
@@ -150,7 +159,15 @@ function pasoDe(id: string, leer: LecturaSeguir): { paso: string; url: string; d
     paso: `Lección ${n} de ${cuentan.length}: ${nombre}`,
     url: `/leccion/${encodeURIComponent(curso.id)}/${curso.lecciones.indexOf(l)}`,
     // su tablero: la defensa del rival, su primera jugada (estas lecciones no traen introducción: van sin frase)
-    detalle: { cuenta: 'Lección', n, m: cuentan.length, hechos: cuentan.filter((x) => hechas[x.id]).length, tipo: 'leccion', nombre, tablero: posicion(l.jugadas, curso.color === 'w' ? 2 : 1, curso.color === 'w' ? 'white' : 'black') },
+    detalle: {
+      cuenta: 'Lección',
+      n,
+      m: cuentan.length,
+      hechos: cuentan.filter((x) => hechas[x.id]).length,
+      tipo: 'leccion',
+      nombre,
+      tablero: posicion(l.jugadas, curso.color === 'w' ? 2 : 1, curso.color === 'w' ? 'white' : 'black'),
+    },
   }
 }
 
@@ -165,6 +182,36 @@ export function tarjetaSeguir(leer: LecturaSeguir = DEL_TELEFONO): TarjetaSeguir
   }
   return { fin: true, url: '/repaso', cursos: ORDEN_SEGUIR.length }
 }
+
+const EN_LETRAS = [
+  'cero',
+  'un',
+  'dos',
+  'tres',
+  'cuatro',
+  'cinco',
+  'seis',
+  'siete',
+  'ocho',
+  'nueve',
+  'diez',
+  'once',
+  'doce',
+  'trece',
+  'catorce',
+  'quince',
+  'dieciséis',
+  'diecisiete',
+  'dieciocho',
+  'diecinueve',
+  'veinte',
+]
+
+/**
+ * Lo que dice la tarjeta con todo terminado, con el mismo número que su "N de N" (`cursos`): si el orden cambia, los dos
+ * cambian juntos (revisión, 2026-12-09). Hasta veinte, en letras; más, en cifras.
+ */
+export const textoTerminaste = (n: number): string => (n === 1 ? 'Terminaste el curso' : `Terminaste los ${EN_LETRAS[n] ?? n} cursos`)
 
 /**
  * Lo siguiente que toca: el primer curso del orden que no he terminado y, dentro, su paso. Solo lee lo guardado; no

@@ -21,7 +21,7 @@ import { jugadasEnEspanol } from '../ajedrez/reglas.ts'
 import { IconoAtras, IconoFoco, IconoOjo } from '../componentes/Iconos.tsx'
 import { COMO_FUNCIONA_REFUERZA, Info } from '../componentes/ComoFunciona.tsx'
 import { Chess } from 'chess.js'
-import { leer } from '../estado/almacen.ts'
+import { volverAAprender } from '../aprender/volver.ts'
 
 const POR_RONDA = 10
 
@@ -69,7 +69,7 @@ export function Refuerza() {
  */
 const Titulo = () => (
   <>
-    <a className="volver" href={leer<string>('pestana-aprender', 'blancas') === 'negras' ? '#/cursos/negras' : '#/cursos'} data-testid="volver-refuerza">
+    <a className="volver" href={volverAAprender()} data-testid="volver-refuerza">
       <IconoAtras /> Aperturas y defensas
     </a>
     <div className="titulo-info">

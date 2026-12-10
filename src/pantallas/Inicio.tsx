@@ -11,7 +11,8 @@ import { leerRegistro } from '../registro/almacen-registro.ts'
 import { dia, leerRepaso, minutos, paraHoy, repasoActivo, sumarDias } from '../repaso/repaso.ts'
 import { COMO_FUNCIONA_REPASO, Info } from '../componentes/ComoFunciona.tsx'
 import { Texto } from '../componentes/Notacion.tsx'
-import { tarjetaSeguir, type TarjetaSeguir } from '../curso/seguir.ts'
+import { tarjetaSeguir, textoTerminaste, type TarjetaSeguir } from '../curso/seguir.ts'
+import { mostrarTexto } from '../ajedrez/mostrar.ts'
 
 /**
  * Inicio, la opción E (Carlos, 2026-12-04: "Escojo opción E"; `specs/aprender.md`, "Seguir"). De arriba abajo: la
@@ -42,6 +43,8 @@ export function Inicio() {
   }
   return (
     <div className="inicio">
+      {/* un título para quien no ve la pantalla (VoiceOver lista los títulos); a la vista, la tarjeta ya dice dónde estás */}
+      <h1 className="solo-lectores">Inicio</h1>
       <SeguirAprendiendo sigue={sigue} />
       {repaso &&
         (repaso.n > 0 ? (
@@ -121,9 +124,9 @@ function SeguirAprendiendo({ sigue }: { sigue: TarjetaSeguir }) {
     return (
       <section className="tarjeta seguir-tarjeta" aria-label="Seguir aprendiendo" data-testid="tarjeta-seguir" data-fin="">
         <span className="seguir-curso" data-testid="seguir-curso">
-          Terminaste los nueve cursos
+          {textoTerminaste(sigue.cursos)}
         </span>
-        <Avance hechos={sigue.cursos} m={sigue.cursos} texto={`${sigue.cursos} de ${sigue.cursos}`} />
+        <Avance hechos={sigue.cursos} m={sigue.cursos} texto={`${sigue.cursos} de ${sigue.cursos}`} etiqueta="Cursos terminados" />
         <button type="button" className="boton primario grande" onClick={() => navegar(sigue.url)} data-testid="seguir-inicio" data-curso="">
           Repasar
         </button>
@@ -134,10 +137,10 @@ function SeguirAprendiendo({ sigue }: { sigue: TarjetaSeguir }) {
       <span className="seguir-curso" data-testid="seguir-curso">
         Tu curso: {sigue.curso}
       </span>
-      <Avance hechos={sigue.hechos} m={sigue.m} texto={`${sigue.cuenta} ${sigue.n} de ${sigue.m}`} />
+      <Avance hechos={sigue.hechos} m={sigue.m} texto={`${sigue.cuenta} ${sigue.n} de ${sigue.m}`} etiqueta="Avance del curso" />
       <div className="seguir-paso">
         <div className="seguir-tablero">
-          <TableroMini fen={sigue.tablero.fen} orientacion={sigue.tablero.orientacion} ultima={sigue.tablero.ultima} testid="seguir-tablero" etiqueta={sigue.nombre} />
+          <TableroMini fen={sigue.tablero.fen} orientacion={sigue.tablero.orientacion} ultima={sigue.tablero.ultima} testid="seguir-tablero" etiqueta={mostrarTexto(sigue.nombre)} />
         </div>
         <TextoDelPaso tipo={sigue.tipo} nombre={sigue.nombre} frase={sigue.frase} />
       </div>
@@ -153,11 +156,11 @@ function SeguirAprendiendo({ sigue }: { sigue: TarjetaSeguir }) {
  * M". Va en el renglón de la barra y no en el del curso: "Tu curso: Otras defensas contra 1.e4" y la cuenta no caben
  * juntos a 390 de ancho.
  */
-function Avance({ hechos, m, texto }: { hechos: number; m: number; texto: string }) {
+function Avance({ hechos, m, texto, etiqueta }: { hechos: number; m: number; texto: string; etiqueta: string }) {
   const pct = m > 0 ? (hechos / m) * 100 : 0
   return (
     <div className="seguir-avance">
-      <div className="seguir-barra" role="progressbar" aria-label="Avance del curso" aria-valuemin={0} aria-valuemax={m} aria-valuenow={hechos} data-testid="seguir-barra" data-hechos={hechos} data-m={m}>
+      <div className="seguir-barra" role="progressbar" aria-label={etiqueta} aria-valuemin={0} aria-valuemax={m} aria-valuenow={hechos} data-testid="seguir-barra" data-hechos={hechos} data-m={m}>
         <div className="seguir-barra-lleno" style={{ width: `${pct}%` }} />
       </div>
       <span className="seguir-cuenta" data-testid="seguir-cuenta">
@@ -169,10 +172,17 @@ function Avance({ hechos, m, texto }: { hechos: number; m: number; texto: string
 
 /** Lo que mide un renglón de la frase (`.seguir-frase`, en `src/estilos.css`). */
 const RENGLON_FRASE = 19
+/** Con menos renglones libres que estos, la frase no sale: un solo renglón con «…» no dice de qué trata (revisión, 2026-12-09). */
+const MINIMO_FRASE = 2
 
 /**
  * Al lado del tablero: "Lección", el nombre del paso (hasta tres renglones) y la frase de qué trata, en los renglones
- * enteros que quepan en el alto del tablero. Así el bloque nunca crece y la frase no se corta a la mitad de un renglón.
+ * enteros que quepan en el alto del tablero; si caben menos de dos, sin frase. Así el bloque nunca crece y la frase no
+ * se corta a la mitad de un renglón: se corta al final de una palabra, con «…».
+ *
+ * Se mide al pintar y otra vez cuando cambia el alto de "Lección" o del nombre (otra notación, otro ancho) o cuando
+ * termina de cargar una letra: la primera vez que se abre la app, Inter llega después y el nombre puede cambiar de
+ * renglones sin que la caja, de alto fijo, cambie de tamaño (revisión, 2026-12-09).
  */
 function TextoDelPaso({ tipo, nombre, frase }: { tipo: 'leccion' | 'pieza'; nombre: string; frase?: string }) {
   const caja = useRef<HTMLDivElement>(null)
@@ -181,19 +191,30 @@ function TextoDelPaso({ tipo, nombre, frase }: { tipo: 'leccion' | 'pieza'; nomb
     const c = caja.current
     const f = parrafo.current
     if (!c || !f) return
+    const antes: HTMLElement[] = []
+    for (let e = c.firstElementChild; e && e !== f; e = e.nextElementSibling) antes.push(e as HTMLElement)
     const medir = () => {
       // lo que ocupan "Lección" y el nombre, cada uno con su separación (`gap`, 4 px)
-      let usado = 0
-      for (let e = c.firstElementChild; e && e !== f; e = e.nextElementSibling) usado += (e as HTMLElement).offsetHeight + 4
-      const libre = c.clientHeight - usado
-      const renglones = Math.max(0, Math.floor(libre / RENGLON_FRASE))
+      const usado = antes.reduce((suma, e) => suma + e.offsetHeight + 4, 0)
+      const caben = Math.max(0, Math.floor((c.clientHeight - usado) / RENGLON_FRASE))
+      const renglones = caben >= MINIMO_FRASE ? caben : 0
       f.style.webkitLineClamp = String(renglones)
       f.style.display = renglones === 0 ? 'none' : ''
+      f.dataset.renglones = String(renglones)
     }
     medir()
     const obs = new ResizeObserver(medir)
     obs.observe(c)
-    return () => obs.disconnect()
+    for (const e of antes) obs.observe(e)
+    const letras = document.fonts
+    let vivo = true
+    letras?.ready.then(() => vivo && medir())
+    letras?.addEventListener('loadingdone', medir)
+    return () => {
+      vivo = false
+      obs.disconnect()
+      letras?.removeEventListener('loadingdone', medir)
+    }
   }, [nombre, frase])
   return (
     <div className="seguir-texto" ref={caja}>

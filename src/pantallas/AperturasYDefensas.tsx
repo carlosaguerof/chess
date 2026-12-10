@@ -10,13 +10,14 @@ import { aperturaPorId, variantePorClave } from '../base/base.ts'
 import { lineaEnEspanol } from '../ajedrez/notacion.ts'
 import { TableroMini } from '../componentes/TableroMini.tsx'
 import { IconoAdelante, IconoAtras, IconoCorazon, IconoFinal, IconoInicio } from '../componentes/Iconos.tsx'
-import { guardar, leer } from '../estado/almacen.ts'
+import { guardar } from '../estado/almacen.ts'
 import { navegar } from '../ruta.ts'
 import { useEffect, useState } from 'react'
 import { avanceVariantes, cursoNuevo } from '../curso/datos.ts'
 import { leerAvance } from '../curso/avance.ts'
 import { cursoQueQueda } from '../curso/queda.ts'
 import { TarjetaRefuerza } from '../componentes/TarjetaRefuerza.tsx'
+import { volverAAprender } from '../aprender/volver.ts'
 
 /**
  * Nota 1 (L3): "Aperturas y defensas", la sección Aprender. Arriba, "Con blancas" y "Con negras"; cada apertura mía en
@@ -175,11 +176,8 @@ function ConFavoritas({ pestana }: { pestana: 'favoritas' | 'todas' }) {
   )
 }
 
-/** A dónde regresa "Volver": a la pestaña de donde vine (sin favoritas, a la del color de la apertura). */
-const volverASeccion = (c: Curso) => {
-  if (!FAVORITAS_PRENDIDAS) return c.color === 'b' ? '#/cursos/negras' : '#/cursos'
-  return leer<string>('pestana-aprender', 'favoritas') === 'todas' ? '#/cursos/todas' : '#/cursos'
-}
+/** A dónde regresa "Volver": a la pestaña de donde vine (sin favoritas, a la del color de la apertura); la regla, en `aprender/volver.ts`. */
+const volverASeccion = (c: Curso) => volverAAprender(c.color)
 
 /** La página de una apertura: el tablero, sus variantes de la más común a la más rara, y empezar a aprenderla. */
 export function PaginaApertura({ id }: { id: string }) {

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { instalarLocalStorage } from './memoria-navegador.ts'
 import { Chess } from 'chess.js'
-import { ORDEN_SEGUIR, plyDelNombre, primeraFrase, seguir, tarjetaSeguir } from '../../src/curso/seguir.ts'
+import { ORDEN_SEGUIR, plyDelNombre, primeraFrase, seguir, tarjetaSeguir, textoTerminaste } from '../../src/curso/seguir.ts'
+import { readFileSync } from 'node:fs'
 import { jugadasDeVariante } from '../../src/curso/datos.ts'
 import { sanAEspanol } from '../../src/ajedrez/notacion.ts'
 import { cursos, cursoPorId } from '../../src/cursos/datos.ts'
@@ -40,7 +41,11 @@ beforeEach(() => {
 /** El curso nuevo detrás de una tarjeta (la Caro-Kann abre el curso por estructuras). */
 const nuevo = (id: string): DatosCurso => cursoNuevo(cursoQueQueda(id) ?? id)!
 const guardarAvance = (cursoId: string, a: AvanceCurso) => local.set(`${P}curso:${cursoId}`, JSON.stringify(a))
-const terminado = (c: DatosCurso): AvanceCurso => ({ piezas: { idea: 1, estructura: 1, errores: 1, repaso: 1 }, variantes: Object.fromEntries(obligatorias(c).map((v) => [v.id, { aprendida: 1, terminada: 1 }])), errores: {} })
+const terminado = (c: DatosCurso): AvanceCurso => ({
+  piezas: { idea: 1, estructura: 1, errores: 1, repaso: 1 },
+  variantes: Object.fromEntries(obligatorias(c).map((v) => [v.id, { aprendida: 1, terminada: 1 }])),
+  errores: {},
+})
 const terminar = (id: string) => guardarAvance(nuevo(id).id, terminado(nuevo(id)))
 const otros = () => cursoPorId('otros-1e4:w')!
 const guardarProgreso = (ids: string[]) => local.set(`${P}progreso`, JSON.stringify(Object.fromEntries(ids.map((id) => [id, { fecha: 1 }]))))
@@ -51,7 +56,11 @@ describe('Seguir · el orden', () => {
   it('son los nueve cursos de Aprender, cada uno una tarjeta que existe, en el orden que escogió Carlos', () => {
     expect(ORDEN_SEGUIR).toHaveLength(9)
     expect(new Set(ORDEN_SEGUIR).size).toBe(9)
-    expect([...ORDEN_SEGUIR].sort()).toEqual(cursos().map((c) => c.id).sort())
+    expect([...ORDEN_SEGUIR].sort()).toEqual(
+      cursos()
+        .map((c) => c.id)
+        .sort(),
+    )
     // los nombres de las tarjetas, como los dice la regla
     expect(ORDEN_SEGUIR.map((id) => cursoPorId(id)!.nombre)).toEqual([
       'Defensa Caro-Kann',
@@ -191,7 +200,11 @@ describe('Seguir · lo guardado dañado no lo tumba', () => {
     }
   })
   it('progreso o falladas dañados, con Otras defensas en turno: cuentan como vacíos', () => {
-    for (const [progreso, falladas] of [['null', 'null'], ['"x"', '{"a":1}'], ['{roto', '[1, null]']]) {
+    for (const [progreso, falladas] of [
+      ['null', 'null'],
+      ['"x"', '{"a":1}'],
+      ['{roto', '[1, null]'],
+    ]) {
       local.clear()
       sesion.clear()
       terminarLosOchoNuevos()
@@ -206,7 +219,13 @@ describe('Seguir · Otras defensas contra 1.e4 (la lección de antes)', () => {
   it('con los ocho nuevos terminados: su primera lección, en el orden de su página', () => {
     terminarLosOchoNuevos()
     const o = otros()
-    expect(seguir()).toEqual({ fin: false, cursoId: 'otros-1e4:w', curso: 'Otras defensas contra 1.e4', paso: `Lección 1 de 8: ${o.lecciones[0]!.familia}`, url: `/leccion/${encodeURIComponent(o.id)}/0` })
+    expect(seguir()).toEqual({
+      fin: false,
+      cursoId: 'otros-1e4:w',
+      curso: 'Otras defensas contra 1.e4',
+      paso: `Lección 1 de 8: ${o.lecciones[0]!.familia}`,
+      url: `/leccion/${encodeURIComponent(o.id)}/0`,
+    })
   })
   it('la primera sin hacer', () => {
     terminarLosOchoNuevos()
@@ -265,7 +284,13 @@ describe('Seguir · solo lee lo guardado', () => {
   it('localStorage y sessionStorage quedan idénticos, en cada caso', () => {
     const casos: (() => void)[] = [
       () => {},
-      () => guardarAvance(nuevo('caro-kann:b').id, { piezas: { idea: 1 }, variantes: {}, errores: {}, enCurso: { linea: `v:${obligatorias(nuevo('caro-kann:b'))[1]!.id}`, vuelta: 'practicar', ply: 3, fecha: 1 } }),
+      () =>
+        guardarAvance(nuevo('caro-kann:b').id, {
+          piezas: { idea: 1 },
+          variantes: {},
+          errores: {},
+          enCurso: { linea: `v:${obligatorias(nuevo('caro-kann:b'))[1]!.id}`, vuelta: 'practicar', ply: 3, fecha: 1 },
+        }),
       () => {
         terminar('caro-kann:b')
         guardarProgreso(cursoPorId('italiana:w')!.lecciones.map((l) => l.id))
@@ -329,7 +354,14 @@ describe('La tarjeta "Seguir aprendiendo" (opción E de Inicio, 2026-12-04)', ()
     if (t.fin) throw new Error('no')
     expect(t.m).toBe(pasosDelCurso(ck, leerAvance(ck.id)).length)
     expect(t.m).toBe(obligatorias(ck).length + 4)
-    expect({ cuenta: t.cuenta, n: t.n, hechos: t.hechos, tipo: t.tipo, nombre: t.nombre, frase: t.frase }).toEqual({ cuenta: 'Paso', n: 1, hechos: 0, tipo: 'pieza', nombre: 'La idea', frase: undefined })
+    expect({ cuenta: t.cuenta, n: t.n, hechos: t.hechos, tipo: t.tipo, nombre: t.nombre, frase: t.frase }).toEqual({
+      cuenta: 'Paso',
+      n: 1,
+      hechos: 0,
+      tipo: 'pieza',
+      nombre: 'La idea',
+      frase: undefined,
+    })
     expect(t.tablero).toEqual({ ...tras(['e4', 'c6', 'd4', 'd5']), orientacion: 'black' })
   })
 
@@ -404,5 +436,19 @@ describe('La tarjeta "Seguir aprendiendo" (opción E de Inicio, 2026-12-04)', ()
     expect(primeraFrase('Empiezas desde 1.e4 c6 2.d4 d5. Después blancas cierra.')).toBe('Empiezas desde 1.e4 c6 2.d4 d5.')
     expect(primeraFrase('Tras 3.e5 Af5, blancas juega 4.Cc3 y va por tu alfil.')).toBe('Tras 3.e5 Af5, blancas juega 4.Cc3 y va por tu alfil.')
     expect(primeraFrase('Tras 3...Af5 sigue. Otra.')).toBe('Tras 3...Af5 sigue.')
+  })
+})
+
+describe('"Terminaste los nueve cursos" sale del mismo número que "9 de 9" (revisión, 2026-12-09)', () => {
+  it('con todo terminado, el texto y la cuenta salen del largo del orden', () => {
+    expect(textoTerminaste(ORDEN_SEGUIR.length)).toBe('Terminaste los nueve cursos')
+    expect(textoTerminaste(10)).toBe('Terminaste los diez cursos')
+    expect(textoTerminaste(1)).toBe('Terminaste el curso')
+    expect(textoTerminaste(25)).toBe('Terminaste los 25 cursos')
+  })
+  it('Inicio no lo escribe a mano: usa textoTerminaste con la misma cuenta que la barra', () => {
+    const inicio = readFileSync(new URL('../../src/pantallas/Inicio.tsx', import.meta.url), 'utf8')
+    expect(inicio).not.toMatch(/Terminaste los/)
+    expect(inicio).toContain('{textoTerminaste(sigue.cursos)}')
   })
 })
