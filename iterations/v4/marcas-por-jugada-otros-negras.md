@@ -2,7 +2,7 @@
 
 > Generado con `node scripts/marcas-por-jugada.ts` (correcciones, C5; reglas de las marcas v1.3, 2026-10-30). La prueba `tests/unit/correcciones-marcas.test.ts` revisa que esté al día. Sirve para revisar que solo se marque lo que no se ve solo (R8): lo del rival en su frase, antes de tu jugada; lo tuyo, después. Una marca de una frase de tu jugada se ve después de jugarla; las de "hace", solo en Practicar.
 
-**Jugadas con marcas: 24 de 88.** Más 17 frases del plan y del paso a paso.
+**Jugadas con marcas: 24 de 88.** Más 71 frases del plan y del paso a paso.
 
 | Jugada | Línea | De quién | Marcas | En qué frase |
 |---|---|---|---|---|
@@ -110,6 +110,60 @@
 | plan otras-bird tuyo frase 1 | Enroca, y después ...c5 o ...h6. | flecha c7→c5 (A3, verde, punteada) |
 | plan otras-bird rival frase 1 | Blancas busca e4. | flecha e3→e4 (A7, roja, punteada) |
 | plan inglesa-anglo-eslava-g3 tuyo frase 1 | Sin damas, saca tu alfil de f8 a e7 y enroca. | flecha f8→e7 (A3, verde, punteada) |
+| estructura 1, paso 2 | Pongas o no ...c6, tu peón va a d5. La pregunta de este curso: qué peón de blancas ataca tu peón de d5. | casilla d5 (A8, verde) |
+| estructura 1, paso 7 | 2.d4 d5: el peón de c4 ataca tu peón de d5, con su peón de d en d4. | casilla c4 (A8, roja) |
+| estructura 1, paso 9 | Si blancas lleva su peón de e a e4 contra tu peón de d5, es otra cosa: este curso no la cubre, salvo en la Húngara, donde ya tienes ...e5. | casilla d5 (A8, verde) |
+| estructura 1, paso 11 | Volvemos a la posición después de tu ...d5 contra el caballo de f3. Tras 2.d4, también llegas al Centro libre. | casilla f3 (A8, roja) |
+| estructura 2, paso 2 | Blancas saca su alfil, 2.Ag2, a la diagonal larga, la que cruza el tablero de esquina a esquina. Desde ahí mira tu peón de d5. | casilla d5 (A8, verde) |
+| estructura 2, paso 3 | Apoyas tu peón de d5 con el de c, 2...c6: queda apoyado y le tapa la diagonal al alfil de g2. | casilla d5 (A8, verde); casilla g2 (A8, roja) |
+| estructura 2, paso 4 | Los dos sacan un caballo, 3.Cf3 Cf6: tu caballo de f6 vigila e4 y apoya d5. | casilla d5 (A8, verde) |
+| estructura 2, paso 5 | Blancas enroca, 4.0-0, y tu alfil sale y ataca al caballo de f3: 4...Ag4. | casilla f3 (A8, roja) |
+| estructura 2, paso 9 | Con peones blancos en g3 y d3, y ninguno en c4, como aquí, agrandas tu centro con ...e5. | casilla g3 (A8, roja); casilla d3 (A8, roja) |
+| estructura 2, paso 10 | Lo juegas cuando tu caballo de d7 lo apoya: ahora tienes el centro con dos peones. | casilla d7 (A8, verde) |
+| estructura 2, paso 11 | Después sacas tu alfil de f8 a d6 y enrocas. | casilla f8 (A8, verde) |
+| estructura 2, paso 12 | Blancas busca e4: si lo empuja, cambias en e4 y te queda tu peón de e5 en el centro. | casilla e5 (A8, verde) |
+| estructura 2, paso 14 | Tu alfil de c8 sale a f5 o a g4, antes de ...e6. | casilla g4 (A8, verde) |
+| estructura 2, paso 15 | Y blancas juega con piezas: un alfil en la diagonal larga, con g3 y Ag2 o con b3 y Ab2, o el peón de f. | casilla g3 (A8, roja) |
+| estructura 2, paso 19 | Pero ahí el motor prefiere sacar tu alfil de f8 por g7: ...g6 y ...Ag7. | casilla f8 (A8, verde); casilla g7 (A8, verde) |
+| estructura 2, paso 22 | Ningún peón de blancas ataca tu peón de d5: ni el de c ni el de e. | casilla d5 (A8, verde) |
+| estructura 2, paso 23 | Tus dos peones del centro: d5 y e5. | casilla d5 (A8, verde); casilla e5 (A8, verde) |
+| estructura 2, paso 24 | Los peones de blancas que se movieron: d3 y g3. | casilla d3 (A8, roja); casilla g3 (A8, roja) |
+| estructura 3, paso 1 | Blancas abre con 1.Cf3 y contestas 1...d5: vigilas e4 y le abres camino a tu alfil de c8. | casilla c8 (A8, verde) |
+| estructura 3, paso 2 | Blancas ataca tu peón de d5 con 2.c4, y lo defiendes con el peón de c, 2...c6, como en la Eslava. | casilla d5 (A8, verde) |
+| estructura 3, paso 3 | Si blancas cambia en d5, retomas con un peón y sigues en el centro; tu alfil de c8 queda libre para salir. | casilla d5 (A8, verde); casilla c8 (A8, verde) |
+| estructura 3, paso 5 | Con su peón en b3, su dama ya no puede ir ahí contra b7: tu alfil sale sin dejar nada colgando. | casilla b3 (A8, roja); casilla b7 (A8, verde) |
+| estructura 3, paso 6 | Blancas saca su alfil a la diagonal larga, 4.Ab2, y juegas 4...e6, que apoya tu peón de d5. | casilla d5 (A8, verde) |
+| estructura 3, paso 7 | Tu alfil ya salió a f5: tu peón de e6 ya no lo encierra. | casilla f5 (A8, verde); casilla e6 (A8, verde) |
+| estructura 3, paso 8 | Blancas juega 5.e3, que abre su alfil de f1, y sacas tu caballo: 5...Cf6. | casilla f1 (A8, roja) |
+| estructura 3, paso 9 | Tu caballo tapa la diagonal del alfil de b2 hacia g7. | casilla b2 (A8, roja); casilla g7 (A8, verde) |
+| estructura 3, paso 10 | Tu caballo también vigila e4 y apoya tu peón de d5. | casilla d5 (A8, verde) |
+| estructura 3, paso 11 | Después sacas tu caballo de b8 a d7 y tu alfil de f8 a e7, y enrocas. | casilla b8 (A8, verde); casilla f8 (A8, verde) |
+| estructura 3, paso 12 | Blancas busca d4 o cambiar en d5. | casilla d5 (A8, verde) |
+| estructura 3, paso 14 | Blancas saca su otro caballo, 4.Cc3. Con su caballo en c3 y sin cambio en d5, lo más sencillo es primero ...e6. | casilla d5 (A8, verde) |
+| estructura 3, paso 15 | Si sacas antes tu alfil, 4...Af5, blancas toma tu peón de d5 con su peón de c4: 5.cxd5. | flecha c4→d5 (A9, roja) |
+| estructura 3, paso 16 | Retomas con tu peón de c6: 5...cxd5. | flecha c6→d5 (A9, verde) |
+| estructura 3, paso 17 | Su dama ataca b7 y d5 a la vez, 6.Db3, y tu alfil vuelve a c8 para cuidar b7, 6...Ac8: gastó dos jugadas. | flecha b3→b7 (A4, roja); flecha b3→d5 (A4, roja) |
+| estructura 3, paso 18 | Otra regla: volvemos a la posición después de tu ...c6. Ahora blancas juega 3.g3, y tu caballo sale a cuidar d5: 3...Cf6. | casilla d5 (A8, verde) |
+| estructura 3, paso 20 | Blancas toma otra vez tu peón de d5 con su peón de c4: 5.cxd5. | flecha c4→d5 (A9, roja) |
+| estructura 3, paso 21 | Y otra vez retomas con tu peón de c6: 5...cxd5. | flecha c6→d5 (A9, verde) |
+| estructura 3, paso 22 | Su dama ataca tu peón de b7 desde b3: 6.Db3. | flecha b3→b7 (A4, roja) |
+| estructura 3, paso 23 | Aquí no hay caballo blanco en c3, y tu caballo de f6 cuida d5. | casilla f6 (A8, verde); casilla d5 (A8, verde) |
+| estructura 3, paso 24 | Entonces 6...Db6 cuida tu peón de b7; ...e6 lo dejaría caer. | casilla b7 (A8, verde) |
+| estructura 3, paso 27 | Tu peón de d5, sostenido por tu peón de c6, como en la Eslava. | casilla d5 (A8, verde); casilla c6 (A8, verde) |
+| estructura 3, paso 28 | Y tu peón de e6, que también lo apoya. | casilla e6 (A8, verde) |
+| estructura 3, paso 29 | El de c4 de blancas ataca tu peón de d5, y no hay peón blanco en d4. | casilla c4 (A8, roja); casilla d5 (A8, verde) |
+| estructura 3, paso 30 | Los otros peones de blancas que se movieron: b3 y e3. | casilla b3 (A8, roja); casilla e3 (A8, roja) |
+| estructura 4, paso 3 | Blancas saca su caballo, 2.Cc3, y pones tu peón en el centro, 2...d5, apoyado por el de c6. | casilla c6 (A8, verde) |
+| estructura 4, paso 4 | Tu peón de d5 ataca el peón de c4. | casilla d5 (A8, verde); casilla c4 (A8, roja) |
+| estructura 4, paso 5 | Blancas toma tu peón de d5 con su peón de c4: 3.cxd5. | flecha c4→d5 (A9, roja) |
+| estructura 4, paso 6 | Retomas con tu peón de c6: 3...cxd5. Sigues con un peón en el centro. | flecha c6→d5 (A9, verde) |
+| estructura 4, paso 8 | Defiendes d5 con tu caballo, 4...Cf6, y sigues con el plan del Cambio de la Eslava: sacar tus piezas igual que blancas. | casilla d5 (A8, verde) |
+| estructura 4, paso 9 | Blancas saca su alfil, 5.Af4, y tu caballo sale, 5...Cc6: vigila d4 y e5, como en el Cambio de la Eslava. | casilla d4 (A8, roja) |
+| estructura 4, paso 10 | Después sacas tu alfil de c8 a f5, juegas ...e6, sacas tu alfil de f8 y enrocas. | casilla c8 (A8, verde); casilla f8 (A8, verde) |
+| estructura 4, paso 11 | Blancas busca Db3 contra b7: si llega antes de ...e6, ...Ca5 echa a la dama. | casilla b7 (A8, verde) |
+| estructura 4, paso 12 | Con ...e6 ya jugado, tu alfil de f8 se pone en b4. | casilla f8 (A8, verde) |
+| estructura 4, paso 17 | Tus peones del centro: d5 y e6. | casilla d5 (A8, verde); casilla e6 (A8, verde) |
+| estructura 4, paso 18 | Los de blancas: d4 y e3. Nadie tiene peón en la columna c. | casilla d4 (A8, roja); casilla e3 (A8, roja) |
 | plan otras-hungara paso a paso, paso 4 | Blancas busca e4 para pelear por el centro. | flecha e2→e4 (A7, roja, punteada) |
 | plan inglesa-caro-kann paso a paso, paso 4 | Blancas busca Db3 contra b7. | flecha b3→b7 (A4, roja) |
 | plan otras-bird paso a paso, paso 3 | Blancas busca e4. | flecha e3→e4 (A7, roja, punteada) |

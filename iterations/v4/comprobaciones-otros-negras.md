@@ -202,3 +202,12 @@ Los ids que cita el mapa (`iterations/v4/mapa-otros-negras.md` y el MAPA de la c
 | P2-otros-negras-19-inglesa-gurevich-opc | `node motor.mjs mejores "c4 c6 Nf3 d5 e3 Nf6 Nc3" --prof 18 --n 3` | Mueven: negras · profundidad 18 · +0.33  Nbd7 d4 e6 Bd3 dxc4 Bxc4 b5 Bd3 · +0.34  e6 d4 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 · +0.34  g6 d4 Bg7 Bd3 O-O O-O Bg4 h3 |
 | P2-otros-negras-20-inglesa-gurevich-opc | `node motor.mjs mejores "c4 c6 Nf3 d5 e3 Nf6 Nc3 e6 d4" --prof 18 --n 3` | Mueven: negras · profundidad 18 · +0.28  Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6 e4 · +0.33  Bd6 Bd3 dxc4 Bxc4 b5 Bd3 Nbd7 O-O · +0.37  Be7 Bd3 O-O O-O c5 dxc5 dxc4 Bxc4 |
 | P2-otros-negras-21-inglesa-gurevich-opc | `node motor.mjs mejores "c4 c6 Nf3 d5 e3 Nf6 Nc3 e6 Qc2" --prof 18 --n 3` | Mueven: negras · profundidad 18 · +0.15  Nbd7 d4 Bd6 e4 dxe4 Nxe4 Nxe4 Qxe4 · +0.17  Bd6 d4 Nbd7 Be2 O-O O-O e5 cxd5 · +0.29  b6 d4 Bb7 Bd3 Be7 O-O O-O Rd1 |
+
+## La estructura, de la partida real a los peones (2026-12-09)
+
+Las dos reglas de la página de la Anglo-Eslava pasaron al paso a paso y se juegan desde la lección de la página (1.Cf3 d5 2.c4 c6), no desde 1.c4 c6 2.Cf3 d5. No hay afirmación nueva ni comando nuevo: las dos líneas llegan a la misma posición que ya midió el motor (chess.js, FEN sin los contadores).
+
+| Línea del paso a paso | Misma posición que | Comprobación que vale |
+|---|---|---|
+| `Nf3 d5 c4 c6 e3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3 Bc8` | `c4 c6 Nf3 d5 e3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3 Bc8` (el «Ver qué pasaría» de 4...e6 en la Gurevich) | O-gu-4af5 |
+| `Nf3 d5 c4 c6 g3 Nf6 Bg2 Bf5 cxd5 cxd5 Qb3 Qb6` | `c4 c6 Nf3 d5 g3 Nf6 Bg2 Bf5 cxd5 cxd5 Qb3 Qb6` (la regla de la Anglo-Eslava con g3) | M-ag-db3-db6 |

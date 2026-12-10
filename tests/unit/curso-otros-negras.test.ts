@@ -166,6 +166,9 @@ describe('...c6 + ...d5 · lo guardado y el Repaso', () => {
 // La tabla: el término y la frase que lo explica. Lo demás de la regla, en tests/unit/estructura-de-la-partida.test.ts.
 describe('La estructura de Otras aperturas de blancas · cada término se explica la primera vez que sale', () => {
   it('cada término común que usa, y "estructura de peones" en El mapa', () => {
-    cadaTerminoSeExplica(c, {})
+    cadaTerminoSeExplica(c, {
+      'estructura de peones': 'es la forma que dejan los peones',
+      'diagonal larga': 'la que cruza el tablero de esquina a esquina',
+    })
   })
 })
