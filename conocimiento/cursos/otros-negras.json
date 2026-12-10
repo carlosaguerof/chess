@@ -162,9 +162,16 @@
         ]
        },
        {
-        "frase": "…3.Ag2: blancas juega con piezas.",
+        "frase": "…3.Ag2: ningún peón blanco ataca tu peón de d5, y blancas pelea por el centro con piezas, como este alfil.",
         "jugadas": [
          "Bg2"
+        ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d5",
+          "color": "verde"
+         }
         ]
        },
        {
@@ -201,17 +208,7 @@
         ]
        },
        {
-        "frase": "Es la misma posición que la Eslava, y su mapa te dice qué hacer."
-       },
-       {
-        "frase": "Si blancas lleva su peón de e a e4 contra tu peón de d5, es otra cosa: este curso no la cubre, salvo en la Húngara, donde ya tienes ...e5.",
-        "marcas": [
-         {
-          "tipo": "A8",
-          "en": "d5",
-          "color": "verde"
-         }
-        ]
+        "frase": "Es la posición de la Defensa Eslava, que tiene su propio curso: el mapa de ese curso te dice qué hacer."
        },
        {
         "frase": "Volvemos a la posición inicial. Si contestas 1.e3 con 1...d5, casi siempre llegas al Centro libre.",
@@ -222,7 +219,7 @@
         ]
        },
        {
-        "frase": "Volvemos a la posición después de tu ...d5 contra el caballo de f3. Tras 2.d4, también llegas al Centro libre.",
+        "frase": "Volvemos a la posición después de tu ...d5 contra el caballo de f3. Tras 2.d4, casi siempre llegas también al Centro libre.",
         "reinicio": [
          "Nf3",
          "d5"
@@ -237,6 +234,29 @@
           "color": "rojo"
          }
         ]
+       },
+       {
+        "frase": "Pero si después blancas pone también su peón en c4, junto al de d4, ya es la Eslava.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d4",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Una cuarta posibilidad, que este curso no enseña: que blancas lleve su peón de e a e4 contra tu peón de d5.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "La única excepción es la Húngara, la apertura que blancas empieza con g3, donde ya jugaste ...e5."
        }
       ]
      }
@@ -244,7 +264,7 @@
     {
      "subtitulo": "El Centro libre",
      "texto": [
-      "Ningún peón de blancas ataca tu peón de d5, y blancas juega con piezas. Tu plan: sacar tus piezas a casillas activas y enrocar."
+      "Ningún peón de blancas ataca tu peón de d5, y blancas pelea por el centro con piezas. Tu plan: sacar tus piezas a casillas desde donde miran el centro, y enrocar."
      ],
      "tablero": {
       "jugadas": [
@@ -275,7 +295,7 @@
      "pasoAPaso": {
       "pasos": [
        {
-        "frase": "Blancas abre con 1.g3 y contestas 1...d5: tienes el centro, y blancas tendrá que reaccionar para no quedarse sin él.",
+        "frase": "Blancas abre con 1.g3, la Húngara, y contestas 1...d5: tienes el centro, y blancas tendrá que reaccionar para no quedarse sin él.",
         "jugadas": [
          "g3",
          "d5"
@@ -295,7 +315,7 @@
         ]
        },
        {
-        "frase": "Apoyas tu peón de d5 con el de c, 2...c6: queda apoyado y le tapa la diagonal al alfil de g2.",
+        "frase": "Apoyas tu peón de d5 con el de c, 2...c6: tu peón de d5 queda apoyado y le tapa la diagonal al alfil de g2.",
         "jugadas": [
          "c6"
         ],
@@ -403,10 +423,10 @@
         ]
        },
        {
-        "frase": "En el Centro libre, tu plan son principios generales: sacas tus piezas a casillas activas y enrocas."
+        "frase": "En el Centro libre, tu plan son principios generales: sacas tus piezas a casillas desde donde miran el centro, y enrocas."
        },
        {
-        "frase": "Tu alfil de c8 sale a f5 o a g4, antes de ...e6.",
+        "frase": "Tu alfil de c8 sale a f5 o a g4 antes de mover tu peón de e, como aquí.",
         "marcas": [
          {
           "tipo": "A8",
@@ -416,7 +436,7 @@
         ]
        },
        {
-        "frase": "Y blancas juega con piezas: un alfil en la diagonal larga, con g3 y Ag2 o con b3 y Ab2, o el peón de f.",
+        "frase": "Y blancas pelea por el centro con piezas: un alfil en la diagonal larga, con g3 y Ag2 o con b3 y Ab2.",
         "marcas": [
          {
           "tipo": "A8",
@@ -426,7 +446,7 @@
         ]
        },
        {
-        "frase": "Volvemos a la posición inicial. Si blancas abre con 1.f4 y contestas 1...d5…",
+        "frase": "Volvemos a la posición inicial. Blancas también puede vigilar e5 con su peón de f: si abre con 1.f4 y contestas 1...d5…",
         "reinicio": [],
         "jugadas": [
          "f4",
@@ -447,7 +467,17 @@
         ]
        },
        {
-        "frase": "Pero ahí el motor prefiere sacar tu alfil de f8 por g7: ...g6 y ...Ag7.",
+        "frase": "Aquí tu alfil de c8 ya no es lo primero.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c8",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "El motor prefiere sacar antes tu alfil de f8 por g7, con ...g6 y ...Ag7.",
         "marcas": [
          {
           "tipo": "A8",
@@ -529,7 +559,7 @@
     {
      "subtitulo": "La Anglo-Eslava",
      "texto": [
-      "El peón de c4 de blancas ataca tu peón de d5, sin un peón blanco en d4, y tu peón de c6 lo sostiene. Tu plan: tu alfil de c8 sale antes de ...e6, como en la Eslava."
+      "El peón blanco de c4 ataca tu peón de d5, sin peón blanco en d4, y tu peón de c6 lo sostiene. Tu plan: tu alfil de c8 sale antes de ...e6, salvo si blancas tiene su caballo en c3 y no cambió en d5."
      ],
      "tablero": {
       "jugadas": [
@@ -600,24 +630,24 @@
         ]
        },
        {
-        "frase": "Blancas juega 3.b3, para sacar su alfil por b2, y tu alfil sale antes de cerrar el centro: 3...Af5.",
+        "frase": "Blancas juega 3.b3, para sacar su alfil por b2, y tu alfil sale antes de cerrar el centro, como en la Eslava: 3...Af5.",
         "jugadas": [
          "b3",
          "Bf5"
         ]
        },
        {
-        "frase": "Con su peón en b3, su dama ya no puede ir ahí contra b7: tu alfil sale sin dejar nada colgando.",
+        "frase": "Con tu alfil fuera de c8, tu peón de b7 queda sin defensa, y la dama blanca podría atacarlo desde b3. Aquí no puede: su peón ya ocupa b3.",
         "marcas": [
-         {
-          "tipo": "A8",
-          "en": "b3",
-          "color": "rojo"
-         },
          {
           "tipo": "A8",
           "en": "b7",
           "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "b3",
+          "color": "rojo"
          }
         ]
        },
@@ -665,7 +695,7 @@
         ]
        },
        {
-        "frase": "Tu caballo tapa la diagonal del alfil de b2 hacia g7.",
+        "frase": "Tu caballo tapa la diagonal del alfil de b2 hacia g7, en el lado donde vas a enrocar.",
         "marcas": [
          {
           "tipo": "A8",
@@ -728,7 +758,7 @@
         ]
        },
        {
-        "frase": "Blancas saca su otro caballo, 4.Cc3. Con su caballo en c3 y sin cambio en d5, lo más sencillo es primero ...e6.",
+        "frase": "Blancas saca su otro caballo, 4.Cc3. Con su caballo en c3, y mientras no cambie en d5, lo más sencillo es jugar primero ...e6. Mira por qué.",
         "jugadas": [
          "Nc3"
         ],
@@ -860,7 +890,7 @@
         ]
        },
        {
-        "frase": "Aquí no hay caballo blanco en c3, y tu caballo de f6 cuida d5.",
+        "frase": "Aquí no hay caballo blanco en c3 que pueda tomar tu peón de d5, y tu caballo de f6 lo cuida.",
         "marcas": [
          {
           "tipo": "A8",
@@ -968,7 +998,7 @@
     {
      "subtitulo": "La Eslava",
      "texto": [
-      "Si blancas pone también su peón en d4, ya es la Eslava: usa su mapa. En la lección de 1.c4, blancas cambia en d5 y llegas al Cambio de la Eslava: sacas tus piezas igual que blancas."
+      "Si blancas pone también su peón en d4, ya es la Eslava: usa el mapa del curso de la Eslava. En la lección 1.c4 c6 2.Cc3, blancas cambia en d5 y llegas al Cambio de la Eslava: sacas tus piezas como en un espejo."
      ],
      "tablero": {
       "jugadas": [
@@ -1016,19 +1046,22 @@
         ]
        },
        {
-        "frase": "Tu peón de d5 ataca el peón de c4.",
+        "frase": "El peón de c4 ataca tu peón de d5, y el tuyo ataca el suyo.",
         "marcas": [
-         {
-          "tipo": "A8",
-          "en": "d5",
-          "color": "verde"
-         },
          {
           "tipo": "A8",
           "en": "c4",
           "color": "rojo"
+         },
+         {
+          "tipo": "A8",
+          "en": "d5",
+          "color": "verde"
          }
         ]
+       },
+       {
+        "frase": "Hasta aquí no hay peón blanco en d4: por la pregunta del mapa, sería la Anglo-Eslava."
        },
        {
         "frase": "Blancas toma tu peón de d5 con su peón de c4: 3.cxd5.",
@@ -1065,7 +1098,7 @@
         ]
        },
        {
-        "frase": "Defiendes d5 con tu caballo, 4...Cf6, y sigues con el plan del Cambio de la Eslava: sacar tus piezas igual que blancas.",
+        "frase": "Defiendes d5 con tu caballo, 4...Cf6, y sigues con el plan del Cambio de la Eslava: sacar tus piezas como en un espejo de las de blancas.",
         "jugadas": [
          "Nf6"
         ],
@@ -1092,16 +1125,16 @@
         ]
        },
        {
-        "frase": "Después sacas tu alfil de c8 a f5, juegas ...e6, sacas tu alfil de f8 y enrocas.",
+        "frase": "Como en un espejo: su alfil está en f4, y el tuyo saldrá de c8 a f5.",
         "marcas": [
          {
           "tipo": "A8",
-          "en": "c8",
-          "color": "verde"
+          "en": "f4",
+          "color": "rojo"
          },
          {
           "tipo": "A8",
-          "en": "f8",
+          "en": "c8",
           "color": "verde"
          }
         ]
@@ -1117,7 +1150,7 @@
         ]
        },
        {
-        "frase": "Con ...e6 ya jugado, tu alfil de f8 se pone en b4.",
+        "frase": "Después juegas ...e6, sacas tu alfil de f8 y enrocas.",
         "marcas": [
          {
           "tipo": "A8",
@@ -1127,29 +1160,13 @@
         ]
        },
        {
-        "frase": "Volvemos a la posición después de tu ...c6. Con 2.d4 d5 ya es la Eslava, por otro orden: usa su mapa.",
-        "reinicio": [
-         "c4",
-         "c6"
-        ],
-        "jugadas": [
-         "d4",
-         "d5"
-        ]
-       },
-       {
-        "frase": "Volvemos a la lección, después de tu ...Cc6.",
-        "reinicio": [
-         "c4",
-         "c6",
-         "Nc3",
-         "d5",
-         "cxd5",
-         "cxd5",
-         "d4",
-         "Nf6",
-         "Bf4",
-         "Nc6"
+        "frase": "Con ...e6 ya jugado, ese alfil se pone en b4, donde ataca al caballo de c3.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c3",
+          "color": "rojo"
+         }
         ]
        },
        {
@@ -1195,7 +1212,17 @@
         ]
        },
        {
-        "frase": "Es la estructura del Cambio de la Eslava: el mismo plan."
+        "frase": "Ya ningún peón ataca tu peón de d5, pero no es el Centro libre: los peones de c se cambiaron en d5.",
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "d5",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Es la estructura del Cambio de la Eslava, la Eslava sin peones de c: el mismo plan."
        }
       ]
      }

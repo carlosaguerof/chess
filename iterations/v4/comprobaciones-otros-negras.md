@@ -211,3 +211,13 @@ Las dos reglas de la página de la Anglo-Eslava pasaron al paso a paso y se jueg
 |---|---|---|
 | `Nf3 d5 c4 c6 e3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3 Bc8` | `c4 c6 Nf3 d5 e3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3 Bc8` (el «Ver qué pasaría» de 4...e6 en la Gurevich) | O-gu-4af5 |
 | `Nf3 d5 c4 c6 g3 Nf6 Bg2 Bf5 cxd5 cxd5 Qb3 Qb6` | `c4 c6 Nf3 d5 g3 Nf6 Bg2 Bf5 cxd5 cxd5 Qb3 Qb6` (la regla de la Anglo-Eslava con g3) | M-ag-db3-db6 |
+
+### Las correcciones del pase adversarial (2026-12-09)
+
+Una afirmación nueva, medida con `node scripts/motor-comprobar.ts` (Stockfish 19 lite, un hilo, profundidad 18), y una que se suavizó con lo que ya estaba medido.
+
+| Id | Comando | Resultado del motor | Dónde lo dice el curso |
+|---|---|---|---|
+| M-gu-db6-cxd5 | `node scripts/motor-comprobar.ts jugada "Nf3 d5 c4 c6 e3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3" "Qb6" --prof 18` | mejor: +0.34 Bc8 Bb5+ Nc6 e4 e6 d3 Bd7 exd5 · Qb6: +1.56 Qb6 Nxd5 Qxb3 Nxf6+ gxf6 axb3 Nc6 d4 · pierde 122 centipeones contra la mejor | La Anglo-Eslava, paso 23: «Aquí no hay caballo blanco en c3 que pueda tomar tu peón de d5, y tu caballo de f6 lo cuida.» Con el caballo en c3, ...Db6 pierde d5 por Cxd5; sin él (M-ag-db3-db6), ...Db6 cuida b7. |
+| M-gu-db6-cxd5 (respuesta) | `node scripts/motor-comprobar.ts mejores "Nf3 d5 c4 c6 e3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3 Qb6" --prof 18 --n 3` | +1.31 Nxd5 Qxb3 Nxf6+ gxf6 axb3 Nc6 d4 Rg8 · +0.69 Bb5+ Nc6 Nxd5 · +0.59 Qxb6 axb6 Ne5 | La mejor de blancas es tomar d5 con el caballo. |
+| G-nf3d5d4 (ya medida) | arriba, en «Lo que sostiene el mapa» | las tres mejores de negras siguen con c4 de blancas | El mapa, pasos 10 y 11: «Tras 2.d4, casi siempre llegas también al Centro libre» (las partidas: 95.6 % y 89.3 %, `iterations/v4/mapa-otros-negras.md` línea 85) y «Pero si después blancas pone también su peón en c4, junto al de d4, ya es la Eslava» (el motor juega c4). |
