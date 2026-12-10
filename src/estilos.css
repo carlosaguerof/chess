@@ -97,11 +97,31 @@ h1, h2, h3 { margin: 0; }
 .inicio { display: flex; flex-direction: column; gap: 16px; }
 .en-curso { display: flex; align-items: center; gap: 12px; text-decoration: none; border: 2px solid var(--acento-sombra); }
 .en-curso div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.recomendado { display: flex; flex-direction: column; gap: 14px; }
 .etiqueta { margin: 0; color: var(--texto-apagado); font-weight: 700; font-size: 13px; }
-.recomendado-bot { display: flex; gap: 16px; align-items: center; }
-.recomendado-bot h1 { font-size: 28px; }
-.frase { margin: 6px 0 0; color: var(--texto-suave); font-size: 16px; line-height: 1.35; }
+/* Inicio, opción E (2026-12-04): Jugar en una fila chica al final; el retrato, el bot y su nivel, el enlace y "Jugar" gris */
+.recomendado { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.recomendado-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.recomendado-nombre { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* el enlace va en su renglón, pero su zona de toque mide 44 de alto sin que el renglón crezca (como `.enlace-chico`) */
+.enlace-fila { position: relative; align-self: flex-start; color: var(--texto-apagado); font-size: 13px; font-weight: 600; text-decoration: none; padding: 2px 0; }
+.enlace-fila::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.enlace-fila:hover { color: var(--texto); }
+.recomendado .boton { flex-shrink: 0; }
+/* la tarjeta "Seguir aprendiendo": el renglón, la barra y el tablero tienen alto fijo (nada brinca al cambiar el paso) */
+.seguir-tarjeta { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+.seguir-curso { height: 20px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--texto-apagado); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: -6px; }
+/* "Paso N de M" va a la derecha de la barra: junto al curso no cabe a 390 de ancho */
+.seguir-avance { display: flex; align-items: center; gap: 10px; height: 18px; }
+.seguir-cuenta { flex-shrink: 0; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--texto-apagado); }
+.seguir-barra { flex: 1; height: 6px; border-radius: 3px; background: var(--fondo-panel-2); overflow: hidden; }
+.seguir-barra-lleno { height: 100%; background: var(--acento); border-radius: 3px; }
+.seguir-paso { display: flex; gap: 14px; align-items: center; height: 128px; }
+.seguir-tablero { width: 128px; height: 128px; flex-shrink: 0; }
+/* el nombre, hasta tres renglones; la frase, en los renglones enteros que sobren del alto del tablero (`TextoDelPaso`) */
+.seguir-texto { flex: 1; min-width: 0; height: 128px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.seguir-tipo { font-size: 12px; line-height: 15px; font-weight: 600; color: var(--texto-apagado); }
+.seguir-nombre { font-size: 20px; line-height: 24px; font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; flex-shrink: 0; }
+.seguir-frase { font-size: 14px; line-height: 19px; color: var(--texto-suave); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; flex-shrink: 0; }
 
 /* ---------- Jugar, como "Play Bots" (L2) ---------- */
 .volver { display: inline-flex; align-items: center; gap: 4px; color: var(--texto-apagado); text-decoration: none; font-weight: 600; }

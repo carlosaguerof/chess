@@ -21,6 +21,7 @@ import { jugadasEnEspanol } from '../ajedrez/reglas.ts'
 import { IconoAtras, IconoFoco, IconoOjo } from '../componentes/Iconos.tsx'
 import { COMO_FUNCIONA_REFUERZA, Info } from '../componentes/ComoFunciona.tsx'
 import { Chess } from 'chess.js'
+import { leer } from '../estado/almacen.ts'
 
 const POR_RONDA = 10
 
@@ -62,12 +63,20 @@ export function Refuerza() {
   )
 }
 
-/** El título con su ⓘ (Nota 1 de los ajustes de la app). */
+/**
+ * El título con su ⓘ (Nota 1 de los ajustes de la app) y, arriba, la salida a Aprender: Refuerza se abre desde ahí,
+ * abajo de los cursos (opción E de Inicio, 2026-12-04), y regresa a la pestaña de donde vino.
+ */
 const Titulo = () => (
-  <div className="titulo-info">
-    <h1>Refuerza lo que fallas</h1>
-    <Info explicacion={COMO_FUNCIONA_REFUERZA} />
-  </div>
+  <>
+    <a className="volver" href={leer<string>('pestana-aprender', 'blancas') === 'negras' ? '#/cursos/negras' : '#/cursos'} data-testid="volver-refuerza">
+      <IconoAtras /> Aperturas y defensas
+    </a>
+    <div className="titulo-info">
+      <h1>Refuerza lo que fallas</h1>
+      <Info explicacion={COMO_FUNCIONA_REFUERZA} />
+    </div>
+  </>
 )
 
 function posicionCorta(j: JugadaARepasar): string {

@@ -27,7 +27,7 @@ export function Marco(props: { actual: string; secciones: EntradaMenu[]; mas: En
   const [abierto, setAbierto] = useState(false)
   // al cambiar de pantalla (también con "atrás" del navegador), el menú se cierra
   useEffect(() => setAbierto(false), [props.actual])
-  const activo = (r: string) => (r === '/' ? props.actual === '/' : props.actual.startsWith(r) || (r === '/cursos' && props.actual.startsWith('/curso')))
+  const activo = (r: string) => (r === '/' ? props.actual === '/' : props.actual.startsWith(r) || (r === '/cursos' && (props.actual.startsWith('/curso') || props.actual.startsWith('/refuerza'))))
   return (
     <div className="marco">
       {/* arriba, del alto de la hora del iPhone: lo que se desliza no se ve detrás de ella (2026-10-30) */}

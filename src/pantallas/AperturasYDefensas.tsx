@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react'
 import { avanceVariantes, cursoNuevo } from '../curso/datos.ts'
 import { leerAvance } from '../curso/avance.ts'
 import { cursoQueQueda } from '../curso/queda.ts'
+import { TarjetaRefuerza } from '../componentes/TarjetaRefuerza.tsx'
 
 /**
  * Nota 1 (L3): "Aperturas y defensas", la sección Aprender. Arriba, "Con blancas" y "Con negras"; cada apertura mía en
@@ -137,6 +138,8 @@ function PorColor({ color }: { color: 'w' | 'b' }) {
             <Tarjeta key={c.id} curso={c} favorita={false} hechas={hechas} />
           ))}
       </ul>
+      {/* Refuerza vive aquí, abajo de los cursos, desde la opción E de Inicio (2026-12-04) */}
+      <TarjetaRefuerza />
     </div>
   )
 }
@@ -167,6 +170,7 @@ function ConFavoritas({ pestana }: { pestana: 'favoritas' | 'todas' }) {
       ) : (
         <Grupos lista={pestana === 'favoritas' ? mias : cursos()} favoritas={favoritas} hechas={hechas} />
       )}
+      <TarjetaRefuerza />
     </div>
   )
 }
