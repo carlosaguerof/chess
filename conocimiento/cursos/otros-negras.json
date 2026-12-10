@@ -60,7 +60,7 @@
    "paginas": [
     {
      "texto": [
-      "Contra todo lo que no es 1.e4 ni 1.d4 (1.c4, 1.Cf3, 1.g3, 1.b3, 1.f4…), pones un peón en d5, muchas veces con ...c6 detrás para apoyarlo.",
+      "Contra todo lo que no es 1.e4 ni 1.d4, como 1.c4, 1.Cf3, 1.g3, 1.b3 o 1.f4, pones un peón en d5. Muchas veces va con ...c6 detrás, para apoyarlo.",
       "A veces llegas a la Eslava, pero lo más común es otra cosa: blancas no ataca tu peón de d5 con un peón, y tienes el centro libre.",
       "No vas a memorizar cada respuesta. Vas a reconocer qué peón de blancas ataca tu peón de d5, y eso te dice qué plan toca."
      ],
@@ -373,8 +373,12 @@
       "Bf5"
      ],
      "texto": [
-      "La pregunta: ¿qué peón de blancas ataca tu peón de d5? La respuesta te dice qué plan toca.",
-      "Tres reglas: 1) Contra 1.c4, primero ...c6 y después ...d5; contra lo demás, primero ...d5. 2) Tu alfil de c8 sale antes de ...e6; en la Anglo-Eslava, si el caballo de blancas ya está en c3 y todavía no cambió en d5, lo más sencillo es primero ...e6. 3) Contra 1.g3 y d3, sin peón blanco en c4 y con tu caballo en d7, como en la Húngara, ...e5 agranda tu centro."
+      "## La pregunta",
+      "¿Qué peón de blancas ataca tu peón de d5? La respuesta te dice qué plan toca.",
+      "## Tres reglas",
+      "1. Contra 1.c4, primero ...c6 y después ...d5. Contra lo demás, primero ...d5.",
+      "2. Tu alfil de c8 sale antes de ...e6. En la Anglo-Eslava, si el caballo de blancas ya está en c3 y todavía no cambió en d5, lo más sencillo es primero ...e6.",
+      "3. Contra 1.g3 y d3, sin peón blanco en c4 y con tu caballo en d7, ...e5 agranda tu centro, como en la Húngara."
      ],
      "fuente": [
       "WP-Reti",
@@ -423,10 +427,10 @@
      }
     },
     {
-     "subtitulo": "Lo que tu guía decía distinto",
+     "subtitulo": "Ideas que se confunden",
      "texto": [
-      "«1.c4, 1.Cf3, 1.b3: juega ...c6 + ...d5 y normalmente transpone a estructuras conocidas»: llega a la Eslava solo si blancas juega c4 y d4. Lo más común es el Centro libre, donde nadie ataca tu peón de d5.",
-      "Y contra 1.b3 y 1.f4 no hace falta ...c6: nadie ataca tu peón de d5, y primero sacas tus piezas."
+      "- **...c6 y ...d5 no siempre llevan a la Eslava.** Llegas a ella solo si blancas juega c4 y d4. Lo más común es el Centro libre, donde nadie ataca tu peón de d5.",
+      "- **Contra 1.b3 y 1.f4 no hace falta ...c6.** Nadie ataca tu peón de d5, y primero sacas tus piezas."
      ],
      "fuente": [
       "INV",
