@@ -14,8 +14,8 @@ import type { EntradaRegistro } from '../registro/registro.ts'
  * nuevo, o para pasar el avance de la pestaña de Safari a la app instalada: en el iPhone son copias separadas).
  */
 
-/** Lo que va en sus propias partes del archivo, o no se respalda: la partida a medias, la versión del modelo y el repertorio viejo. */
-const NO_SON_AJUSTES = new Set(['favoritas', 'progreso', 'registro', 'repaso', 'historial', 'partida', 'modelo', 'repertorio'])
+/** Lo que va en sus propias partes del archivo, o no se respalda: la partida a medias, la versión del modelo, el repertorio viejo y los comentarios por mandar. */
+const NO_SON_AJUSTES = new Set(['favoritas', 'progreso', 'registro', 'repaso', 'historial', 'partida', 'modelo', 'repertorio', 'comentarios-pendientes', 'comentarios-id'])
 
 /** Los ajustes y lo demás guardado, por clave (sonido, estilo, estrellas, último bot, opciones de la partida…). */
 function ajustesGuardados(): Record<string, unknown> {

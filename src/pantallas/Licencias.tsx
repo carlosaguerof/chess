@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { alCambiarMotor, estadoMotor } from '../motor/navegador.ts'
+import { configPosthog } from '../analitica/posthog.ts'
 
 const REPO = 'https://github.com/carlosaguerof/chess'
 
@@ -21,6 +22,13 @@ export function Licencias() {
           Ver las licencias
         </a>
       </p>
+      {/* dicho de frente: la página es pública (revisión del 2026-12-05). Sin llave no se mide nada y no se dice */}
+      {configPosthog() !== null && (
+        <p data-testid="aviso-medicion">
+          Esta app mide su uso y graba las visitas con PostHog, sin saber quién eres: no hay cuentas ni se pide ningún dato. Lo que escribes en
+          «Enviar un comentario» le llega a quien hace esta app, con lo que había en la pantalla.
+        </p>
+      )}
       <ul className="apagado">
         <li>Motor: Stockfish 19 lite (GPL-3.0){motor.tipo === 'listo' ? ` · cargado: ${motor.version}` : ''}.</li>
         <li>Tablero: chessground de lichess (GPL-3.0). Piezas cburnett (CC BY-SA 3.0).</li>
@@ -46,6 +54,7 @@ export function Licencias() {
           de Pablo Stanley (CC0).
         </li>
         <li>Íconos y sonidos: hechos en el código de esta app (GPL-3.0 o posterior).</li>
+        <li>Medición y grabaciones: posthog-js (Apache-2.0 y MIT). La foto de un comentario: html2canvas-pro (MIT).</li>
       </ul>
     </div>
   )

@@ -12,6 +12,7 @@ import { marcarPieza, useAvance, type AvanceCurso, type PiezaLeerId } from '../c
 import { formas, lineaHasta } from '../curso/textos.ts'
 import { soloPeones } from '../curso/pasos.ts'
 import { marcasNuevas } from '../curso/marcas.ts'
+import { usePantallaParaComentario } from '../comentarios/contexto.ts'
 
 /**
  * C6 (diseño §7): la página de un curso nuevo. Las piezas en orden (La idea, La estructura, las variantes, Errores y
@@ -56,6 +57,8 @@ export function CursoPagina({ id }: { id: string }) {
   const a = useAvance(c.id)
   const pasos = pasosDelCurso(c, a)
   const sigue = siguientePaso(c, a)
+  // "Enviar un comentario": de qué curso hablaba (specs/analitica.md)
+  usePantallaParaComentario({ curso: c.id, curso_nombre: c.nombre, siguiente_paso: sigue ? sigue.nombre : undefined })
   // una opcional a medias no cambia el botón grande: no es parte de terminar el curso
   const alguno = pasos.some((p) => p.hecho) || pasos.some((p) => p.id === a.enCurso?.linea)
   const estado = (p: Paso) => (p.hecho ? 'Hecha' : p.id.startsWith('v:') && a.variantes[p.id.slice(2)]?.aprendida ? 'Aprendida' : 'Pendiente')
@@ -169,6 +172,8 @@ export function PiezaDeLeer({ id, pieza }: { id: string; pieza: PiezaLeerId }) {
   const pag: PaginaLeer = p.paginas[i]!
   const ultima = i === p.paginas.length - 1
   const sigue = siguientePaso(c, { ...a, piezas: { ...a.piezas, [pieza]: a.piezas[pieza] ?? 1 } })
+  // "Enviar un comentario": en qué página va, como dato
+  usePantallaParaComentario({ curso: c.id, curso_nombre: c.nombre, pieza, pieza_titulo: p.titulo, pagina: `${i + 1} de ${p.paginas.length}`, pagina_subtitulo: pag.subtitulo })
   const terminar = () => {
     marcarPieza(c.id, pieza)
     navegar(sigue ? sigue.url : url(c, ''))
@@ -241,6 +246,7 @@ export function ErroresDelCurso({ id }: { id: string }) {
   const c = cursoNuevo(id)!
   const a = useAvance(c.id)
   const errores = lineasDe(c).filter((l) => l.tipo === 'error')
+  usePantallaParaComentario({ curso: c.id, curso_nombre: c.nombre, pieza: 'errores', errores_hechos: `${errores.filter((l) => a.errores[l.error!.id]).length} de ${errores.length}` })
   return (
     <div className="pagina-apertura pieza-errores" data-testid="pieza-errores">
       <a className="volver" href={'#' + url(c, '')}>

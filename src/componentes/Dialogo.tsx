@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { marcarDialogo } from '../comentarios/dialogos.ts'
 
 /** Ventana de confirmación (N5): lo que no tiene vuelta se pregunta antes. */
 export function Dialogo(props: {
@@ -13,7 +14,7 @@ export function Dialogo(props: {
   const boton = useRef<HTMLButtonElement>(null)
   useEffect(() => boton.current?.focus(), [])
   return (
-    <div className="dialogo-fondo" onClick={props.onCancelar}>
+    <div ref={marcarDialogo} className="dialogo-fondo" onClick={props.onCancelar}>
       <div className="dialogo" role="dialog" aria-modal="true" aria-label={props.titulo} onClick={(e) => e.stopPropagation()}>
         <h2>{props.titulo}</h2>
         {props.children && <div className="dialogo-texto">{props.children}</div>}

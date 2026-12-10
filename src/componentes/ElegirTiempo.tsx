@@ -1,4 +1,5 @@
 import { CONTROLES, type ControlTiempo } from '../reloj/reloj.ts'
+import { marcarDialogo } from '../comentarios/dialogos.ts'
 
 const GRUPOS = [
   { id: 'bullet', nombre: 'Bala' },
@@ -9,7 +10,7 @@ const GRUPOS = [
 /** La ventana "Elegir tiempo" (T14): tres grupos de 3 y "Sin tiempo". La escogida, con borde verde. */
 export function ElegirTiempo(props: { actual: string; onEscoger: (c: ControlTiempo) => void; onCerrar: () => void }) {
   return (
-    <div className="dialogo-fondo" onClick={props.onCerrar}>
+    <div ref={marcarDialogo} className="dialogo-fondo" onClick={props.onCerrar}>
       <div className="dialogo elegir-tiempo" role="dialog" aria-modal="true" aria-label="Elegir tiempo" onClick={(e) => e.stopPropagation()}>
         <h2>Elegir tiempo</h2>
         {GRUPOS.map((g) => (

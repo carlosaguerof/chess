@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './_prueba.ts'
 
 /** Ajustes de la app (2026-10-28 y 29): la página publicada ya los trae. */
 test('el sitio publicado trae Aprender por color, Respaldo en Ajustes, la guía para instalar y el ⓘ de cómo funciona', async ({ page }) => {
