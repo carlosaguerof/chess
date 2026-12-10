@@ -158,7 +158,7 @@
                 ]
               },
               {
-                "frase": "El peón de atrás, d4, es la base de tu cadena: ningún peón lo protege, y ahí va a golpear negras con su peón de c.",
+                "frase": "El peón de atrás, d4, es la base de tu cadena: por ahora ningún peón lo protege, y ahí va a golpear negras con su peón de c.",
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -168,13 +168,13 @@
                 ]
               },
               {
-                "frase": "Negras saca su alfil, 3...Af5, antes de jugar ...e6: así no se queda encerrado.",
+                "frase": "Negras saca su alfil, 3...Af5, antes de jugar ...e6: con ...e6 primero, su propio peón le cerraría la salida y quedaría encerrado.",
                 "jugadas": [
                   "Bf5"
                 ]
               },
               {
-                "frase": "Pones un peón detrás de d4, 4.c3: desde ahí sostiene la base de tu cadena.",
+                "frase": "Pones un peón detrás de d4, 4.c3: desde ahí sostiene la base de tu cadena, sin ser parte de ella.",
                 "jugadas": [
                   "c3"
                 ],
@@ -302,7 +302,14 @@
                 ]
               },
               {
-                "frase": "Las dos formas se juegan con un solo esquema: c3, Cf3, Ae2 y 0-0."
+                "frase": "Las dos formas se juegan con un solo esquema, c3, Cf3, Ae2 y 0-0; en la base sola, tu peón de c3 ya retomó en d4.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  }
+                ]
               },
               {
                 "frase": "Y con un aviso: antes de cada jugada, cuenta los atacantes y defensores de d4; en la base sola, ningún peón lo defiende.",
@@ -362,21 +369,29 @@
                 ]
               },
               {
-                "frase": "Fuera del mapa, sin lección: volvemos a la posición después de tu tercera jugada. Contra ...f6 o ...Cd7, sigues con c3 y Cf3.",
+                "frase": "Sin lección propia: volvemos a la posición después de tu tercera jugada. Contra 3...f6, o contra ...Cd7, sigues con c3 y Cf3.",
                 "reinicio": [
                   "e4",
                   "c6",
                   "d4",
                   "d5",
                   "e5"
+                ],
+                "jugadas": [
+                  "f6"
                 ]
               },
               {
-                "frase": "Y si negras cambia en e5, retomas.",
+                "frase": "Si negras cambia en e5, retomas con tu peón de d4.",
                 "marcas": [
                   {
                     "tipo": "A8",
                     "en": "e5",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
                     "color": "verde"
                   }
                 ]
@@ -445,7 +460,7 @@
                 ]
               },
               {
-                "frase": "Negras saca su alfil, 3...Af5, antes de jugar ...e6: así no se queda encerrado, como en la Francesa.",
+                "frase": "Negras saca su alfil, 3...Af5, antes de jugar ...e6: así no se queda encerrado, como sí le pasa en la Francesa.",
                 "jugadas": [
                   "Bf5"
                 ]
@@ -464,7 +479,7 @@
                 ]
               },
               {
-                "frase": "Negras juega 4...e6, y sacas tu alfil, 5.Ae2: en d3 quedaría frente al alfil de f5, y negras podría cambiarlo por el suyo.",
+                "frase": "Negras juega 4...e6, y sacas tu alfil, 5.Ae2: desde ahí, negras no puede cambiarlo por su alfil de f5.",
                 "jugadas": [
                   "e6",
                   "Be2"
@@ -496,17 +511,22 @@
                 ]
               },
               {
-                "frase": "Contra ...Af5, ...c5 llega en la jugada 5: tienes más tiempo para desarrollarte que contra la Francesa."
-              },
-              {
-                "frase": "Se parece a la Francesa, pero aquí el alfil de c8 de negras ya salió, y su peón de b7 se quedó sin ese defensor.",
+                "frase": "Cuentas atacantes y defensores de la base: la ataca su peón de c5, uno; la defienden tu peón de c3 y tu dama, dos.",
                 "marcas": [
                   {
                     "tipo": "A8",
-                    "en": "b7",
+                    "en": "c5",
                     "color": "rojo"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "c3",
+                    "color": "verde"
                   }
                 ]
+              },
+              {
+                "frase": "Se parece a la Francesa, pero aquí el alfil de c8 de negras ya salió y ...c5 llega en la jugada 5: tienes más tiempo para desarrollarte."
               },
               {
                 "frase": "Quitamos las demás piezas para ver solo los peones.",
@@ -713,12 +733,17 @@
                 ]
               },
               {
-                "frase": "Lo defienden tu caballo de f3 y tu dama: antes de cada jugada, cuentas sus atacantes y defensores.",
+                "frase": "Antes de cada jugada cuentas atacantes y defensores de d4: lo defienden tu caballo y tu dama, dos; lo ataca su caballo de c6, uno.",
                 "marcas": [
                   {
                     "tipo": "A8",
-                    "en": "f3",
+                    "en": "d4",
                     "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "c6",
+                    "color": "rojo"
                   }
                 ]
               },
@@ -736,13 +761,25 @@
                 ]
               },
               {
-                "frase": "Pones tu alfil entre el caballo y tu dama, 7.Ae2: tu caballo ya no está clavado. Tu alfil nunca va a d3, donde taparía a tu dama.",
+                "frase": "Pones tu alfil entre el caballo y tu dama, 7.Ae2: tu caballo ya no está clavado. En d3 taparía a tu dama, y negras cambiaría en f3 para comerse d4.",
                 "jugadas": [
                   "Be2"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "f3",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  }
                 ]
               },
               {
-                "frase": "Negras juega 7...e6, y enrocas, 8.0-0: antes de enrocar, también cuentas atacantes y defensores de d4.",
+                "frase": "Negras juega 7...e6, y enrocas, 8.0-0: antes de enrocar contaste, y d4 tiene más defensores que atacantes.",
                 "jugadas": [
                   "e6",
                   "O-O"
@@ -794,13 +831,23 @@
                 "frase": "Ya no hay peones en la columna c."
               },
               {
-                "frase": "La casilla clave, la más importante aquí, es f5: por ahí llega el caballo de negras contra d4, que ningún peón defiende.",
+                "frase": "La casilla clave, la más importante aquí, es f5: la protege su peón de e6, y ningún peón tuyo la ataca.",
                 "marcas": [
                   {
                     "tipo": "A6",
                     "en": "f5",
                     "color": "rojo"
                   },
+                  {
+                    "tipo": "A8",
+                    "en": "e6",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Su caballo de g8 llega a f5 por e7, y desde ahí ataca tu peón de d4, que ningún peón defiende.",
+                "marcas": [
                   {
                     "tipo": "A8",
                     "en": "d4",

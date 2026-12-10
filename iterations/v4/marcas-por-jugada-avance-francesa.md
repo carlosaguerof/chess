@@ -2,7 +2,7 @@
 
 > Generado con `node scripts/marcas-por-jugada.ts` (correcciones, C5; reglas de las marcas v1.3, 2026-10-30). La prueba `tests/unit/correcciones-marcas.test.ts` revisa que esté al día. Sirve para revisar que solo se marque lo que no se ve solo (R8): lo del rival en su frase, antes de tu jugada; lo tuyo, después. Una marca de una frase de tu jugada se ve después de jugarla; las de "hace", solo en Practicar.
 
-**Jugadas con marcas: 20 de 67.** Más 78 frases del plan y del paso a paso.
+**Jugadas con marcas: 20 de 67.** Más 82 frases del plan y del paso a paso.
 
 | Jugada | Línea | De quién | Marcas | En qué frase |
 |---|---|---|---|---|
@@ -84,9 +84,9 @@
 | plan euwe rival frase 1 | Negras puede atacar tu peón de e5 con ...f6 o sumar la dama con ...Db6. | flecha f7→f6 (A7, roja, punteada); flecha d8→b6 (A7, roja, punteada) |
 | estructura 1, paso 2 | Pones un segundo peón en el centro, 2.d4, y negras ataca tu peón de e4 con 2...d5. | casilla e4 (A8, verde) |
 | estructura 1, paso 3 | Empujas, 3.e5: tus peones de d4 y e5 quedan en diagonal, y d4 protege a e5, como en una cadena. | casilla d4 (A8, verde) |
-| estructura 1, paso 4 | El peón de atrás, d4, es la base de tu cadena: ningún peón lo protege, y ahí va a golpear negras con su peón de c. | casilla d4 (A8, verde) |
+| estructura 1, paso 4 | El peón de atrás, d4, es la base de tu cadena: por ahora ningún peón lo protege, y ahí va a golpear negras con su peón de c. | casilla d4 (A8, verde) |
 | estructura 1, paso 5 | Negras golpea la base de tu cadena con 3...c5: si d4 cae, tu peón de e5 se queda sin apoyo. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
-| estructura 1, paso 6 | Pones un peón detrás de d4, 4.c3: desde ahí sostiene la base de tu cadena. | casilla d4 (A8, verde) |
+| estructura 1, paso 6 | Pones un peón detrás de d4, 4.c3: desde ahí sostiene la base de tu cadena, sin ser parte de ella. | casilla d4 (A8, verde) |
 | estructura 1, paso 7 | La pregunta de este curso es qué pasó con d4. Hay tres respuestas, cada una con su nombre. | casilla d4 (A8, verde) |
 | estructura 1, paso 8 | La cadena entera: negras saca su caballo, 4...Cc6, y tu peón de c3 sigue detrás de d4; nadie ha cambiado y negras no empujó a c4. | casilla c3 (A8, verde); casilla d4 (A8, verde) |
 | estructura 1, paso 9 | Volvemos a la posición después de tu cuarta jugada. Negras toma tu peón de d4 con su peón de c5: 4...cxd4. | flecha c5→d4 (A9, roja) |
@@ -94,11 +94,11 @@
 | estructura 1, paso 11 | La cadena cerrada: volvemos a la posición después de tu cuarta jugada, y negras empuja su peón a c4, 4...c4: ya no ataca d4. | casilla d4 (A8, verde) |
 | estructura 1, paso 12 | En las tres, el plan empieza igual: antes de cada jugada, cuentas atacantes y defensores de d4. | casilla d4 (A8, verde) |
 | estructura 1, paso 14 | Debajo de cada lección dice cuál: «Nadie cambia en d4» es la cadena entera, «Negras cambia en d4» la base sola y «Negras empuja a c4» la cadena cerrada. | casilla d4 (A8, verde); casilla c4 (A8, roja) |
-| estructura 1, paso 17 | Volvemos atrás: contra 2...Dh4, 3.Cc3 defiende tu peón de e4; contra lo demás, sacas tu caballo a f3. | casilla e4 (A8, verde) |
-| estructura 1, paso 18 | Volvemos a la posición después de tu tercera jugada. Si negras saca su caballo, 3...Cc6, no golpea d4 con su peón de c: lo tapa. | casilla d4 (A8, verde) |
+| estructura 1, paso 17 | Volvemos a la posición después de tu segunda jugada: contra 2...Dh4, 3.Cc3 defiende tu peón de e4; contra ...d6, ...c5, ...c6 o ...Cc6, sacas tu caballo a f3. | casilla e4 (A8, verde) |
+| estructura 1, paso 18 | Volvemos a la posición después de tu tercera jugada. Si negras saca su caballo, 3...Cc6, tapa a su propio peón de c, y no golpea d4 con él. | casilla d4 (A8, verde) |
 | estructura 1, paso 19 | Sigues con 4.Cf3: tu caballo defiende d4 y e5. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
-| estructura 1, paso 20 | Si negras ataca tu peón de e5 con 4...f6, sacas tu alfil, 5.Ad3. | casilla e5 (A8, verde) |
-| estructura 1, paso 21 | Y si negras cambia en e5, retomas con el caballo. | casilla e5 (A8, verde) |
+| estructura 1, paso 20 | Si negras ataca tu peón de e5 con 4...f6, sacas tu alfil, 5.Ad3: aquí puede ir a d3, porque ningún peón de negras golpea d4. | casilla e5 (A8, verde); casilla d4 (A8, verde) |
+| estructura 1, paso 21 | Y si negras cambia en e5, retomas con tu caballo o con tu peón de d4. | casilla e5 (A8, verde); casilla d4 (A8, verde) |
 | estructura 1, paso 22 | Volvemos a la posición después de tu caballo a f3: contra 4...Ab4+, tapas con 5.c3. | casilla f3 (A8, verde) |
 | estructura 2, paso 1 | Las primeras jugadas: 1.e4 e6 2.d4 d5. Negras ataca tu peón de e4. | casilla e4 (A8, verde) |
 | estructura 2, paso 2 | Empujas, 3.e5: tus peones de d4 y e5 forman la cadena, y su base es d4, el peón de atrás: ahí va a golpear negras. | casilla d4 (A8, verde) |
@@ -106,12 +106,12 @@
 | estructura 2, paso 4 | Negras golpea la base, d4, con 3...c5, y pones un peón detrás: 4.c3. | casilla d4 (A8, verde) |
 | estructura 2, paso 5 | Tu peón de c3 la sostiene desde atrás: es la cadena entera. Si negras cambia en d4, retomas con el peón de c. | casilla c3 (A8, verde); casilla d4 (A8, verde) |
 | estructura 2, paso 6 | Negras suma otro atacante de d4: 4...Cc6. | casilla d4 (A8, verde) |
-| estructura 2, paso 7 | Contra ...c5 y ...Cc6, las jugadas son casi forzadas: no pongas tu alfil en d3, delante de tu dama; negras cambiaría en d4 para ganarte el peón. | casilla d4 (A8, verde) |
+| estructura 2, paso 7 | Contra ...c5 y ...Cc6, no pongas tu alfil en d3: taparía a tu dama, que defiende d4 por la columna d, y negras te ganaría ese peón. | casilla d4 (A8, verde) |
 | estructura 2, paso 8 | Sacas tu caballo, 5.Cf3, que defiende d4 y e5. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
-| estructura 2, paso 9 | Negras saca su caballo a e7, 5...Cge7, rumbo a f5, desde donde atacaría d4. | casilla d4 (A8, verde) |
-| estructura 2, paso 10 | Contra un caballo que va a f5, cuentas antes de enrocar: si d4 tiene tantos atacantes como defensores, tu caballo de b1 va por a3 a c2. | casilla d4 (A8, verde); casilla b1 (A8, verde) |
-| estructura 2, paso 12 | Ahora atacan d4 tres piezas de negras: su peón de c y sus dos caballos. | casilla d4 (A8, verde) |
-| estructura 2, paso 13 | Tu caballo llega a c2, 7.Cc2, y defiende d4: ahora d4 tiene cuatro defensores contra tres atacantes. | casilla d4 (A8, verde) |
+| estructura 2, paso 9 | Negras saca su otro caballo, el de g8, a e7: 5...Cge7, rumbo a f5, desde donde atacaría d4. | casilla d4 (A8, verde) |
+| estructura 2, paso 10 | Cuando ese caballo llegue a f5, d4 tendrá tres atacantes y tres defensores: por eso, antes de enrocar, tu caballo de b1 va por a3 a c2. | casilla d4 (A8, verde); casilla b1 (A8, verde) |
+| estructura 2, paso 12 | Ahora atacan d4 tres de negras: su peón de c y sus dos caballos. | casilla d4 (A8, verde) |
+| estructura 2, paso 13 | Tu caballo llega a c2, 7.Cc2, y defiende d4: con tu dama desde d1, por la columna d, d4 tiene cuatro defensores contra tres atacantes. | casilla d4 (A8, verde); casilla d1 (A8, verde) |
 | estructura 2, paso 15 | Tu cadena: d4 y e5. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
 | estructura 2, paso 16 | Y tu peón de c3, que la sostiene desde atrás. | casilla c3 (A8, verde) |
 | estructura 2, paso 17 | Los de negras: d5 y e6, frente a tu cadena. | casilla d5 (A8, roja); casilla e6 (A8, roja) |
@@ -126,26 +126,30 @@
 | estructura 3, paso 5 | Retomas con tu peón de c3, 5.cxd4: ya no hay peones en la columna c, y ningún peón defiende d4. | flecha c3→d4 (A9, verde) |
 | estructura 3, paso 6 | Negras saca su caballo, 5...Cc6, contra d4, y sacas el tuyo, 6.Cf3: ahora lo defienden tu caballo y tu dama. | casilla d4 (A8, verde) |
 | estructura 3, paso 8 | Si tu caballo de b1 sale por a3, sigue a c2: desde ahí defiende d4. | casilla b1 (A8, verde); casilla d4 (A8, verde) |
-| estructura 3, paso 9 | Si tu peón de b2 avanza a b4, tu alfil de c1 puede ir a b2. | casilla b2 (A8, verde); casilla c1 (A8, verde) |
+| estructura 3, paso 9 | Si tu peón de b2 avanza a b4, tu alfil de c1 puede ir a b2: desde ahí defiende la base de tu cadena. | casilla b2 (A8, verde); casilla c1 (A8, verde) |
 | estructura 3, paso 10 | Negras saca el otro caballo a e7, 6...Cge7, rumbo a f5, desde donde atacaría d4. | casilla d4 (A8, verde) |
-| estructura 3, paso 11 | Juegas 7.a3: le quitas la casilla b4 al alfil y al caballo de negras. | casilla b4 (A6, verde) |
+| estructura 3, paso 11 | Juegas 7.a3: su caballo de c6 ya no puede ir a b4, ni su alfil cuando se aparte el otro caballo. | casilla b4 (A6, verde); casilla c6 (A8, roja) |
 | estructura 3, paso 12 | El caballo llega a f5, 7...Cf5: ahora dos piezas atacan d4. | casilla d4 (A8, verde) |
-| estructura 3, paso 13 | Sacas tu otro caballo, 8.Cc3: d4 sigue con dos defensores contra dos atacantes. | casilla d4 (A8, verde) |
+| estructura 3, paso 13 | Sacas tu otro caballo, 8.Cc3: desde c3 no defiende d4, que sigue con dos defensores contra dos atacantes. | casilla d4 (A8, verde) |
 | estructura 3, paso 14 | Si la dama de negras va a b6, d4 tendrá tres atacantes y dos defensores: echa a la dama con tu caballo de c3 desde a4. | casilla d4 (A8, verde); casilla c3 (A8, verde) |
+| estructura 3, paso 15 | Cuentas atacantes y defensores antes de cada jugada, también antes de enrocar: el enroque no suma ningún defensor a d4. | casilla d4 (A8, verde) |
 | estructura 3, paso 17 | Tus peones del centro: d4 y e5. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
 | estructura 3, paso 18 | Los de negras: d5 y e6. | casilla d5 (A8, roja); casilla e6 (A8, roja) |
-| estructura 3, paso 20 | La casilla clave, la más importante aquí, es f5: por ahí llega el caballo de negras contra d4, que ningún peón defiende. | casilla f5 (A6, roja); casilla d4 (A8, verde) |
+| estructura 3, paso 20 | La casilla clave, la más importante aquí, es f5: la protege su peón de e6, y ningún peón tuyo la ataca. | casilla f5 (A6, roja); casilla e6 (A8, roja) |
+| estructura 3, paso 21 | Su caballo de g8 llega a f5 por e7, y desde ahí ataca tu peón de d4, que ningún peón defiende. | casilla d4 (A8, verde) |
 | estructura 4, paso 1 | Las primeras jugadas: 1.e4 e6 2.d4 d5. Negras ataca tu peón de e4. | casilla e4 (A8, verde) |
 | estructura 4, paso 2 | Empujas, 3.e5, y negras golpea la base de tu cadena, d4, con 3...c5. | casilla d4 (A8, verde) |
 | estructura 4, paso 3 | Pones un peón detrás de d4, 4.c3, y negras suma otro atacante: 4...Cc6. | casilla d4 (A8, verde) |
 | estructura 4, paso 4 | Sacas tu caballo, 5.Cf3, que defiende d4 y e5. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
 | estructura 4, paso 5 | Negras saca la dama, 5...Db6: apunta a tu peón de b2 y, detrás de su peón de c, también a d4. | casilla b2 (A8, verde); casilla d4 (A8, verde) |
-| estructura 4, paso 7 | Ahora ningún peón de negras ataca d4: tu cadena está a salvo. Es la cadena cerrada. | casilla d4 (A8, verde) |
+| estructura 4, paso 6 | Juegas 6.a3: con tu peón de c3, ya cubres b4 dos veces, y preparas el avance de tu peón de b2. Negras cierra con 6...c4. | casilla c3 (A8, verde); casilla b2 (A8, verde) |
+| estructura 4, paso 7 | Ahora ningún peón de negras ataca d4: solo lo atacan su dama y su caballo de c6. Es la cadena cerrada. | casilla d4 (A8, verde); casilla c6 (A8, roja) |
+| estructura 4, paso 8 | Desarrollas tu caballo de b1, 7.Cbd2: tapa a tu dama, que defiende d4 por la columna d, pero con ...c4 ningún peón ataca d4. | casilla d4 (A8, verde) |
 | estructura 4, paso 10 | Negras saca su alfil, 8...Ad7, el que quedó encerrado detrás de e6, y enrocas: 9.0-0. | casilla e6 (A8, roja) |
 | estructura 4, paso 12 | Tu cadena: d4 y e5. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
 | estructura 4, paso 13 | Y tu peón de c3, que la sostiene desde atrás. | casilla c3 (A8, verde) |
 | estructura 4, paso 14 | Los de negras: d5 y e6. | casilla d5 (A8, roja); casilla e6 (A8, roja) |
-| estructura 4, paso 15 | Y su peón de c4: los peones de negras también forman una cadena, que apunta hacia las columnas de la a a la d. | casilla c4 (A8, roja) |
+| estructura 4, paso 15 | Y su peón de c4, que con d5 forma la cadena de negras: apunta hacia las columnas de la a a la d. | casilla c4 (A8, roja); casilla d5 (A8, roja) |
 | estructura 4, paso 17 | …negras lo captura al paso: su peón de c4 toma tu peón de b4 como si solo hubiera avanzado una casilla, ...cxb3. | flecha c4→b3 (A9, roja) |
 | repaso 1, paso 4 | La dama de negras va a b6, 5...Db6: mira b2 antes de mover tu alfil de c1. | flecha b6→b2 (A4, roja) |
 | plan cambio-d4 paso a paso, paso 2 | El caballo de f5 ataca d4. | flecha f5→d4 (A4, roja) |

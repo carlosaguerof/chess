@@ -342,7 +342,7 @@ describe('La estructura de el Avance contra la Caro-Kann · cada término se exp
     cadaTerminoSeExplica(CK, {
       'estructura de peones': 'La estructura de peones es la forma que dejan tus peones y los del rival; como un peón nunca regresa, esa forma dura y te dice qué plan toca',
       cadena: 'tus peones de d4 y e5 quedan en diagonal, y d4 protege a e5, como en una cadena',
-      base: 'El peón de atrás, d4, es la base de tu cadena: ningún peón lo protege',
+      base: 'El peón de atrás, d4, es la base de tu cadena: por ahora ningún peón lo protege',
       clavada: 'clava tu caballo de f3 contra tu dama: si el caballo se mueve, el alfil se come la dama',
       'casilla clave': 'La casilla clave, la más importante aquí, es f5',
     })
@@ -355,11 +355,11 @@ describe('La estructura de el Avance contra la Caro-Kann · cada término se exp
 describe('La estructura de el Avance contra la Francesa · cada término se explica la primera vez que sale', () => {
   it('cada término común que usa, y "estructura de peones" en El mapa', () => {
     // "cadena" quiere decir lo mismo en los dos cursos: peones en diagonal, donde el de atrás protege al de adelante (también
-    // los de negras en la cadena cerrada: c4, d5 y e6)
+    // los de negras en la cadena cerrada: c4 y d5); el peón que la sostiene desde atrás (tu c3) no es parte de ella
     cadaTerminoSeExplica(FR, {
       'estructura de peones': 'La estructura de peones es la forma que dejan tus peones y los del rival; como un peón nunca regresa, esa forma dura y te dice qué plan toca',
       cadena: 'tus peones de d4 y e5 quedan en diagonal, y d4 protege a e5, como en una cadena',
-      base: 'El peón de atrás, d4, es la base de tu cadena: ningún peón lo protege',
+      base: 'El peón de atrás, d4, es la base de tu cadena: por ahora ningún peón lo protege',
       'casilla clave': 'La casilla clave, la más importante aquí, es f5',
       cabeza: 'la cabeza de tu cadena, e5, el peón de adelante',
       'al paso': 'lo captura al paso: su peón de c4 toma tu peón de b4 como si solo hubiera avanzado una casilla',

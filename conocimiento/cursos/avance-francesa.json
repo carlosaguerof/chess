@@ -180,7 +180,7 @@
                 ]
               },
               {
-                "frase": "El peón de atrás, d4, es la base de tu cadena: ningún peón lo protege, y ahí va a golpear negras con su peón de c.",
+                "frase": "El peón de atrás, d4, es la base de tu cadena: por ahora ningún peón lo protege, y ahí va a golpear negras con su peón de c.",
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -208,7 +208,7 @@
                 ]
               },
               {
-                "frase": "Pones un peón detrás de d4, 4.c3: desde ahí sostiene la base de tu cadena.",
+                "frase": "Pones un peón detrás de d4, 4.c3: desde ahí sostiene la base de tu cadena, sin ser parte de ella.",
                 "jugadas": [
                   "c3"
                 ],
@@ -318,7 +318,7 @@
                 ]
               },
               {
-                "frase": "Las dos primeras formas también salen contra la Caro-Kann."
+                "frase": "Las dos primeras formas también salen contra la Caro-Kann, tu otro curso, donde negras contesta ...c6 en vez de ...e6."
               },
               {
                 "frase": "Debajo de cada lección dice cuál: «Nadie cambia en d4» es la cadena entera, «Negras cambia en d4» la base sola y «Negras empuja a c4» la cadena cerrada.",
@@ -336,7 +336,7 @@
                 ]
               },
               {
-                "frase": "Fuera del mapa, sin lección: volvemos a la posición después de la primera jugada de negras, y sigues con 2.d4. Si negras no contesta ...d5, todavía no hay cadena.",
+                "frase": "Sin lección propia: volvemos a la posición después de la primera jugada de negras, y sigues con 2.d4. Si negras no contesta ...d5, todavía no hay cadena.",
                 "reinicio": [
                   "e4",
                   "e6"
@@ -353,7 +353,7 @@
                 ]
               },
               {
-                "frase": "Volvemos atrás: contra 2...Dh4, 3.Cc3 defiende tu peón de e4; contra lo demás, sacas tu caballo a f3.",
+                "frase": "Volvemos a la posición después de tu segunda jugada: contra 2...Dh4, 3.Cc3 defiende tu peón de e4; contra ...d6, ...c5, ...c6 o ...Cc6, sacas tu caballo a f3.",
                 "reinicio": [
                   "e4",
                   "e6",
@@ -372,7 +372,7 @@
                 ]
               },
               {
-                "frase": "Volvemos a la posición después de tu tercera jugada. Si negras saca su caballo, 3...Cc6, no golpea d4 con su peón de c: lo tapa.",
+                "frase": "Volvemos a la posición después de tu tercera jugada. Si negras saca su caballo, 3...Cc6, tapa a su propio peón de c, y no golpea d4 con él.",
                 "reinicio": [
                   "e4",
                   "e6",
@@ -410,7 +410,7 @@
                 ]
               },
               {
-                "frase": "Si negras ataca tu peón de e5 con 4...f6, sacas tu alfil, 5.Ad3.",
+                "frase": "Si negras ataca tu peón de e5 con 4...f6, sacas tu alfil, 5.Ad3: aquí puede ir a d3, porque ningún peón de negras golpea d4.",
                 "jugadas": [
                   "f6",
                   "Bd3"
@@ -420,15 +420,25 @@
                     "tipo": "A8",
                     "en": "e5",
                     "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
                   }
                 ]
               },
               {
-                "frase": "Y si negras cambia en e5, retomas con el caballo.",
+                "frase": "Y si negras cambia en e5, retomas con tu caballo o con tu peón de d4.",
                 "marcas": [
                   {
                     "tipo": "A8",
                     "en": "e5",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
                     "color": "verde"
                   }
                 ]
@@ -577,7 +587,7 @@
                 ]
               },
               {
-                "frase": "Contra ...c5 y ...Cc6, las jugadas son casi forzadas: no pongas tu alfil en d3, delante de tu dama; negras cambiaría en d4 para ganarte el peón.",
+                "frase": "Contra ...c5 y ...Cc6, no pongas tu alfil en d3: taparía a tu dama, que defiende d4 por la columna d, y negras te ganaría ese peón.",
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -605,7 +615,7 @@
                 ]
               },
               {
-                "frase": "Negras saca su caballo a e7, 5...Cge7, rumbo a f5, desde donde atacaría d4.",
+                "frase": "Negras saca su otro caballo, el de g8, a e7: 5...Cge7, rumbo a f5, desde donde atacaría d4.",
                 "jugadas": [
                   "Nge7"
                 ],
@@ -618,7 +628,7 @@
                 ]
               },
               {
-                "frase": "Contra un caballo que va a f5, cuentas antes de enrocar: si d4 tiene tantos atacantes como defensores, tu caballo de b1 va por a3 a c2.",
+                "frase": "Cuando ese caballo llegue a f5, d4 tendrá tres atacantes y tres defensores: por eso, antes de enrocar, tu caballo de b1 va por a3 a c2.",
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -640,7 +650,7 @@
                 ]
               },
               {
-                "frase": "Ahora atacan d4 tres piezas de negras: su peón de c y sus dos caballos.",
+                "frase": "Ahora atacan d4 tres de negras: su peón de c y sus dos caballos.",
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -650,7 +660,7 @@
                 ]
               },
               {
-                "frase": "Tu caballo llega a c2, 7.Cc2, y defiende d4: ahora d4 tiene cuatro defensores contra tres atacantes.",
+                "frase": "Tu caballo llega a c2, 7.Cc2, y defiende d4: con tu dama desde d1, por la columna d, d4 tiene cuatro defensores contra tres atacantes.",
                 "jugadas": [
                   "Nc2"
                 ],
@@ -658,6 +668,11 @@
                   {
                     "tipo": "A8",
                     "en": "d4",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d1",
                     "color": "verde"
                   }
                 ]
@@ -911,7 +926,7 @@
                 ]
               },
               {
-                "frase": "Si tu peón de b2 avanza a b4, tu alfil de c1 puede ir a b2.",
+                "frase": "Si tu peón de b2 avanza a b4, tu alfil de c1 puede ir a b2: desde ahí defiende la base de tu cadena.",
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -939,7 +954,7 @@
                 ]
               },
               {
-                "frase": "Juegas 7.a3: le quitas la casilla b4 al alfil y al caballo de negras.",
+                "frase": "Juegas 7.a3: su caballo de c6 ya no puede ir a b4, ni su alfil cuando se aparte el otro caballo.",
                 "jugadas": [
                   "a3"
                 ],
@@ -948,6 +963,11 @@
                     "tipo": "A6",
                     "en": "b4",
                     "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "c6",
+                    "color": "rojo"
                   }
                 ]
               },
@@ -965,7 +985,7 @@
                 ]
               },
               {
-                "frase": "Sacas tu otro caballo, 8.Cc3: d4 sigue con dos defensores contra dos atacantes.",
+                "frase": "Sacas tu otro caballo, 8.Cc3: desde c3 no defiende d4, que sigue con dos defensores contra dos atacantes.",
                 "jugadas": [
                   "Nc3"
                 ],
@@ -993,7 +1013,14 @@
                 ]
               },
               {
-                "frase": "Cuentas atacantes y defensores antes de cada jugada, también antes de enrocar."
+                "frase": "Cuentas atacantes y defensores antes de cada jugada, también antes de enrocar: el enroque no suma ningún defensor a d4.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  }
+                ]
               },
               {
                 "frase": "Quitamos las demás piezas para ver solo los peones.",
@@ -1034,13 +1061,23 @@
                 "frase": "Ya no hay peones en la columna c."
               },
               {
-                "frase": "La casilla clave, la más importante aquí, es f5: por ahí llega el caballo de negras contra d4, que ningún peón defiende.",
+                "frase": "La casilla clave, la más importante aquí, es f5: la protege su peón de e6, y ningún peón tuyo la ataca.",
                 "marcas": [
                   {
                     "tipo": "A6",
                     "en": "f5",
                     "color": "rojo"
                   },
+                  {
+                    "tipo": "A8",
+                    "en": "e6",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Su caballo de g8 llega a f5 por e7, y desde ahí ataca tu peón de d4, que ningún peón defiende.",
+                "marcas": [
                   {
                     "tipo": "A8",
                     "en": "d4",
@@ -1054,7 +1091,7 @@
         {
           "subtitulo": "La cadena cerrada",
           "texto": [
-            "Negras empujó su peón a c4 y ningún peón suyo ataca d4: es la cadena cerrada. Tu plan es desarrollarte con calma, enrocar y después jugar hacia donde apunta tu cadena."
+            "Negras empujó su peón a c4 y ningún peón suyo ataca d4: es la cadena cerrada. Tu plan es desarrollarte con calma, enrocar y después jugar en las columnas de la e a la h, hacia donde apunta tu cadena, de d4 a e5."
           ],
           "tablero": {
             "jugadas": [
@@ -1162,26 +1199,50 @@
                 ]
               },
               {
-                "frase": "Cubres b4 por segunda vez, 6.a3, y negras cierra con 6...c4.",
+                "frase": "Juegas 6.a3: con tu peón de c3, ya cubres b4 dos veces, y preparas el avance de tu peón de b2. Negras cierra con 6...c4.",
                 "jugadas": [
                   "a3",
                   "c4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "c3",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "b2",
+                    "color": "verde"
+                  }
                 ]
               },
               {
-                "frase": "Ahora ningún peón de negras ataca d4: tu cadena está a salvo. Es la cadena cerrada.",
+                "frase": "Ahora ningún peón de negras ataca d4: solo lo atacan su dama y su caballo de c6. Es la cadena cerrada.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "c6",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Desarrollas tu caballo de b1, 7.Cbd2: tapa a tu dama, que defiende d4 por la columna d, pero con ...c4 ningún peón ataca d4.",
+                "jugadas": [
+                  "Nbd2"
+                ],
                 "marcas": [
                   {
                     "tipo": "A8",
                     "en": "d4",
                     "color": "verde"
                   }
-                ]
-              },
-              {
-                "frase": "Desarrollas tu caballo de b1, 7.Cbd2: con ...c4, ya puede ir delante de tu dama.",
-                "jugadas": [
-                  "Nbd2"
                 ]
               },
               {
@@ -1251,11 +1312,16 @@
                 ]
               },
               {
-                "frase": "Y su peón de c4: los peones de negras también forman una cadena, que apunta hacia las columnas de la a a la d.",
+                "frase": "Y su peón de c4, que con d5 forma la cadena de negras: apunta hacia las columnas de la a a la d.",
                 "marcas": [
                   {
                     "tipo": "A8",
                     "en": "c4",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d5",
                     "color": "rojo"
                   }
                 ]
@@ -1281,7 +1347,7 @@
                 ]
               },
               {
-                "frase": "Por eso no empujas b4 de inmediato."
+                "frase": "Mientras su peón esté en c4, negras puede capturar b4 al paso: por eso no lo empujas justo después de ...c4."
               },
               {
                 "frase": "Volvemos atrás. Tu cadena apunta al lado de rey, las columnas de la e a la h: ahí juegas tú.",
