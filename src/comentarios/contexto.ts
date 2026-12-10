@@ -8,6 +8,7 @@ import { sonidoPrendido } from '../sonido/sonido.ts'
 import { repasoActivo } from '../repaso/repaso.ts'
 import { estiloRetratos } from '../bots/retratos.ts'
 import { abiertaComoApp } from '../estado/instalada.ts'
+import { cursoNuevo } from '../curso/datos.ts'
 
 /**
  * Lo que había en pantalla cuando Carlos abrió "Enviar un comentario" (specs/analitica.md): la pantalla, lo que mostraba
@@ -55,6 +56,8 @@ export function nombreDePantalla(partes: string[]): string {
   if (a === 'curso' && c === 'errores') return 'Errores y trampas'
   if (a === 'curso' && c !== undefined) return 'Variante'
   if (a === 'curso' && b) return 'Página del curso'
+  // `#/leccion/<curso>/<n>` de un curso nuevo es la misma pantalla que `#/curso/…/linea/…` (App.tsx): el mismo nombre
+  if (a === 'leccion' && b && cursoNuevo(b)) return 'Lección del curso'
   if (a === 'leccion') return 'Lección'
   if (a === 'repaso') return 'Repaso de hoy'
   if (a === 'refuerza') return 'Refuerza lo que fallas'

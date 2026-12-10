@@ -254,6 +254,12 @@ describe('lo que queda con cada comentario', () => {
     expect(nombreDePantalla(['curso', 'caro-kann-estructuras:b', 'errores'])).toBe('Errores y trampas')
     expect(nombreDePantalla(['repaso'])).toBe('Repaso de hoy')
   })
+  it('la lección de un curso nuevo se llama igual por sus dos direcciones (detalles de la tercera revisión)', () => {
+    expect(nombreDePantalla(['leccion', 'caro-kann-estructuras:b', '0'])).toBe('Lección del curso')
+    expect(nombreDePantalla(['leccion', 'italiana:w', '2'])).toBe('Lección del curso')
+    // la lección de antes (un curso que no es de los nuevos) sigue siendo "Lección"
+    expect(nombreDePantalla(['leccion', 'curso-de-antes', '0'])).toBe('Lección')
+  })
   it('la fecha con la hora de aquí', () => {
     expect(fechaLocal(new Date(2026, 11, 5, 13, 4, 9))).toMatch(/^2026-12-05T13:04:09[+-]\d\d:\d\d$/)
   })
