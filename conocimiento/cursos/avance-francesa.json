@@ -321,13 +321,18 @@
                 "frase": "Las dos primeras formas también salen contra la Caro-Kann, tu otro curso, donde negras contesta ...c6 en vez de ...e6."
               },
               {
-                "frase": "Debajo de cada lección dice cuál: «Nadie cambia en d4» es la cadena entera, «Negras cambia en d4» la base sola y «Negras empuja a c4» la cadena cerrada.",
+                "frase": "Debajo de cada lección dice cuál: «Nadie cambia en d4» es la cadena entera y «Negras cambia en d4», la base sola.",
                 "marcas": [
                   {
                     "tipo": "A8",
                     "en": "d4",
                     "color": "verde"
-                  },
+                  }
+                ]
+              },
+              {
+                "frase": "Y «Negras empuja a c4» es la cadena cerrada.",
+                "marcas": [
                   {
                     "tipo": "A8",
                     "en": "c4",
@@ -336,7 +341,7 @@
                 ]
               },
               {
-                "frase": "Sin lección propia: volvemos a la posición después de la primera jugada de negras, y sigues con 2.d4. Si negras no contesta ...d5, todavía no hay cadena.",
+                "frase": "Sin lección propia: volvemos a la posición después de la primera jugada de negras, y sigues con 2.d4.",
                 "reinicio": [
                   "e4",
                   "e6"
@@ -346,6 +351,9 @@
                 ]
               },
               {
+                "frase": "Si negras no contesta ...d5, todavía no hay cadena."
+              },
+              {
                 "frase": "Si negras contesta 2...Cf6, empujas, 3.e5, y echas al caballo.",
                 "jugadas": [
                   "Nf6",
@@ -353,7 +361,7 @@
                 ]
               },
               {
-                "frase": "Volvemos a la posición después de tu segunda jugada: contra 2...Dh4, 3.Cc3 defiende tu peón de e4; contra ...d6, ...c5, ...c6 o ...Cc6, sacas tu caballo a f3.",
+                "frase": "Volvemos a la posición después de tu segunda jugada: contra 2...Dh4, 3.Cc3 defiende tu peón de e4.",
                 "reinicio": [
                   "e4",
                   "e6",
@@ -370,6 +378,9 @@
                     "color": "verde"
                   }
                 ]
+              },
+              {
+                "frase": "Y si en su segunda jugada negras juega ...d6, ...c5, ...c6 o ...Cc6, sacas tu caballo a f3."
               },
               {
                 "frase": "Volvemos a la posición después de tu tercera jugada. Si negras saca su caballo, 3...Cc6, tapa a su propio peón de c, y no golpea d4 con él.",
@@ -590,8 +601,9 @@
                 "frase": "Contra ...c5 y ...Cc6, no pongas tu alfil en d3: taparía a tu dama, que defiende d4 por la columna d, y negras te ganaría ese peón.",
                 "marcas": [
                   {
-                    "tipo": "A8",
-                    "en": "d4",
+                    "tipo": "A2",
+                    "de": "d1",
+                    "a": "d4",
                     "color": "verde"
                   }
                 ]
@@ -653,9 +665,16 @@
                 "frase": "Ahora atacan d4 tres de negras: su peón de c y sus dos caballos.",
                 "marcas": [
                   {
-                    "tipo": "A8",
-                    "en": "d4",
-                    "color": "verde"
+                    "tipo": "A4",
+                    "de": "c6",
+                    "a": "d4",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A4",
+                    "de": "f5",
+                    "a": "d4",
+                    "color": "rojo"
                   }
                 ]
               },
@@ -674,6 +693,16 @@
                     "tipo": "A8",
                     "en": "d1",
                     "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Contra la Caro-Kann tus peones son los mismos, pero allá el alfil de c8 de negras ya salió.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "c8",
+                    "color": "rojo"
                   }
                 ]
               },
@@ -787,9 +816,6 @@
                     "color": "verde"
                   }
                 ]
-              },
-              {
-                "frase": "Contra la Caro-Kann tus peones son los mismos, pero allá el alfil de c8 de negras ya salió."
               }
             ]
           }
@@ -972,15 +998,22 @@
                 ]
               },
               {
-                "frase": "El caballo llega a f5, 7...Cf5: ahora dos piezas atacan d4.",
+                "frase": "El caballo llega a f5 por e7, 7...Cf5: con el de c6, dos piezas atacan tu peón de d4, que ningún peón defiende.",
                 "jugadas": [
                   "Nf5"
                 ],
                 "marcas": [
                   {
-                    "tipo": "A8",
-                    "en": "d4",
-                    "color": "verde"
+                    "tipo": "A4",
+                    "de": "c6",
+                    "a": "d4",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A4",
+                    "de": "f5",
+                    "a": "d4",
+                    "color": "rojo"
                   }
                 ]
               },
@@ -998,17 +1031,21 @@
                 ]
               },
               {
-                "frase": "Si la dama de negras va a b6, d4 tendrá tres atacantes y dos defensores: echa a la dama con tu caballo de c3 desde a4.",
+                "frase": "Si la dama de negras va a b6, la base tendrá tres atacantes y dos defensores: échala con tu caballo de c3 desde a4.",
                 "marcas": [
                   {
-                    "tipo": "A8",
-                    "en": "d4",
-                    "color": "verde"
+                    "tipo": "A7",
+                    "de": "d8",
+                    "a": "b6",
+                    "color": "rojo",
+                    "punteada": true
                   },
                   {
-                    "tipo": "A8",
-                    "en": "c3",
-                    "color": "verde"
+                    "tipo": "A3",
+                    "de": "c3",
+                    "a": "a4",
+                    "color": "verde",
+                    "punteada": true
                   }
                 ]
               },
@@ -1072,16 +1109,6 @@
                     "tipo": "A8",
                     "en": "e6",
                     "color": "rojo"
-                  }
-                ]
-              },
-              {
-                "frase": "Su caballo de g8 llega a f5 por e7, y desde ahí ataca tu peón de d4, que ningún peón defiende.",
-                "marcas": [
-                  {
-                    "tipo": "A8",
-                    "en": "d4",
-                    "color": "verde"
                   }
                 ]
               }
@@ -1199,10 +1226,9 @@
                 ]
               },
               {
-                "frase": "Juegas 6.a3: con tu peón de c3, ya cubres b4 dos veces, y preparas el avance de tu peón de b2. Negras cierra con 6...c4.",
+                "frase": "Juegas 6.a3: con tu peón de c3, ya cubres b4 dos veces.",
                 "jugadas": [
-                  "a3",
-                  "c4"
+                  "a3"
                 ],
                 "marcas": [
                   {
@@ -1210,6 +1236,19 @@
                     "en": "c3",
                     "color": "verde"
                   },
+                  {
+                    "tipo": "A6",
+                    "en": "b4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Y preparas el avance de tu peón de b2. Negras cierra con 6...c4.",
+                "jugadas": [
+                  "c4"
+                ],
+                "marcas": [
                   {
                     "tipo": "A8",
                     "en": "b2",
@@ -1333,7 +1372,22 @@
                 ]
               },
               {
-                "frase": "…negras lo captura al paso: su peón de c4 toma tu peón de b4 como si solo hubiera avanzado una casilla, ...cxb3.",
+                "frase": "…negras puede capturarlo al paso: su peón de c4 toma tu peón de b4 como si solo hubiera avanzado una casilla.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "c4",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "b4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras toma tu peón al paso, ...cxb3: su peón pasa a b3, y el tuyo de b4 sale del tablero.",
                 "jugadas": [
                   "...cxb3"
                 ],
@@ -1347,10 +1401,7 @@
                 ]
               },
               {
-                "frase": "Mientras su peón esté en c4, negras puede capturar b4 al paso: por eso no lo empujas justo después de ...c4."
-              },
-              {
-                "frase": "Volvemos atrás. Tu cadena apunta al lado de rey, las columnas de la e a la h: ahí juegas tú.",
+                "frase": "Volvemos atrás. Mientras su peón esté en c4, negras puede capturar b4 al paso: por eso no lo empujas justo después de ...c4.",
                 "reinicio": [
                   "e4",
                   "e6",
@@ -1369,7 +1420,17 @@
                   "Be2",
                   "Bd7",
                   "O-O"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "c4",
+                    "color": "rojo"
+                  }
                 ]
+              },
+              {
+                "frase": "Tu cadena apunta al lado de rey, las columnas de la e a la h: ahí juegas tú."
               }
             ]
           }

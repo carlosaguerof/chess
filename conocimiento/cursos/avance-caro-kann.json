@@ -511,16 +511,31 @@
                 ]
               },
               {
-                "frase": "Cuentas atacantes y defensores de la base: la ataca su peón de c5, uno; la defienden tu peón de c3 y tu dama, dos.",
+                "frase": "Cuentas atacantes y defensores de la base, d4: la ataca su peón de c5, uno.",
                 "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  },
                   {
                     "tipo": "A8",
                     "en": "c5",
                     "color": "rojo"
-                  },
+                  }
+                ]
+              },
+              {
+                "frase": "La defienden tu peón de c3 y tu dama de d1, dos.",
+                "marcas": [
                   {
                     "tipo": "A8",
                     "en": "c3",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d1",
                     "color": "verde"
                   }
                 ]
@@ -733,7 +748,7 @@
                 ]
               },
               {
-                "frase": "Antes de cada jugada cuentas atacantes y defensores de d4: lo defienden tu caballo y tu dama, dos; lo ataca su caballo de c6, uno.",
+                "frase": "Antes de cada jugada cuentas atacantes y defensores de d4: lo ataca su caballo de c6, uno.",
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -748,9 +763,42 @@
                 ]
               },
               {
-                "frase": "Negras saca su alfil, 6...Ag4, y clava tu caballo de f3 contra tu dama: si el caballo se mueve, el alfil se come la dama.",
+                "frase": "Lo defienden tu caballo de f3 y tu dama de d1, dos.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "f3",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d1",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Negras juega 6...Ag4 y clava tu caballo de f3 contra tu dama de d1: si el caballo se mueve, el alfil se come la dama.",
                 "jugadas": [
                   "Bg4"
+                ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "f3",
+                    "color": "verde"
+                  },
+                  {
+                    "tipo": "A8",
+                    "en": "d1",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Pones tu alfil entre el caballo y tu dama, 7.Ae2: tu caballo de f3 ya no está clavado.",
+                "jugadas": [
+                  "Be2"
                 ],
                 "marcas": [
                   {
@@ -761,10 +809,7 @@
                 ]
               },
               {
-                "frase": "Pones tu alfil entre el caballo y tu dama, 7.Ae2: tu caballo ya no está clavado. En d3 taparía a tu dama, y negras cambiaría en f3 para comerse d4.",
-                "jugadas": [
-                  "Be2"
-                ],
+                "frase": "En d3, tu alfil taparía a tu dama, y negras cambiaría en f3 para comerse d4.",
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -784,6 +829,31 @@
                   "e6",
                   "O-O"
                 ],
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "d4",
+                    "color": "verde"
+                  }
+                ]
+              },
+              {
+                "frase": "Su caballo de g8 puede llegar a f5 por e7.",
+                "marcas": [
+                  {
+                    "tipo": "A8",
+                    "en": "g8",
+                    "color": "rojo"
+                  },
+                  {
+                    "tipo": "A6",
+                    "en": "f5",
+                    "color": "rojo"
+                  }
+                ]
+              },
+              {
+                "frase": "Desde ahí, ese caballo atacaría tu peón de d4, que ningún peón defiende.",
                 "marcas": [
                   {
                     "tipo": "A8",
@@ -842,16 +912,6 @@
                     "tipo": "A8",
                     "en": "e6",
                     "color": "rojo"
-                  }
-                ]
-              },
-              {
-                "frase": "Su caballo de g8 llega a f5 por e7, y desde ahí ataca tu peón de d4, que ningún peón defiende.",
-                "marcas": [
-                  {
-                    "tipo": "A8",
-                    "en": "d4",
-                    "color": "verde"
                   }
                 ]
               }

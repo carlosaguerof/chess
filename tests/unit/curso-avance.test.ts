@@ -343,7 +343,7 @@ describe('La estructura de el Avance contra la Caro-Kann · cada término se exp
       'estructura de peones': 'La estructura de peones es la forma que dejan tus peones y los del rival; como un peón nunca regresa, esa forma dura y te dice qué plan toca',
       cadena: 'tus peones de d4 y e5 quedan en diagonal, y d4 protege a e5, como en una cadena',
       base: 'El peón de atrás, d4, es la base de tu cadena: por ahora ningún peón lo protege',
-      clavada: 'clava tu caballo de f3 contra tu dama: si el caballo se mueve, el alfil se come la dama',
+      clavada: 'clava tu caballo de f3 contra tu dama de d1: si el caballo se mueve, el alfil se come la dama',
       'casilla clave': 'La casilla clave, la más importante aquí, es f5',
     })
   })
@@ -362,7 +362,7 @@ describe('La estructura de el Avance contra la Francesa · cada término se expl
       base: 'El peón de atrás, d4, es la base de tu cadena: por ahora ningún peón lo protege',
       'casilla clave': 'La casilla clave, la más importante aquí, es f5',
       cabeza: 'la cabeza de tu cadena, e5, el peón de adelante',
-      'al paso': 'lo captura al paso: su peón de c4 toma tu peón de b4 como si solo hubiera avanzado una casilla',
+      'al paso': 'puede capturarlo al paso: su peón de c4 toma tu peón de b4 como si solo hubiera avanzado una casilla',
       'lado de rey': 'al lado de rey, las columnas de la e a la h',
     })
   })
