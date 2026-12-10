@@ -127,7 +127,7 @@ Las líneas salen de la lista abierta de aperturas de lichess (`lichess-org/ches
 **1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4 Cf6 5.Cc3 Cc6 6.Cf3 Ag4**
 
 - Frecuencia: ●●●○○ (3 de 5; guía de Carlos)
-- Plan *(redactado por la IA)*: Con 4.c4 blancas busca juego activo, normalmente a cambio de quedarse con un peón aislado en d4. Negras desarrolla ...Cf6, ...Cc6 y ...Ag4 (el plan de tu guía) para presionar d4: bloquea ese peón, cambia piezas y atácalo. Ojo con Db3, que ataca b7 y d5 a la vez.
+- Plan *(redactado por la IA)*: Con 4.c4 blancas busca juego activo, normalmente a cambio de quedarse con un peón aislado en d4. Negras desarrolla ...Cf6, ...Cc6 y ...Ag4 para presionar d4: bloquea ese peón, cambia piezas y atácalo. Ojo con Db3, que ataca b7 y d5 a la vez.
 - Fuente: B13 · Caro-Kann Defense: Panov Attack, Modern Defense, Mieses Line
 
 ### Ataque Panov: línea principal

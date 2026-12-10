@@ -553,9 +553,18 @@
           "de": 0,
           "fuente": ["WB-3e5", "WB-3Af5", "WB-6h4", "INV", "WP-CK", "WP-MA", "MOTOR"],
           "texto": [
-            "La pregunta: ¿qué pasó con el peón de e4? La respuesta te dice qué plan toca.",
-            { "de": 0, "cambia": [["sale antes de ...e6, y después golpeas el centro de blancas con ...c5.", "sale antes de ...e6. Después, el plan depende de la estructura: en la Cadena golpeas el centro con ...c5; en la Clásica también, después de sacar tus piezas y enrocar; en el Cambio, con una torre en b8, avanzas ...b5 y ...b4, cuidando de no regalar el peón; en la Tensión sacas tus piezas."]] },
-            { "de": 1, "cambia": [["para que tenga h7", "para que tu alfil tenga h7"]] }
+            "## La pregunta",
+            "¿Qué pasó con el peón de e4? La respuesta te dice qué plan toca.",
+            "## El plan según la estructura",
+            "Tu alfil de casillas blancas sale antes de ...e6. Después, el plan depende de la estructura:",
+            "- **Cadena:** golpeas el centro con ...c5.",
+            "- **Clásica:** sacas tus piezas, enrocas y después golpeas con ...c5.",
+            "- **Cambio:** con una torre en b8, avanzas ...b5 y ...b4. Cuida de no regalar el peón.",
+            "- **Tensión:** sacas tus piezas.",
+            "## Tres reglas",
+            "1. Saca el alfil de c8 antes de jugar ...e6.",
+            "2. Si blancas empuja h4 contra tu alfil, primero ...h5. En la Clásica, ...h6, para que tu alfil tenga h7. Si empuja g4, retíralo sin salir de su diagonal.",
+            "3. Si la dama blanca va a b3, defiende b7 con tu dama. Nunca la pongas en c7 si hay un alfil blanco en f4."
           ]
         },
         { "de": 1 }
