@@ -258,7 +258,7 @@
         "frase": "En todo lo de la dama, cada ataque a la dama que no te cuesta nada es un tiempo ganado; la página de cada respuesta dice cuál."
        },
        {
-        "frase": "El centro grande: volvemos a la posición después de tu exd5. Negras no recupera enseguida: saca su caballo, 2...Cf6, que ataca a tu peón de d5.",
+        "frase": "El centro grande: volvemos a la posición después de tu exd5, y negras saca su caballo, 2...Cf6, que ataca a tu peón de d5.",
         "reinicio": [
          "e4",
          "d5",
@@ -291,7 +291,7 @@
         ]
        },
        {
-        "frase": "Negras recuperó con el caballo: aquí no hay dama que atacar. Lo echas con c4, y tus peones de c4 y d4 quedan juntos: es el centro grande.",
+        "frase": "Negras recuperó con el caballo: no hay dama que atacar. Lo echarás con c4, y tus peones de c4 y d4 quedarán juntos: el centro grande.",
         "marcas": [
          {
           "tipo": "A8",
@@ -436,10 +436,20 @@
         ]
        },
        {
-        "frase": "Negras juega 7...c6, y ya puedes saltar a d5: tu caballo de f3 está afuera y tu alfil de c4 apoya el salto.",
+        "frase": "Negras juega 7...c6, y ya puedes saltar a d5 con tu caballo de c3.",
         "jugadas": [
          "c6"
         ],
+        "marcas": [
+         {
+          "tipo": "A8",
+          "en": "c3",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Tu caballo de f3 ya está afuera, y tu alfil de c4 apoya el salto.",
         "marcas": [
          {
           "tipo": "A8",
@@ -677,7 +687,18 @@
         ]
        },
        {
-        "frase": "Negras enroca largo, 8...0-0-0: su torre de d8 y su caballo de c6 atacan tu peón de d4 dos veces, y ninguna pieza tuya lo defiende.",
+        "frase": "Y su caballo de c6 ataca tu peón de d4.",
+        "marcas": [
+         {
+          "tipo": "A4",
+          "de": "c6",
+          "a": "d4",
+          "color": "rojo"
+         }
+        ]
+       },
+       {
+        "frase": "Negras enroca largo, 8...0-0-0, y su torre de d8 se suma: atacan tu peón de d4 dos veces, y ninguna pieza tuya lo defiende.",
         "jugadas": [
          "O-O-O"
         ],
@@ -685,12 +706,6 @@
          {
           "tipo": "A4",
           "de": "d8",
-          "a": "d4",
-          "color": "rojo"
-         },
-         {
-          "tipo": "A4",
-          "de": "c6",
           "a": "d4",
           "color": "rojo"
          }
@@ -731,14 +746,13 @@
         "marcas": [
          {
           "tipo": "A4",
-          "de": "d8",
+          "de": "c6",
           "a": "d4",
           "color": "rojo"
          },
          {
-          "tipo": "A4",
-          "de": "c6",
-          "a": "d4",
+          "tipo": "A8",
+          "en": "d8",
           "color": "rojo"
          }
         ]
@@ -1079,7 +1093,7 @@
         ]
        },
        {
-        "frase": "Su caballo toma tu peón de d4 y ataca a tu dama: 7...Cxd4.",
+        "frase": "Su caballo toma tu peón de d4 y ataca a tu dama de f3: 7...Cxd4.",
         "jugadas": [
          "Nxd4"
         ],
@@ -1088,6 +1102,12 @@
           "tipo": "A9",
           "de": "c6",
           "a": "d4",
+          "color": "rojo"
+         },
+         {
+          "tipo": "A4",
+          "de": "d4",
+          "a": "f3",
           "color": "rojo"
          }
         ]
@@ -1332,7 +1352,7 @@
         ]
        },
        {
-        "frase": "La dama se va a e6, 5...De6: defiende a su alfil de g4 y clava tu alfil de e2 contra tu rey.",
+        "frase": "La dama se va a e6, 5...De6, y defiende a su alfil de g4.",
         "jugadas": [
          "Qe6"
         ],
@@ -1342,12 +1362,16 @@
           "de": "e6",
           "a": "g4",
           "color": "rojo"
-         },
+         }
+        ]
+       },
+       {
+        "frase": "Además, la dama clava tu alfil de e2 contra tu rey.",
+        "marcas": [
          {
-          "tipo": "A4",
-          "de": "e6",
-          "a": "e2",
-          "color": "rojo"
+          "tipo": "A8",
+          "en": "e2",
+          "color": "verde"
          }
         ]
        },
@@ -1496,6 +1520,15 @@
         "jugadas": [
          "Nc6",
          "d4"
+        ],
+        "marcas": [
+         {
+          "tipo": "A3",
+          "de": "d4",
+          "a": "d5",
+          "color": "verde",
+          "punteada": true
+         }
         ]
        },
        {
@@ -1703,7 +1736,7 @@
         ]
        },
        {
-        "frase": "Sacas tu caballo de b1, 8.Cc3: vigila d5 y e4, y tu alfil de e2 sigue defendiendo c4.",
+        "frase": "Sacas tu caballo de b1, 8.Cc3, y tu alfil de e2 sigue defendiendo c4.",
         "jugadas": [
          "Nc3"
         ],
@@ -1716,6 +1749,23 @@
          {
           "tipo": "A8",
           "en": "c4",
+          "color": "verde"
+         }
+        ]
+       },
+       {
+        "frase": "Tu caballo de c3 vigila d5 y e4.",
+        "marcas": [
+         {
+          "tipo": "A2",
+          "de": "c3",
+          "a": "d5",
+          "color": "verde"
+         },
+         {
+          "tipo": "A2",
+          "de": "c3",
+          "a": "e4",
           "color": "verde"
          }
         ]
