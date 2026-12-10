@@ -54,3 +54,15 @@ El orchestrator le mandó cuatro opciones y tres preguntas. Sus respuestas, tal 
 > Escojo opción E
 
 Quedó como la tarjeta "Seguir aprendiendo" (`specs/aprender.md`, "Seguir", punto 1), Jugar en una fila chica al final de Inicio (`specs/ux.md`, "Jugar contra un bot", paso 1) y Refuerza en Aprender, abajo de los cursos (`specs/aprender.md`, "Refuerza").
+
+## 2026-12-05 — El Repaso del curso: "no se hace referencia a eso" y "muy «sucio»"
+
+En la sesión "Air - chess", con una captura de la página 2 del Repaso del curso de la Caro-Kann ("Lo que tu guía decía distinto", con «Sacas tu alfil malo»: … y «En el Avance blancas ataca el flanco de rey»: …):
+
+> Nota: "lo que la guía decía"... no se hace referencia a eso. Mi guía inicial no tiene que estar eeferenciada aquí. Ninguna referencia va a aquí. Si alguien lo ve, no tiene idea de que se está diciendo.
+
+Y, dos minutos después, con las capturas de las dos páginas del Repaso del curso de la Caro-Kann ("Lo que te llevas" y "Lo que tu guía decía distinto"):
+
+> Nota: todo ese texto está muy "sucio". No es agradable a la vista leerlo.
+
+Quedó como `specs/cursos.md` §1.1 (cómo se escribe un texto de leer) y la regla 10 de la "Pantalla limpia" (`specs/ux.md`), que ya decía lo del nombre y ahora también lo de la guía.

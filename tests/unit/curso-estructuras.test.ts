@@ -529,16 +529,25 @@ describe('El curso por estructuras · los textos', () => {
     expect(actual.piezas.errores.lista).toHaveLength(4)
   })
 
-  it('Repaso del curso: igual que hoy, con la pregunta del mapa al abrir y "para que tu alfil tenga h7"', () => {
+  it('Repaso del curso: la pregunta del mapa al abrir, el plan de cada estructura en su renglón y "para que tu alfil tenga h7"', () => {
     const [p, q] = nuevo.piezas.repaso.paginas
     const [hoy, guia] = actual.piezas.repaso.paginas
-    expect(p!.texto[0]).toContain('¿qué pasó con el peón de e4?')
-    expect(p!.texto[1]).toBe('La idea: tu alfil de casillas blancas sale antes de ...e6. Después, el plan depende de la estructura: en la Cadena golpeas el centro con ...c5; en la Clásica también, después de sacar tus piezas y enrocar; en el Cambio, con una torre en b8, avanzas ...b5 y ...b4, cuidando de no regalar el peón; en la Tensión sacas tus piezas.')
-    expect(p!.texto[2]).toBe(hoy!.texto[1]!.replace('para que tenga h7', 'para que tu alfil tenga h7'))
-    expect(p!.texto[2]).not.toContain('para que tenga h7')
+    // en bloques, fácil de leer (Carlos, 2026-12-05: "todo ese texto está muy «sucio»"; specs/cursos.md §1.1)
+    expect(p!.texto.filter((t) => t.startsWith('## '))).toEqual(['## La pregunta', '## El plan según la estructura', '## Tres reglas'])
+    expect(p!.texto[1]).toContain('¿Qué pasó con el peón de e4?')
+    // lo que enseña es lo mismo: un plan por estructura y las tres reglas de antes, cada una en su renglón
+    expect(p!.texto.filter((t) => t.startsWith('- **'))).toEqual([
+      '- **Cadena:** golpeas el centro con ...c5.',
+      '- **Clásica:** sacas tus piezas, enrocas y después golpeas con ...c5.',
+      '- **Cambio:** con una torre en b8, avanzas ...b5 y ...b4. Cuida de no regalar el peón.',
+      '- **Tensión:** sacas tus piezas.',
+    ])
+    expect(p!.texto.filter((t) => /^\d\. /.test(t))).toHaveLength(3)
+    expect(p!.texto.join(' ')).toContain('para que tu alfil tenga h7')
+    expect(p!.texto.join(' ')).not.toContain('para que tenga h7')
     expect(p!.pasoAPaso).toBe(hoy!.pasoAPaso)
     expect(q).toEqual(guia)
-    // el curso actual se queda con su texto: es de otro lote
+    // el curso de antes se queda con su texto: no se ve
     expect(hoy!.texto[1]).toContain('para que tenga h7')
   })
 

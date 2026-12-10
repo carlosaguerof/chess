@@ -51,7 +51,7 @@
         {
           "texto": [
             "Cuando blancas abre con 1.e4, contestas 1...c6 y después 2...d5. Así atacas el centro con un peón bien apoyado: si blancas cambia en d5, retomas con el peón de c6 y sigues con un peón en el centro.",
-            "La diferencia con la Francesa (1...e6): tu alfil de casillas blancas sale a f5 o g4 antes de que cierres con ...e6, así que no se queda encerrado. El precio: tienes un poco menos de espacio.",
+            "A diferencia de la Francesa (1...e6), tu alfil de casillas blancas sale a f5 o g4 antes de que cierres con ...e6. Así no se queda encerrado. A cambio, tienes un poco menos de espacio.",
             "Vas a aprender cada respuesta de blancas, de la más común a la más rara, y el porqué de cada jugada tuya."
           ],
           "tablero": {
@@ -154,7 +154,7 @@
                 ]
               },
               {
-                "frase": "El precio: tienes un poco menos de espacio."
+                "frase": "A cambio, tienes un poco menos de espacio."
               }
             ]
           }
@@ -576,11 +576,13 @@
           }
         },
         {
-          "subtitulo": "Lo que tu guía decía distinto",
+          "subtitulo": "Ideas que se confunden",
           "texto": [
-            "«Sacas tu alfil malo»: justo porque sale antes de ...e6, en la Caro-Kann ese alfil no llega a ser malo; es el que en la Francesa queda encerrado.",
-            "«En el Avance blancas ataca el flanco de rey»: en la línea tranquila blancas sostiene d4 y se desarrolla; g4 y h4 van contra tu alfil, no contra tu rey.",
-            "«En la Clásica, el caballo ataca d5»: 3.Cc3 sobre todo defiende e4. «El Cambio es simétrico»: casi; blancas tiene la columna e y tú la c. «Dos Caballos transpone a la Clásica»: solo si blancas juega 3.d4; la clave es 3...Ag4."
+            "- **Tu alfil de casillas blancas no es un alfil malo.** Sale antes de ...e6, así que no queda encerrado. El que queda encerrado es el de la Francesa.",
+            "- **En el Avance, g4 y h4 van contra tu alfil.** En la línea tranquila, blancas sostiene d4 y se desarrolla.",
+            "- **En la Clásica, 3.Cc3 defiende e4.** Es su trabajo principal.",
+            "- **El Cambio es casi simétrico.** Blancas tiene la columna e y tú la c.",
+            "- **Los Dos Caballos pasan a la Clásica solo si blancas juega 3.d4.** Contra 3.Cf3, la clave es 3...Ag4."
           ],
           "fuente": [
             "INV",
@@ -592,7 +594,7 @@
           "pasoAPaso": {
             "pasos": [
               {
-                "frase": "«Sacas tu alfil malo»: tu alfil sale antes de ...e6, 3...Af5, así que no llega a ser malo.",
+                "frase": "Tu alfil sale antes de ...e6, 3...Af5, así que no llega a ser malo.",
                 "reinicio": [
                   "e4",
                   "c6",
@@ -613,7 +615,7 @@
                 ]
               },
               {
-                "frase": "Y 4.h4 va contra tu alfil, no contra tu rey.",
+                "frase": "Y 4.h4 va contra tu alfil.",
                 "reinicio": [
                   "e4",
                   "c6",
@@ -627,7 +629,7 @@
                 ]
               },
               {
-                "frase": "«En la Clásica, el caballo ataca d5»: 3.Cc3 sobre todo defiende e4.",
+                "frase": "En la Clásica, 3.Cc3 defiende e4: es su trabajo principal.",
                 "reinicio": [
                   "e4",
                   "c6",
@@ -647,7 +649,7 @@
                 ]
               },
               {
-                "frase": "«El Cambio es simétrico»: casi. Tras 3.exd5 cxd5, blancas tiene la columna e y tú la c.",
+                "frase": "El Cambio es casi simétrico. Tras 3.exd5 cxd5, blancas tiene la columna e y tú la c.",
                 "reinicio": [
                   "e4",
                   "c6",
@@ -660,7 +662,7 @@
                 ]
               },
               {
-                "frase": "«Dos Caballos transpone a la Clásica»: solo si blancas juega 3.d4.",
+                "frase": "Los Dos Caballos pasan a la Clásica solo si blancas juega 3.d4.",
                 "reinicio": [
                   "e4",
                   "c6",

@@ -343,9 +343,16 @@
         {
           "subtitulo": "Lo que te llevas",
           "texto": [
-            "La pregunta: ¿qué pasó con d4? La respuesta te dice qué plan toca.",
-            "La idea: con 3.e5 ganas espacio, y sostienes la base de tu cadena, d4, con el mismo esquema que contra la Francesa: c3, Cf3, Ae2 y 0-0. En la cadena entera la sostiene tu peón de c3; en la base sola, tus piezas.",
-            "Tres reglas: 1) Contra ...c5, c3: si negras cambia, retomas con un peón. 2) Antes de cada jugada, también antes de enrocar, cuenta atacantes y defensores de d4, y contra 3...c5, antes de sacar tu caballo a f3 o contra la clavada del alfil de g4, no pongas tu alfil en d3, delante de tu dama. 3) Después de ...cxd4 y cxd4, contra la clavada del alfil en g4, tu alfil va a e2."
+            "## La pregunta",
+            "¿Qué pasó con d4? La respuesta te dice qué plan toca.",
+            "## El plan según la estructura",
+            "Con 3.e5 ganas espacio. Sostienes la base de tu cadena, d4, con el mismo esquema que contra la Francesa: c3, Cf3, Ae2 y 0-0.",
+            "- **Cadena entera:** la sostiene tu peón de c3.",
+            "- **Base sola:** la sostienen tus piezas.",
+            "## Tres reglas",
+            "1. Contra ...c5, c3: si negras cambia, retomas con un peón.",
+            "2. Antes de cada jugada, también antes de enrocar, cuenta atacantes y defensores de d4. Contra 3...c5, no pongas tu alfil en d3, delante de tu dama: ni antes de sacar tu caballo a f3, ni contra la clavada del alfil de g4.",
+            "3. Después de ...cxd4 y cxd4, contra la clavada del alfil en g4, tu alfil va a e2."
           ],
           "linea": [
             "e4",
@@ -407,10 +414,10 @@
           }
         },
         {
-          "subtitulo": "Lo que tu guía decía distinto",
+          "subtitulo": "Ideas que se confunden",
           "texto": [
-            "«Atacas el flanco de rey con c3-Cf3-Ae2»: esas jugadas sostienen d4 y te desarrollan; no atacan al rey. Las jugadas que van contra el alfil de f5, como g4 o h4, también son buenas, pero no son las de este curso.",
-            "«Mismo plan que contra Caro-Kann», dice tu guía en la Francesa: el esquema sí, y las dos formas del mapa son las mismas. Pero contra 3...Af5 tienes más tiempo para desarrollarte, porque ...c5 llega en la jugada 5, y el alfil de c8 de negras ya salió."
+            "- **c3, Cf3 y Ae2 sostienen d4 y te desarrollan.** Las jugadas que van contra el alfil de f5, como g4 o h4, también son buenas, pero no son las de este curso.",
+            "- **El mismo esquema que contra la Francesa, con más tiempo.** Las jugadas y las dos formas del mapa son las mismas. Pero contra 3...Af5, ...c5 llega en la jugada 5 y el alfil de c8 de negras ya salió: tienes más tiempo para desarrollarte."
           ],
           "fuente": [
             "WP-CK",
@@ -432,7 +439,7 @@
                 ]
               },
               {
-                "frase": "Con 4...e6 5.Ae2 c5 6.Cf3 te desarrollas y sostienes d4: no atacas al rey.",
+                "frase": "Con 4...e6 5.Ae2 c5 6.Cf3 te desarrollas y sostienes d4.",
                 "jugadas": [
                   "e6",
                   "Be2",

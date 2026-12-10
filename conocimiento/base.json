@@ -2240,7 +2240,7 @@
       "Bg4"
      ],
      "lado": "negras",
-     "plan": "Con 4.c4 blancas busca juego activo, normalmente a cambio de quedarse con un peón aislado en d4. Negras desarrolla ...Cf6, ...Cc6 y ...Ag4 (el plan de tu guía) para presionar d4: bloquea ese peón, cambia piezas y atácalo. Ojo con Db3, que ataca b7 y d5 a la vez.",
+     "plan": "Con 4.c4 blancas busca juego activo, normalmente a cambio de quedarse con un peón aislado en d4. Negras desarrolla ...Cf6, ...Cc6 y ...Ag4 para presionar d4: bloquea ese peón, cambia piezas y atácalo. Ojo con Db3, que ataca b7 y d5 a la vez.",
      "autorPlan": "ia",
      "frecuencia": 3,
      "fuenteFrecuencia": "guía de Carlos",
@@ -4419,7 +4419,7 @@
    "raiz": [
     "e4"
    ],
-   "idea": "Tu guía lo dice claro: desarrolla, controla el centro, enroca. Contra estas defensas no hace falta teoría: pon peones en e4 y d4, saca los caballos (Cc3, Cf3) y los alfiles, y enroca corto. Si negras gasta jugadas en peones de los flancos, tu ventaja de desarrollo crece.",
+   "idea": "Desarrolla, controla el centro y enroca. Contra estas defensas no hace falta teoría: pon peones en e4 y d4, saca los caballos (Cc3, Cf3) y los alfiles, y enroca corto. Si negras gasta jugadas en peones de los flancos, tu ventaja de desarrollo crece.",
    "variantes": [
     {
      "id": "pirc-clasica",

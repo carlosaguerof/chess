@@ -1064,8 +1064,13 @@
       "Nd5"
      ],
      "texto": [
-      "La pregunta: ¿a dónde se fue la dama cuando la atacaste? Si negras recuperó con el caballo, es el centro grande. La respuesta te dice qué plan toca.",
-      "Tres reglas: 1) Saca tus piezas; si una puede atacar a la dama sin costarte nada, mejor: cada ataque es un tiempo. 2) Con la dama en a5, Ad2 antes de mover tu caballo de c3. 3) Con la dama en a5 o en d8, si su alfil clava tu caballo de f3 desde g4, h3. Las excepciones de las reglas 2 y 3, cada una con su «Ver qué pasaría», están en las páginas de la clavada y de la dama en casa."
+      "## La pregunta",
+      "¿A dónde se fue la dama cuando la atacaste? Si negras recuperó con el caballo, es el centro grande. La respuesta te dice qué plan toca.",
+      "## Tres reglas",
+      "1. Saca tus piezas. Si una puede atacar a la dama sin costarte nada, mejor: cada ataque es un tiempo.",
+      "2. Con la dama en a5, Ad2 antes de mover tu caballo de c3.",
+      "3. Con la dama en a5 o en d8, si su alfil clava tu caballo de f3 desde g4, h3.",
+      "Las excepciones de las reglas 2 y 3, cada una con su «Ver qué pasaría», están en las páginas de la clavada y de la dama en casa."
      ],
      "fuente": [
       "WB-3Cc3",
@@ -1147,10 +1152,12 @@
      }
     },
     {
-     "subtitulo": "Lo que tu guía decía distinto",
+     "subtitulo": "Lo que completa el plan",
      "texto": [
-      "Tu guía decía «2.exd5 Dxd5 3.Cc3: ganas tiempo atacando la dama, desarrollo y enroque». Es correcto, y le faltaban tres cosas.",
-      "Si la dama va a a5, tu caballo de c3 queda clavado cuando juegas d4: el desarrollo tiene que incluir Ad2. Si negras recupera con el caballo, 2...Cf6, no hay dama que atacar: ocupas el centro con d4 y después echas al caballo con c4. Y puedes enrocar largo, no solo corto."
+      "Con 2.exd5 Dxd5 3.Cc3 ganas tiempo atacando la dama, te desarrollas y enrocas. Además:",
+      "- **Si la dama va a a5, tu caballo de c3 queda clavado cuando juegas d4.** Tu desarrollo tiene que incluir Ad2.",
+      "- **Si negras recupera con el caballo, 2...Cf6, no hay dama que atacar.** Ocupas el centro con d4 y después echas al caballo con c4.",
+      "- **Puedes enrocar largo, no solo corto.**"
      ],
      "fuente": [
       "WB-3Da5",
@@ -1161,7 +1168,7 @@
      "pasoAPaso": {
       "pasos": [
        {
-        "frase": "Tu guía: 1.e4 d5 2.exd5 Dxd5 3.Cc3, ganas tiempo atacando la dama.",
+        "frase": "1.e4 d5 2.exd5 Dxd5 3.Cc3: ganas tiempo atacando la dama.",
         "jugadas": [
          "e4",
          "d5",

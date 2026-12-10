@@ -257,6 +257,44 @@ describe('lo que se ve en la app', () => {
     recorrer('src')
     expect(conNombre).toEqual([])
   })
+
+  it('ningún texto de los cursos ni de la base que se vea lleva el nombre de Carlos ni cita su guía (Pantalla limpia n.º 10)', async () => {
+    // Carlos, 2026-12-05, del Repaso del curso: "Mi guía inicial no tiene que estar referenciada aquí. Ninguna referencia
+    // va a aquí. Si alguien lo ve, no tiene idea de que se está diciendo."
+    const { textosQueSeVen, TODOS_LOS_CURSOS } = await import('./_textos-visibles.ts')
+    const { BASE } = await import('../../src/base/base.ts')
+    const cita = /\btu gu[ií]a\b|\bmi gu[ií]a\b|gu[ií]a (dec[ií]a|dice|no dec[ií]a)|«(?!¿Y si…\?»)[^»]+»\s*:|^«[^»]+»,? dice/i
+    const textos = TODOS_LOS_CURSOS.flatMap((c) => textosQueSeVen(c))
+    // la base se ve en Aperturas y defensas, en la lección y en la guía de la partida: su idea, sus nombres y sus planes
+    // ("Tu guía lo dice claro", en la idea de otros-1e4, se escapaba cuando solo se miraban los planes: pase adversarial)
+    for (const a of BASE.aperturas) {
+      textos.push({ donde: `base ${a.id}.idea`, texto: a.idea ?? '' }, { donde: `base ${a.id}.nombre`, texto: a.nombre })
+      for (const v of a.variantes) textos.push({ donde: `base ${a.id}/${v.id}.plan`, texto: v.plan ?? '' }, { donde: `base ${a.id}/${v.id}.nombre`, texto: v.nombre })
+    }
+    expect(textos.length).toBeGreaterThan(1000)
+    expect(textos.filter((t) => /\bCarlos\b/.test(t.texto) || cita.test(t.texto)).map((t) => `${t.donde}: ${t.texto.slice(0, 90)}`)).toEqual([])
+  })
+
+  it('los datos que no se ven no salen en pantalla: ninguna pantalla lee fuenteFrecuencia ni la nota del curso', async () => {
+    const { readdirSync, readFileSync, statSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const leen: string[] = []
+    const recorrer = (d: string) => {
+      for (const n of readdirSync(d)) {
+        const r = join(d, n)
+        if (statSync(r).isDirectory()) recorrer(r)
+        else if (/\.tsx?$/.test(r) && !r.endsWith('tipos.ts'))
+          readFileSync(r, 'utf8')
+            .split('\n')
+            .forEach((l, i) => {
+              // la nota de una sección ("No cuentan para terminar el curso.") sí se ve: es `s.nota`
+              if (/fuenteFrecuencia|\b(c|curso|datos|origen|capa)\.nota\b/.test(l)) leen.push(`${r}:${i + 1}: ${l.trim().slice(0, 80)}`)
+            })
+      }
+    }
+    recorrer('src')
+    expect(leen).toEqual([])
+  })
 })
 
 describe('el ícono sobre los diálogos', () => {

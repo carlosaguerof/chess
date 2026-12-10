@@ -13,6 +13,7 @@ import { formas, lineaHasta } from '../curso/textos.ts'
 import { soloPeones } from '../curso/pasos.ts'
 import { marcasNuevas } from '../curso/marcas.ts'
 import { usePantallaParaComentario } from '../comentarios/contexto.ts'
+import { bloquesDe, partesDe, sinMarcas, type RenglonDeTexto } from '../curso/bloques.ts'
 
 /**
  * C6 (diseño §7): la página de un curso nuevo. Las piezas en orden (La idea, La estructura, las variantes, Errores y
@@ -163,6 +164,64 @@ function TableroDeLeer({ t, orientacion }: { t: TableroLeer; orientacion: 'white
   return <TableroMini fen={fen} orientacion={orientacion} flechas={sh} testid="tablero-leer" coordenadas />
 }
 
+/** Un renglón con lo destacado (`**…**`) en negritas y las jugadas en la notación de Ajustes. */
+function Renglon({ t }: { t: string }) {
+  return (
+    <>
+      {partesDe(t).map((p, n) =>
+        p.destacado ? (
+          <strong key={n}>
+            <Texto t={p.texto} />
+          </strong>
+        ) : (
+          <Texto key={n} t={p.texto} />
+        ),
+      )}
+    </>
+  )
+}
+
+/**
+ * El texto de una página de leer, en bloques (`src/curso/bloques.ts`): títulos, listas y párrafos. Un renglón sin marca
+ * es un párrafo, como antes. Una regla o una excepción que se lee y no se ve trae su "Ver qué pasaría", en el renglón,
+ * después de su frase.
+ */
+function TextoDeLeer({ pag, orientacion }: { pag: PaginaLeer; orientacion: 'white' | 'black' }) {
+  const conVer = (r: RenglonDeTexto) => {
+    const v = pag.ver?.[r.k]
+    return (
+      <>
+        <Renglon t={r.texto} />
+        {v && '\u2002'}
+        {v && <BotonVerQuePasa ver={{ titulo: sinMarcas(r.texto), pa: { pasos: v.pasos }, inicio: v.inicio }} orientacion={orientacion} />}
+      </>
+    )
+  }
+  return (
+    <>
+      {bloquesDe(pag.texto).map((b, n) => {
+        if (b.tipo === 'titulo')
+          return (
+            <h3 key={n} className="titulo-bloque" data-testid="titulo-bloque">
+              <Renglon t={b.texto} />
+            </h3>
+          )
+        if (b.tipo === 'parrafo') return <p key={n}>{conVer(b)}</p>
+        const puntos = b.puntos.map((r) => <li key={r.k}>{conVer(r)}</li>)
+        return b.numerada ? (
+          <ol key={n} className="lista-pieza" start={b.desde} data-testid="lista-pieza">
+            {puntos}
+          </ol>
+        ) : (
+          <ul key={n} className="lista-pieza" data-testid="lista-pieza">
+            {puntos}
+          </ul>
+        )
+      })}
+    </>
+  )
+}
+
 /** Una pieza de leer (La idea, La estructura, Repaso): sus páginas, una por vista, con Atrás y Siguiente. */
 export function PiezaDeLeer({ id, pieza }: { id: string; pieza: PiezaLeerId }) {
   const c = cursoNuevo(id)!
@@ -198,17 +257,7 @@ export function PiezaDeLeer({ id, pieza }: { id: string; pieza: PiezaLeerId }) {
       {/* correcciones, C3: el texto se queda, y además se puede ver paso a paso en el tablero */}
       {pag.pasoAPaso && <BotonPasoAPaso key={i} titulo={pag.subtitulo ?? p.titulo} pa={pag.pasoAPaso} orientacion={c.color === 'w' ? 'white' : 'black'} clase="ver-paso-a-paso" />}
       <div className="texto-pieza" data-testid="texto-pieza">
-        {pag.texto.map((t, k) => {
-          // una regla o una excepción que se lee y no se ve trae su "Ver qué pasaría", en el renglón, después de su frase
-          const v = pag.ver?.[k]
-          return (
-            <p key={k}>
-              <Texto t={t} />
-              {v && '\u2002'}
-              {v && <BotonVerQuePasa key={`${i}-${k}`} ver={{ titulo: t, pa: { pasos: v.pasos }, inicio: v.inicio }} orientacion={c.color === 'w' ? 'white' : 'black'} />}
-            </p>
-          )
-        })}
+        <TextoDeLeer key={i} pag={pag} orientacion={c.color === 'w' ? 'white' : 'black'} />
       </div>
       <div className="pasos-pieza">
         {p.paginas.length > 1 && (
