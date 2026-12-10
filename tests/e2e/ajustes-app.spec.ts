@@ -61,7 +61,7 @@ test.describe('ajustes de la app', () => {
       ...['fallo', 'fallo'].map((r) => entrada(['e4', 'c6', 'd4', 'd5'], 'e5', r)),
       ...[1, 2, 3].map(() => entrada([], 'e4', 'acierto')),
     ])
-    await page.goto('/')
+    await page.goto('/#/cursos')
     await expect(page.getByTestId('ir-refuerza')).toHaveAttribute('data-n', '3')
     await page.getByTestId('ir-refuerza').getByRole('link', { name: 'Reforzar' }).click()
     const filas = page.getByTestId('jugada-refuerza')
@@ -73,14 +73,14 @@ test.describe('ajustes de la app', () => {
     await captura(page, info, 'ajustes-refuerza')
   })
 
-  test('Refuerza sin jugadas falladas: lo dice en una línea y el inicio no lleva botón', async ({ page }, info) => {
+  test('Refuerza sin jugadas falladas: lo dice en una línea y su tarjeta en Aprender no lleva botón', async ({ page }, info) => {
     await conRegistro(page, [entrada([], 'e4', 'acierto')])
-    await page.goto('/')
+    await page.goto('/#/cursos')
     const tarjeta = page.getByTestId('ir-refuerza')
     await expect(tarjeta).toHaveAttribute('data-n', '0')
     await expect(tarjeta).toContainText('Aún no hay jugadas falladas.')
     await expect(tarjeta.getByRole('link')).toHaveCount(0)
-    await captura(page, info, 'ajustes-inicio-sin-falladas')
+    await captura(page, info, 'ajustes-aprender-sin-falladas')
     await page.goto('/#/refuerza')
     await expect(page.getByTestId('refuerza-vacia')).toContainText('Aún no hay jugadas falladas.')
     await expect(page.getByTestId('empezar-refuerza')).toHaveCount(0)
@@ -258,13 +258,15 @@ test.describe('Nota 1 · "cómo funciona" con ⓘ en Repaso de hoy y en Refuerza
     await expect(ventana).toHaveCount(0)
   }
 
-  test('en el inicio: el ⓘ de Repaso de hoy y el de Refuerza (sin abrir sus pantallas)', async ({ page }, info) => {
+  test('en el inicio, el ⓘ de Repaso de hoy; en Aprender, el de Refuerza (sin abrir sus pantallas)', async ({ page }, info) => {
     await conRegistro(page, [entrada(['e4'], 'c6', 'fallo')])
     await page.goto('/')
     await recorrer(page, 'repaso', 'Ver cómo funciona el Repaso de hoy', 7)
+    // Refuerza vive en Aprender, abajo de los cursos (opción E de Inicio, 2026-12-04)
+    await page.goto('/#/cursos')
     await recorrer(page, 'refuerza', 'Ver cómo funciona Refuerza', 5)
     // el ⓘ no abre la tarjeta (que lleva a Refuerza)
-    await expect(page).toHaveURL(/#\/$|\/$/)
+    await expect(page).toHaveURL(/#\/cursos$/)
     await page.getByTestId('info-refuerza').click()
     await captura(page, info, 'nota1-globito')
     await page.getByTestId('ver-como-funciona-refuerza').click()

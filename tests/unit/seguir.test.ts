@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { instalarLocalStorage } from './memoria-navegador.ts'
-import { ORDEN_SEGUIR, seguir } from '../../src/curso/seguir.ts'
+import { Chess } from 'chess.js'
+import { ORDEN_SEGUIR, plyDelNombre, primeraFrase, seguir, tarjetaSeguir } from '../../src/curso/seguir.ts'
+import { jugadasDeVariante } from '../../src/curso/datos.ts'
+import { sanAEspanol } from '../../src/ajedrez/notacion.ts'
 import { cursos, cursoPorId } from '../../src/cursos/datos.ts'
 import { CURSOS_NUEVOS, cursoNuevo, obligatorias, opcionales } from '../../src/curso/datos.ts'
 import { cursoQueQueda } from '../../src/curso/queda.ts'
@@ -284,6 +287,7 @@ describe('Seguir · solo lee lo guardado', () => {
       const antes = foto()
       seguir()
       seguir()
+      tarjetaSeguir()
       expect(foto()).toBe(antes)
     }
   })
@@ -291,5 +295,114 @@ describe('Seguir · solo lee lo guardado', () => {
     const queSeVen = new Set(ORDEN_SEGUIR.map((id) => cursoQueQueda(id) ?? id))
     const ocultos = Object.keys(CURSOS_NUEVOS).filter((id) => cursoQueQueda(id))
     for (const id of Object.keys(CURSOS_NUEVOS)) expect(queSeVen.has(id) || ocultos.includes(id), id).toBe(true)
+  })
+})
+
+/** La posición tras las primeras `n` jugadas (SAN inglés) y la última jugada [de, a]. */
+function tras(jugadas: string[], n = jugadas.length) {
+  const ch = new Chess()
+  let ultima: [string, string] | undefined
+  for (const j of jugadas.slice(0, n)) {
+    const m = ch.move(j)
+    ultima = [m.from, m.to]
+  }
+  return { fen: ch.fen(), ultima }
+}
+
+describe('La tarjeta "Seguir aprendiendo" (opción E de Inicio, 2026-12-04)', () => {
+  it('dice lo mismo que "Seguir": el curso, el paso y a dónde lleva', () => {
+    const casos: (() => void)[] = [() => {}, () => terminar('caro-kann:b'), terminarLosOchoNuevos, () => (terminarLosOchoNuevos(), guardarProgreso(otros().lecciones.map((l) => l.id)))]
+    for (const preparar of casos) {
+      local.clear()
+      preparar()
+      const t = tarjetaSeguir()
+      const d = seguir()
+      expect(t.fin).toBe(d.fin)
+      expect(t.url).toBe(d.url)
+      if (!t.fin && !d.fin) expect({ cursoId: t.cursoId, curso: t.curso, paso: t.paso }).toEqual({ cursoId: d.cursoId, curso: d.curso, paso: d.paso })
+    }
+  })
+
+  it('nada hecho: Paso 1 de M (los pasos que cuentan para terminar el curso, sin opcionales), barra en cero, La idea con su tablero', () => {
+    const ck = nuevo('caro-kann:b')
+    const t = tarjetaSeguir()
+    if (t.fin) throw new Error('no')
+    expect(t.m).toBe(pasosDelCurso(ck, leerAvance(ck.id)).length)
+    expect(t.m).toBe(obligatorias(ck).length + 4)
+    expect({ cuenta: t.cuenta, n: t.n, hechos: t.hechos, tipo: t.tipo, nombre: t.nombre, frase: t.frase }).toEqual({ cuenta: 'Paso', n: 1, hechos: 0, tipo: 'pieza', nombre: 'La idea', frase: undefined })
+    expect(t.tablero).toEqual({ ...tras(['e4', 'c6', 'd4', 'd5']), orientacion: 'black' })
+  })
+
+  it('a medias: N es el paso que toca (la lección a medias, aunque haya otro pendiente antes) y la barra cuenta los hechos', () => {
+    const ck = nuevo('caro-kann:b')
+    const [v1, v2, v3] = obligatorias(ck)
+    guardarAvance(ck.id, { piezas: { idea: 1 }, variantes: { [v1!.id]: { aprendida: 1, terminada: 1 } }, errores: {}, enCurso: { linea: `v:${v3!.id}`, vuelta: 'aprender', ply: 2, fecha: 1 } })
+    const t = tarjetaSeguir()
+    if (t.fin) throw new Error('no')
+    // La idea (1), La estructura (2, sin hacer), v1 (3), v2 (4), v3 (5): toca v3, a medias; hechos: La idea y v1
+    expect(v2).toBeDefined()
+    expect({ n: t.n, hechos: t.hechos, tipo: t.tipo, nombre: t.nombre }).toEqual({ n: 5, hechos: 2, tipo: 'leccion', nombre: v3!.nombre })
+    expect(t.frase).toBe(primeraFrase(v3!.intro))
+  })
+
+  it('al terminar un curso: el siguiente, desde el paso 1; La estructura, Errores y trampas y el Repaso traen su tablero', () => {
+    terminar('caro-kann:b')
+    const it = nuevo('italiana:w')
+    const t = tarjetaSeguir()
+    if (t.fin) throw new Error('no')
+    expect({ cursoId: t.cursoId, n: t.n, hechos: t.hechos, m: t.m }).toEqual({ cursoId: 'italiana:w', n: 1, hechos: 0, m: obligatorias(it).length + 4 })
+    expect(t.tablero.orientacion).toBe('white')
+    // con todo hecho menos el Repaso del curso: su tablero es el de La idea
+    guardarAvance(it.id, { ...terminado(it), piezas: { idea: 1, estructura: 1, errores: 1 } })
+    const r = tarjetaSeguir()
+    if (r.fin) throw new Error('no')
+    expect({ nombre: r.nombre, n: r.n, hechos: r.hechos, tipo: r.tipo }).toEqual({ nombre: it.piezas.repaso.titulo, n: r.m, hechos: r.m - 1, tipo: 'pieza' })
+    expect(r.tablero.fen).toBe(t.tablero.fen)
+  })
+
+  it('Otras defensas contra 1.e4: "Lección N de M", el nombre de la defensa, sin frase y el tablero tras su primera jugada', () => {
+    terminarLosOchoNuevos()
+    guardarProgreso([otros().lecciones[0]!.id, otros().lecciones[2]!.id])
+    const t = tarjetaSeguir()
+    if (t.fin) throw new Error('no')
+    const l = otros().lecciones[1]!
+    expect({ cuenta: t.cuenta, n: t.n, m: t.m, hechos: t.hechos, nombre: t.nombre, frase: t.frase }).toEqual({ cuenta: 'Lección', n: 2, m: 8, hechos: 2, nombre: l.familia, frase: undefined })
+    expect(t.tablero).toEqual({ ...tras(l.jugadas, 2), orientacion: 'white' })
+  })
+
+  it('con los nueve terminados: el Repaso de hoy, con la cuenta de los nueve cursos', () => {
+    terminarLosOchoNuevos()
+    guardarProgreso(otros().lecciones.map((l) => l.id))
+    expect(tarjetaSeguir()).toEqual({ fin: true, url: '/repaso', cursos: 9 })
+  })
+
+  it('el tablero de cada lección llega hasta la jugada que su nombre dice, y es esa jugada (en los ocho cursos)', () => {
+    for (const id of ORDEN_SEGUIR.slice(0, 8)) {
+      const c = nuevo(id)
+      for (const v of obligatorias(c)) {
+        const ply = plyDelNombre(v.nombre)
+        const jugadas = jugadasDeVariante(c, v)
+        expect(ply, `${c.id} ${v.nombre}`).toBeDefined()
+        expect(ply!, `${c.id} ${v.nombre}`).toBeLessThanOrEqual(jugadas.length)
+        // la jugada del nombre ("4.Cf3", "3...Af5") es la que el tablero marca como la última
+        const jugada = sanAEspanol(jugadas[ply! - 1]!).replace(/[+#]$/, '')
+        expect(v.nombre, `${c.id} ${v.nombre}`).toContain(`${Math.ceil(ply! / 2)}.${ply! % 2 === 0 ? '..' : ''}${jugada}`)
+      }
+    }
+  })
+
+  it('el número de media jugada de un nombre: la jugada numerada más adelantada', () => {
+    expect(plyDelNombre('Avance: 4.Cf3')).toBe(7)
+    expect(plyDelNombre('3...Ac5 y 4...Cf6')).toBe(8)
+    expect(plyDelNombre('2.Ac4')).toBe(3)
+    expect(plyDelNombre('Réti: 2.c4 y 3.b3')).toBe(5)
+    expect(plyDelNombre('La dama en a5: Clásica (5...Af5)')).toBe(10)
+    expect(plyDelNombre('La idea')).toBeUndefined()
+  })
+
+  it('la frase es la primera de la introducción: las jugadas ("1.e4", "3...Af5") no la cortan', () => {
+    expect(primeraFrase('Empiezas desde 1.e4 c6 2.d4 d5. Después blancas cierra.')).toBe('Empiezas desde 1.e4 c6 2.d4 d5.')
+    expect(primeraFrase('Tras 3.e5 Af5, blancas juega 4.Cc3 y va por tu alfil.')).toBe('Tras 3.e5 Af5, blancas juega 4.Cc3 y va por tu alfil.')
+    expect(primeraFrase('Tras 3...Af5 sigue. Otra.')).toBe('Tras 3...Af5 sigue.')
   })
 })

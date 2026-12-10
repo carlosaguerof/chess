@@ -115,6 +115,8 @@ test.describe('T5 · jugar contra un bot', () => {
     await expect(d).toBeVisible()
     await d.getByRole('button', { name: 'Cancelar' }).click()
     await expect(page.getByTestId('partida-en-curso')).toBeVisible()
+    // opción E (2026-12-04): la partida en curso va justo arriba de la fila de Jugar
+    await expect(page.locator('[data-testid="partida-en-curso"] + [data-testid="fila-jugar"]')).toHaveCount(1)
     if (esCelular(info)) await captura(page, info, 't5-inicio-celular')
   })
 })

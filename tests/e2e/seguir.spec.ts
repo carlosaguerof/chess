@@ -1,12 +1,15 @@
 import { expect, test, type Page } from '@playwright/test'
+import { Chess } from 'chess.js'
 import { obligatorias } from '../../src/curso/datos.ts'
 import { cambiarNotacion, mostrarTexto } from '../../src/ajedrez/mostrar.ts'
 import { abrirInicioCon, cursosTerminados, ESTADOS, nombresPosibles, nuevoDe, ORDEN, otros } from './_seguir.ts'
 
 /**
- * "Seguir" en Inicio (vuelta 5, escalón 1; `specs/aprender.md`, "Seguir"): un toque y caes en lo siguiente que toca,
- * sin pasar por Aprender. Con el avance vacío, con la Caro-Kann a medias, con un curso terminado, con Otras defensas
- * contra 1.e4 en turno y con todo terminado. Y su texto cabe, en tres renglones, a 360 de ancho.
+ * "Seguir aprendiendo" en Inicio, la opción E (Carlos, 2026-12-04; `specs/aprender.md`, "Seguir"): una tarjeta con el
+ * curso en el que voy ("Tu curso: …" y "Paso N de M"), la barra de su avance, el tablero chico con la lección que toca
+ * y el botón verde grande. Un toque y caes en lo siguiente que toca, sin pasar por Aprender: con el avance vacío, con la
+ * Caro-Kann a medias, con un curso terminado, con Otras defensas contra 1.e4 en turno y con todo terminado. Nada de la
+ * tarjeta brinca al cambiar el paso, y su texto cabe a 360 de ancho.
  */
 
 /** Los nombres como se ven con "Notación: Letras" en Ajustes (Nf3, O-O); de regreso a figuras al terminar. */
@@ -17,88 +20,249 @@ function conLetras(ns: string[]): string[] {
   return r
 }
 
+/** La posición tras estas jugadas (SAN inglés), como la escribe el tablero en `data-fen`. */
+const fenTras = (jugadas: string[]) => {
+  const c = new Chess()
+  for (const s of jugadas) c.move(s)
+  return c.fen()
+}
+
 const boton = (page: Page) => page.getByTestId('seguir-inicio')
+const tablero = (page: Page) => page.getByTestId('seguir-tablero')
 const enc = encodeURIComponent
 
-test.describe('Seguir en Inicio', () => {
-  test('es lo primero de Inicio, arriba de Jugar, y Repaso y Refuerza siguen debajo', async ({ page }) => {
+/** El tablero de la tarjeta: la posición, desde qué lado y la última jugada marcada (dos casillas). */
+async function esperarTablero(page: Page, jugadas: string[], orientacion: 'white' | 'black') {
+  await expect(tablero(page)).toHaveAttribute('data-fen', fenTras(jugadas))
+  await expect(tablero(page)).toHaveAttribute('data-orientacion', orientacion)
+  await expect(tablero(page).locator('square.last-move')).toHaveCount(2)
+}
+
+/** "Paso N de M" y la barra: hechos entre M, y su ancho cuadra. */
+async function esperarCuenta(page: Page, texto: string, hechos: number, m: number) {
+  await expect(page.getByTestId('seguir-cuenta')).toHaveText(texto)
+  const barra = page.getByTestId('seguir-barra')
+  await expect(barra).toHaveAttribute('data-hechos', String(hechos))
+  await expect(barra).toHaveAttribute('data-m', String(m))
+  const [lleno, total] = await barra.evaluate((b) => [(b.firstElementChild as HTMLElement).getBoundingClientRect().width, b.getBoundingClientRect().width])
+  expect(Math.abs(lleno - (total * hechos) / m)).toBeLessThanOrEqual(1.5)
+}
+
+test.describe('Seguir aprendiendo en Inicio', () => {
+  test('es lo primero de Inicio; debajo, el Repaso de hoy y al final Jugar; un solo botón verde grande y sin Refuerza', async ({ page }) => {
     await abrirInicioCon(page, ESTADOS.vacio)
-    const hijos = page.locator('.inicio > *')
-    await expect(hijos.first()).toHaveAttribute('data-testid', 'seguir-inicio')
+    await expect(page.locator('.inicio > *').first()).toHaveAttribute('data-testid', 'tarjeta-seguir')
     const y = async (id: string) => (await page.getByTestId(id).boundingBox())!.y
-    expect(await y('seguir-inicio')).toBeLessThan(await y('jugar-recomendado'))
-    expect(await y('jugar-recomendado')).toBeLessThan(await y('repaso-hoy'))
-    expect(await y('repaso-hoy')).toBeLessThan(await y('ir-refuerza'))
-    // la acción principal es una sola ("Pantalla limpia", regla 1): Jugar queda gris, en su lugar y de su tamaño
+    expect(await y('tarjeta-seguir')).toBeLessThan(await y('repaso-hoy'))
+    expect(await y('repaso-hoy')).toBeLessThan(await y('fila-jugar'))
+    await expect(page.locator('.inicio > *').last()).toHaveAttribute('data-testid', 'fila-jugar')
+    // la acción principal es una sola ("Pantalla limpia", regla 1): el botón de la tarjeta; Jugar, gris y chico
     await expect(page.locator('.inicio .boton.primario.grande')).toHaveCount(1)
+    await expect(page.getByTestId('tarjeta-seguir').locator('.boton.primario.grande')).toHaveCount(1)
+    await expect(boton(page)).toHaveText('Seguir aprendiendo')
     await expect(page.getByTestId('jugar-recomendado')).toHaveClass(/secundario/)
-    await expect(page.getByTestId('jugar-recomendado')).toHaveClass(/grande/)
+    await expect(page.getByTestId('jugar-recomendado')).not.toHaveClass(/grande/)
+    // la fila de Jugar: el bot, su nivel y el enlace a escoger otro; sin su frase
+    await expect(page.getByTestId('fila-jugar')).toContainText('Brisa 700')
+    await expect(page.getByTestId('fila-jugar').getByRole('link', { name: 'Escoger otro bot o color' })).toHaveAttribute('href', '#/bots')
+    expect(
+      await page
+        .getByTestId('fila-jugar')
+        .locator('img')
+        .first()
+        .evaluate((i) => Math.round(i.getBoundingClientRect().width)),
+    ).toBe(52)
+    // Refuerza salió de Inicio: vive en Aprender
+    await expect(page.getByTestId('ir-refuerza')).toHaveCount(0)
   })
 
-  test('con el avance vacío: Defensa Caro-Kann, La idea, y un toque la abre', async ({ page }) => {
+  test('con el avance vacío: Tu curso: Defensa Caro-Kann, Paso 1 de M, La idea con su tablero, y un toque la abre', async ({ page }) => {
     await abrirInicioCon(page, ESTADOS.vacio)
-    await expect(boton(page)).toContainText('Seguir')
-    await expect(page.getByTestId('seguir-curso')).toHaveText('Defensa Caro-Kann')
+    const ck = nuevoDe('caro-kann:b')
+    const m = obligatorias(ck).length + 4
+    await expect(page.getByTestId('seguir-curso')).toHaveText('Tu curso: Defensa Caro-Kann')
+    await esperarCuenta(page, `Paso 1 de ${m}`, 0, m)
     await expect(page.getByTestId('seguir-paso')).toHaveText('La idea')
+    // una pieza para leer: sin "Lección" y sin frase; el tablero de La idea, desde negras
+    await expect(page.locator('.seguir-tipo')).toHaveCount(0)
+    await expect(page.getByTestId('seguir-frase')).toHaveCount(0)
+    await esperarTablero(page, ['e4', 'c6', 'd4', 'd5'], 'black')
     await boton(page).click()
     await expect(page).toHaveURL(new RegExp(`#/curso/${enc('caro-kann-estructuras:b')}/leer/idea$`))
     await expect(page.getByTestId('pieza-idea')).toBeVisible()
   })
 
-  test('con la Caro-Kann a medias: regresa a la lección que dejó, en la vuelta donde iba', async ({ page }) => {
+  test('con la Caro-Kann a medias: la lección que dejó, con su nombre, su frase y su tablero; regresa en la vuelta donde iba', async ({ page }) => {
     await abrirInicioCon(page, ESTADOS['a-medias'])
-    const v2 = obligatorias(nuevoDe('caro-kann:b'))[1]!
-    await expect(page.getByTestId('seguir-curso')).toHaveText('Defensa Caro-Kann')
+    const ck = nuevoDe('caro-kann:b')
+    const v2 = obligatorias(ck)[1]!
+    const m = obligatorias(ck).length + 4
+    // hechas: La idea, La estructura y la primera lección; toca la segunda (el paso 4)
+    await expect(page.getByTestId('seguir-curso')).toHaveText('Tu curso: Defensa Caro-Kann')
+    await esperarCuenta(page, `Paso 4 de ${m}`, 3, m)
+    await expect(page.locator('.seguir-tipo')).toHaveText('Lección')
     await expect(page.getByTestId('seguir-paso')).toHaveText(mostrarTexto(v2.nombre))
+    // la primera frase de su introducción
+    await expect(page.getByTestId('seguir-frase')).toHaveText(mostrarTexto(v2.intro.split(/(?<=\.)\s+/)[0]!))
+    // "Cambio: 3.exd5": la posición hasta la jugada que la distingue, con ella marcada
+    expect(v2.nombre).toBe('Cambio: 3.exd5')
+    await esperarTablero(page, ['e4', 'c6', 'd4', 'd5', 'exd5'], 'black')
     await boton(page).click()
     await expect(page).toHaveURL(new RegExp(`/linea/${enc(`v:${v2.id}`)}$`))
     await expect(page.getByTestId('leccion-curso')).toHaveAttribute('data-vuelta', 'practicar')
   })
 
-  test('con un curso terminado: Apertura Italiana, La idea', async ({ page }) => {
+  test('al terminar un curso: el siguiente, Apertura Italiana, desde el paso 1 y con la barra en cero', async ({ page }) => {
     await abrirInicioCon(page, ESTADOS['un-curso'])
-    await expect(page.getByTestId('seguir-curso')).toHaveText('Apertura Italiana')
+    const it = nuevoDe('italiana:w')
+    const m = obligatorias(it).length + 4
+    await expect(page.getByTestId('seguir-curso')).toHaveText('Tu curso: Apertura Italiana')
+    await esperarCuenta(page, `Paso 1 de ${m}`, 0, m)
     await expect(page.getByTestId('seguir-paso')).toHaveText('La idea')
+    await esperarTablero(page, ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'], 'white')
     await boton(page).click()
     await expect(page).toHaveURL(new RegExp(`#/curso/${enc('italiana:w')}/leer/idea$`))
     await expect(page.getByTestId('pieza-idea')).toBeVisible()
   })
 
-  test('con los ocho nuevos terminados: Otras defensas contra 1.e4, solo con el nombre de la defensa', async ({ page }) => {
+  test('con los ocho nuevos terminados: Otras defensas contra 1.e4, "Lección N de M" y solo el nombre de la defensa', async ({ page }) => {
     const o = otros()
-    await abrirInicioCon(page, { ...cursosTerminados(ORDEN.slice(0, 8)), progreso: { [o.lecciones[0]!.id]: { fecha: 1 } } })
-    await expect(page.getByTestId('seguir-curso')).toHaveText('Otras defensas contra 1.e4')
-    await expect(page.getByTestId('seguir-paso')).toHaveText(`Lección 2 de 8: ${o.lecciones[1]!.familia}`)
+    await abrirInicioCon(page, {
+      ...cursosTerminados(ORDEN.slice(0, 8)),
+      progreso: { [o.lecciones[0]!.id]: { fecha: 1 } },
+    })
+    await expect(page.getByTestId('seguir-curso')).toHaveText('Tu curso: Otras defensas contra 1.e4')
+    await esperarCuenta(page, 'Lección 2 de 8', 1, 8)
+    await expect(page.getByTestId('seguir-paso')).toHaveText(o.lecciones[1]!.familia)
+    // sin introducción: sin frase; el tablero, la defensa del rival
+    await expect(page.getByTestId('seguir-frase')).toHaveCount(0)
+    await esperarTablero(page, o.lecciones[1]!.jugadas.slice(0, 2), 'white')
     await boton(page).click()
     await expect(page).toHaveURL(new RegExp(`#/leccion/${enc('otros-1e4:w')}/1$`))
     await expect(page.getByTestId('leccion-pantalla')).toBeVisible()
   })
 
-  test('con todo terminado: Repasar, y lleva al Repaso de hoy', async ({ page }) => {
+  test('con todo terminado: Terminaste los nueve cursos, la barra llena y "Repasar", al Repaso de hoy', async ({ page }) => {
     await abrirInicioCon(page, ESTADOS.todo)
-    await expect(boton(page)).toContainText('Repasar')
     await expect(page.getByTestId('seguir-curso')).toHaveText('Terminaste los nueve cursos')
-    await expect(page.getByTestId('seguir-paso')).toHaveText('Repaso de hoy')
+    await esperarCuenta(page, '9 de 9', 9, 9)
+    await expect(boton(page)).toHaveText('Repasar')
+    await expect(page.locator('.inicio .boton.primario.grande')).toHaveCount(1)
     await boton(page).click()
     await expect(page).toHaveURL(/#\/repaso$/)
   })
 
-  test('cada renglón cabe en uno solo a 360 de ancho, con cada curso y cada paso posible', async ({ page }) => {
+  test('nada de la tarjeta brinca al cambiar el paso: el renglón, la barra, el tablero y el botón quedan en su lugar', async ({ page }) => {
+    const o = otros()
+    const momentos = [
+      ESTADOS.vacio,
+      ESTADOS['a-medias'],
+      ESTADOS['un-curso'],
+      {
+        ...cursosTerminados(ORDEN.slice(0, 8)),
+        progreso: { [o.lecciones[0]!.id]: { fecha: 1 } },
+      },
+    ]
+    // al ancho del iPhone, donde los nombres largos ocupan más renglones, y al de la computadora
+    for (const ancho of [390, 1440]) {
+      await page.setViewportSize({ width: ancho, height: 900 })
+      const medidas: string[] = []
+      for (const g of momentos) {
+        await abrirInicioCon(page, g)
+        await expect(tablero(page)).toBeVisible()
+        // la frase nunca se sale del alto del tablero ni se corta a la mitad de un renglón
+        const frase = await page.evaluate(() => {
+          const f = document.querySelector('[data-testid="seguir-frase"]') as HTMLElement | null
+          if (!f || getComputedStyle(f).display === 'none') return null
+          const caja = f.parentElement!.getBoundingClientRect()
+          return {
+            dentro: f.getBoundingClientRect().bottom <= caja.bottom + 0.5,
+            enteros: Math.abs(f.getBoundingClientRect().height / 19 - Math.round(f.getBoundingClientRect().height / 19)) < 0.05,
+          }
+        })
+        if (frase) expect(frase).toEqual({ dentro: true, enteros: true })
+        medidas.push(
+          JSON.stringify(
+            await page.evaluate(() =>
+              ['[data-testid="seguir-curso"]', '[data-testid="seguir-barra"]', '[data-testid="seguir-tablero"]', '[data-testid="seguir-inicio"]', '[data-testid="tarjeta-seguir"]'].map((s) => {
+                const r = document.querySelector(s)!.getBoundingClientRect()
+                return [Math.round(r.y), Math.round(r.height)]
+              }),
+            ),
+          ),
+        )
+      }
+      expect(new Set(medidas).size, `${ancho}: ${medidas.join('\n')}`).toBe(1)
+    }
+  })
+
+  test('a 360 de ancho: el renglón del curso no se corta y el nombre de cada paso cabe en tres renglones, en figuras y en letras', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await abrirInicioCon(page, ESTADOS.vacio)
-    const nombres = [...new Set([...ORDEN.flatMap(nombresPosibles), 'Terminaste los nueve cursos', 'Repaso de hoy'])]
+    const nombres = [...new Set(ORDEN.flatMap((id) => nombresPosibles(id).slice(1)).map((n) => n.replace(/^Lección \d+ de \d+: /, '')))]
     expect(nombres.some((n) => /C[a-h]?[1-8]|A[a-h][1-8]/.test(n))).toBe(true) // hay jugadas que cambian entre figuras y letras
-    const medidas = await page.evaluate((ns) => {
-      const s = document.querySelector('[data-testid="seguir-paso"]') as HTMLElement
-      const alto = (() => {
-        s.textContent = 'La idea'
-        return s.getBoundingClientRect().height
-      })()
-      return ns.map((n) => {
-        s.textContent = n
-        return { n, alto: s.getBoundingClientRect().height, cabe: s.scrollWidth <= s.clientWidth + 1, uno: s.getBoundingClientRect().height <= alto + 1 }
-      })
-    }, [...nombres.map((n) => mostrarTexto(n)), ...conLetras(nombres)])
-    for (const m of medidas) expect(m.uno && m.cabe, `${m.n} (${m.alto})`).toBe(true)
+    const cursosLargos = ORDEN.map((id) => `Tu curso: ${nombresPosibles(id)[0]}`)
+    const medidas = await page.evaluate(
+      ([ns, cs]) => {
+        const nombre = document.querySelector('[data-testid="seguir-paso"]') as HTMLElement
+        const curso = document.querySelector('[data-testid="seguir-curso"]') as HTMLElement
+        const r = ns.map((n) => {
+          nombre.textContent = n
+          return {
+            n,
+            cabe: nombre.scrollHeight <= nombre.clientHeight + 1 && nombre.clientHeight <= 3 * 24 + 1,
+          }
+        })
+        const c = cs.map((n) => {
+          curso.textContent = n
+          return { n, cabe: curso.scrollWidth <= curso.clientWidth + 1 }
+        })
+        return [...r, ...c]
+      },
+      [[...nombres.map((n) => mostrarTexto(n)), ...conLetras(nombres)], cursosLargos] as const,
+    )
+    expect(medidas.filter((m) => !m.cabe).map((m) => m.n)).toEqual([])
+  })
+})
+
+test.describe('Refuerza, en Aprender', () => {
+  /** Una jugada fallada ayer: 3.e5 de la Caro-Kann contra el Avance (una obligatoria). */
+  const fallada = () => {
+    const c = new Chess()
+    for (const s of ['e4', 'c6', 'd4', 'd5']) c.move(s)
+    return [
+      {
+        fen: c.fen().split(' ').slice(0, 4).join(' '),
+        esperada: 'e5',
+        resultado: 'fallo',
+        lugar: 'curso',
+        fecha: Date.now() - 86_400_000,
+        linea: 'x',
+        camino: ['e4', 'c6', 'd4', 'd5'],
+      },
+    ]
+  }
+
+  test('va abajo de los cursos, en las dos pestañas; abre Refuerza y su salida regresa a la pestaña de donde vino', async ({ page }) => {
+    await abrirInicioCon(page, { registro: fallada() })
+    for (const [pestana, ruta] of [
+      ['blancas', '/#/cursos'],
+      ['negras', '/#/cursos/negras'],
+    ] as const) {
+      await page.goto(ruta)
+      const tarjeta = page.getByTestId('ir-refuerza')
+      await expect(tarjeta).toHaveAttribute('data-n', '1')
+      // abajo de la lista de cursos, lo último de la pantalla
+      await expect(page.locator('.aprender > *').last()).toHaveAttribute('data-testid', 'ir-refuerza')
+      expect((await tarjeta.boundingBox())!.y).toBeGreaterThan((await page.getByTestId('lista-aperturas').boundingBox())!.y)
+      await tarjeta.getByRole('link', { name: 'Reforzar' }).click()
+      await expect(page).toHaveURL(/#\/refuerza$/)
+      await expect(page.getByTestId('jugada-refuerza')).toHaveCount(1)
+      // Aprender queda marcado en la barra, y "Aperturas y defensas" regresa a la pestaña de donde vino
+      await expect(page.locator('.nav-item.activo')).toHaveText('Aprender')
+      await page.getByTestId('volver-refuerza').click()
+      await expect(page).toHaveURL(new RegExp(`${ruta.replace('/#', '#')}$`))
+      await expect(page.getByTestId(`pestana-${pestana}`)).toHaveAttribute('aria-selected', 'true')
+    }
   })
 })
