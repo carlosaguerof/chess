@@ -540,8 +540,12 @@
       "Bf5"
      ],
      "texto": [
-      "La pregunta: ¿qué pasó con el peón de c4? La respuesta te dice qué plan toca.",
-      "Tres reglas: 1) ¿Blancas ya jugó e3? Con e3 y tu caballo en f6, saca tu alfil (o ...e6 primero, si su caballo ya está en c3); sin e3 ni Cbd2, toma en c4 (contra 3.Cf3, primero ...Cf6). 2) Si tomaste, blancas no jugó a4 y su alfil no va a g2, defiende c4 con ...b5; si ya lo jugó y tu caballo está en f6, saca el alfil a f5. 3) Contra la dama en b3: si blancas no cambió en d5, ...Db6; en el Cambio, con tu caballo en c6 y ...e6 ya jugado, ...Ab4."
+      "## La pregunta",
+      "¿Qué pasó con el peón de c4? La respuesta te dice qué plan toca.",
+      "## Tres reglas",
+      "1. ¿Blancas ya jugó e3? Con e3 y tu caballo en f6, saca tu alfil, o juega primero ...e6 si su caballo ya está en c3. Sin e3 ni Cbd2, toma en c4. Contra 3.Cf3, primero ...Cf6.",
+      "2. Si tomaste en c4, blancas no jugó a4 y su alfil no va a g2, defiende c4 con ...b5. Si ya jugó a4 y tu caballo está en f6, saca el alfil a f5.",
+      "3. Contra la dama en b3, si blancas no cambió en d5, ...Db6. En el Cambio, con tu caballo en c6 y ...e6 ya jugado, ...Ab4."
      ],
      "fuente": [
       "WP-Slav",
@@ -627,10 +631,11 @@
      }
     },
     {
-     "subtitulo": "Lo que tu guía decía distinto",
+     "subtitulo": "Ideas que se confunden",
      "texto": [
-      "«Tu alfil de casillas blancas sale a f5»: sí, pero en su momento y siempre con tu caballo ya en f6: cuando blancas ya jugó e3, cuando tu peón de c4 cuida b3 o cuando blancas ya cambió en d5. Si sale antes, cxd5 y Db3 atacan b7 y d5. Y en la Pelea del lado de dama tu alfil sale por a6 o b7.",
-      "«Caro-Kann y Eslava comparten patrón: reduces a la mitad lo que memorizas»: se comparten tus peones de c6 y d5 y la idea del alfil, no las jugadas. Los peones de blancas son otros."
+      "- **Tu alfil de casillas blancas sale a f5 en su momento,** siempre con tu caballo ya en f6: cuando blancas ya jugó e3, cuando tu peón de c4 cuida b3 o cuando blancas ya cambió en d5. Si sale antes, cxd5 y Db3 atacan b7 y d5.",
+      "- **En la Pelea del lado de dama,** tu alfil sale por a6 o b7.",
+      "- **La Caro-Kann y la Eslava comparten la idea, no las jugadas.** Se comparten tus peones de c6 y d5 y la idea del alfil. Los peones de blancas son otros."
      ],
      "fuente": [
       "INV",
