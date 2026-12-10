@@ -1,0 +1,160 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { instalarLocalStorage } from './memoria-navegador.ts'
+import type { EventoComentario } from '../../src/comentarios/pendientes.ts'
+
+/**
+ * Los detalles de "Enviar un comentario" que dejó la tercera revisión (2026-12-09,
+ * 00_corridas/chess/2026-12-09_PROMPT_comentarios-detalles.md): cada prueba falla si se le quita su arreglo.
+ */
+
+vi.mock('../../src/analitica/posthog.ts', () => ({
+  configPosthog: () => ({ llave: 'phc_prueba', servidor: 'https://ph-falso.test' }),
+  posthogListo: async () => null,
+  sesionActual: () => ({}),
+}))
+vi.mock('../../src/comentarios/contexto.ts', () => ({
+  fechaLocal: () => '2026-12-09T22:00:00-06:00',
+  tomarMomento: () => ({ datos: {}, ajustes: {}, abierto_en: Date.now(), pantalla_ruta: '/', pantalla_nombre: 'Inicio' }),
+}))
+vi.mock('../../src/comentarios/foto.ts', () => ({ prepararFoto: async () => undefined, tomarFoto: () => null }))
+vi.mock('../../src/estado/almacen.ts', () => ({ guardar: () => undefined, leer: (_k: string, d: unknown) => d }))
+/** Cada `useSyncExternalStore` que se pide, con su suscripción y su foto del estado (`getSnapshot`). */
+const tiendas: { suscribir: (f: () => void) => () => void; leer: () => unknown }[] = []
+vi.mock('react', () => ({
+  useSyncExternalStore: (suscribir: (f: () => void) => () => void, leer: () => unknown) => {
+    tiendas.push({ suscribir, leer })
+    return leer()
+  },
+}))
+
+type Caja = typeof import('../../src/comentarios/caja.ts')
+type Pendientes = typeof import('../../src/comentarios/pendientes.ts')
+interface Visto {
+  aviso: { resultado: string; texto: string } | null
+  abierta: boolean
+}
+
+const C = { llave: 'phc_prueba', servidor: 'https://ph-falso.test' }
+let n = 0
+const evento = (texto: string, extra: Partial<EventoComentario> = {}): EventoComentario => ({
+  uuid: `00000000-0000-4000-9000-${String(++n).padStart(12, '0')}`,
+  event: 'comentario_enviado',
+  distinct_id: 'yo',
+  timestamp: new Date().toISOString(),
+  properties: { texto, foto_estado: 'no_se_tomo' },
+  ...extra,
+})
+const vueltas = async (k = 20) => {
+  for (let i = 0; i < k; i++) await new Promise((r) => setTimeout(r, 0))
+}
+
+async function cargarCaja() {
+  vi.resetModules()
+  tiendas.length = 0
+  const c: Caja = await import('../../src/comentarios/caja.ts')
+  c.useCaja()
+  const t = tiendas.at(-1)!
+  return { c, estado: t.leer as () => Visto }
+}
+
+/** Un `navigator.locks` que otra pestaña (dormida a medio envío) tiene tomado: el turno llega solo cuando la prueba lo suelta. */
+function candadoTomadoPorOtra() {
+  const enFila: (() => Promise<unknown>)[] = []
+  const locks = {
+    request: (_: string, fn: () => Promise<unknown>) =>
+      new Promise((ok, mal) => enFila.push(() => Promise.resolve().then(fn).then(ok, mal))),
+  }
+  vi.stubGlobal('navigator', { onLine: true, locks })
+  /** La otra pestaña despierta y suelta el candado: le toca a lo que estaba en fila. */
+  return async () => {
+    while (enFila.length) await enFila.shift()!()
+  }
+}
+
+describe('1. "Está tardando…" solo dice "guardado" si de verdad se guardó', () => {
+  beforeEach(() => {
+    instalarLocalStorage()
+    vi.stubGlobal('navigator', { onLine: true })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  it('con el teléfono sin espacio y PostHog lento, el aviso no dice que está guardado', async () => {
+    vi.useFakeTimers()
+    // el teléfono no deja guardar nada
+    localStorage.setItem = () => {
+      throw new Error('QuotaExceededError')
+    }
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)))
+    const { c, estado } = await cargarCaja()
+    c.abrirComentario('mas')
+    void c.enviar('sin espacio')
+    await vi.advanceTimersByTimeAsync(c.AVISO_TARDANDO_MS + 10)
+    const a = estado().aviso!
+    expect(a.resultado).toBe('tardando_sin_guardar')
+    expect(a.texto).not.toMatch(/guardado en el teléfono/)
+    expect(a.texto).toMatch(/no dejó guardar/)
+  })
+
+  it('con el teléfono bien, sí lo dice (y es verdad)', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)))
+    const { c, estado } = await cargarCaja()
+    c.abrirComentario('mas')
+    void c.enviar('con espacio')
+    await vi.advanceTimersByTimeAsync(c.AVISO_TARDANDO_MS + 10)
+    expect(estado().aviso).toMatchObject({ resultado: 'tardando', texto: expect.stringMatching(/ya está guardado en el teléfono/) })
+    expect(JSON.parse(localStorage.getItem('ajedrez.v1.comentarios-pendientes')!)).toHaveLength(1)
+  })
+})
+
+describe('2. la espera del candado entre pestañas tiene tope', () => {
+  beforeEach(() => void instalarLocalStorage())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  it('si otra pestaña tiene el candado demasiado tiempo, el envío queda pendiente, guardado y libre; al soltarlo, no se manda a medias', async () => {
+    const soltarOtra = candadoTomadoPorOtra()
+    const llegadas: string[] = []
+    vi.stubGlobal('fetch', vi.fn((_: string, init: RequestInit) => (llegadas.push(String(JSON.parse(String(init.body)).properties.texto)), Promise.resolve(new Response('{}', { status: 200 })))))
+    vi.resetModules()
+    const p: Pendientes = await import('../../src/comentarios/pendientes.ts')
+    const e = { ...evento('detrás de una pestaña dormida'), copia: 1 }
+    const tope = new Promise((r) => setTimeout(() => r('sin terminar'), 2000))
+    expect(await Promise.race([p.enviarComentario(C, e, 60_000, 50), tope])).toBe('pendiente')
+    expect(llegadas).toEqual([])
+    // guardado completo y sin marca: lo toman los reintentos, de esta pestaña o de otra
+    const g = p.leerPendientes()
+    expect(g).toHaveLength(1)
+    expect(g[0]).toMatchObject({ uuid: e.uuid, copia: 1 })
+    expect(g[0]!.tomado).toBeUndefined()
+    // la otra pestaña despierta: el turno que llegó tarde no manda nada a medias
+    await soltarOtra()
+    await vueltas()
+    expect(llegadas).toEqual([])
+  })
+
+  it('el aviso de la caja termina: "Está tardando…" pasa a "No se pudo enviar ahora…"', async () => {
+    vi.useFakeTimers()
+    candadoTomadoPorOtra()
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{}', { status: 200 }))))
+    const { c, estado } = await cargarCaja()
+    const { ESPERA_CANDADO } = await import('../../src/comentarios/pendientes.ts')
+    c.abrirComentario('mas')
+    const r = c.enviar('con otra pestaña dormida')
+    await vi.advanceTimersByTimeAsync(c.AVISO_TARDANDO_MS + 10)
+    expect(estado().aviso?.resultado).toBe('tardando')
+    await vi.advanceTimersByTimeAsync(ESPERA_CANDADO)
+    expect(await r).toBe('pendiente')
+    expect(estado().aviso).toMatchObject({ resultado: 'pendiente' })
+  })
+
+  it('un reintento de fondo de otra pestaña (15 s a lo más) no hace rendirse a la caja', async () => {
+    const { ESPERA_CANDADO } = await import('../../src/comentarios/pendientes.ts')
+    expect(ESPERA_CANDADO).toBeGreaterThan(15_000)
+  })
+})

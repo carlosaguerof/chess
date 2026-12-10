@@ -82,32 +82,71 @@ export const ESPERA_ENVIO = 60_000
 const PESTANA = idNuevo()
 
 /**
+ * Lo más que la caja espera su turno en el candado entre pestañas (ms). Más que un reintento de fondo de otra pestaña
+ * (15 s): ese no la hace rendirse. Si otra pestaña lo tiene más tiempo (dormida a medio envío), la caja se rinde: el
+ * comentario queda guardado como pendiente y el aviso termina (detalles de la tercera revisión, 2026-12-09).
+ */
+export const ESPERA_CANDADO = 30_000
+
+/** No le tocó el candado entre pestañas a tiempo (`ESPERA_CANDADO`). */
+export class CandadoOcupado extends Error {
+  constructor() {
+    super('candado ocupado')
+  }
+}
+
+/**
  * Un candado entre pestañas para cada envío (y lo que guarda alrededor): dos pestañas nunca mandan el mismo comentario a
  * la vez ni se pisan la cola. Sin `navigator.locks` (Safari antes de 15.4), solo dentro de la pestaña; entre pestañas
  * queda la marca `tomado`.
+ *
+ * Con `espera`, se espera el turno a lo más eso: si no llega, se rechaza con `CandadoOcupado`, y `fn` ya no corre aunque
+ * el turno llegue después (lo suelta en seguida). Una vez que le tocó, no se corta: el envío tiene su propio tope.
  */
 let cadena: Promise<unknown> = Promise.resolve()
-export function conCandado<T>(fn: () => Promise<T>): Promise<T> {
+export function conCandado<T>(fn: () => Promise<T>, espera?: number): Promise<T> {
+  let corrio = false
+  let rendido = false
+  const correr = (): Promise<T> => {
+    // le tocó tarde: nadie lo espera ya; suelta el candado sin hacer nada
+    if (rendido) return Promise.resolve(undefined as T)
+    corrio = true
+    return fn()
+  }
   const enLaPestana = (): Promise<T> => {
-    const r = cadena.then(fn, fn)
+    const r = cadena.then(correr, correr)
     cadena = r.catch(() => undefined)
     return r
   }
+  let turno: Promise<T>
   try {
     const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined
-    if (locks?.request) {
-      let corrio = false
-      const conTodo = () => {
-        corrio = true
-        return fn()
-      }
-      // si el candado del navegador falla (una página a medio cargar o encerrada), el de la pestaña
-      return (locks.request('ajedrez.v1.comentarios', conTodo) as Promise<T>).catch((e: unknown) => (corrio ? Promise.reject(e) : enLaPestana()))
-    }
+    // si el candado del navegador falla (una página a medio cargar o encerrada), el de la pestaña
+    turno = locks?.request
+      ? (locks.request('ajedrez.v1.comentarios', correr) as Promise<T>).catch((e: unknown) => (corrio || rendido ? Promise.reject(e) : enLaPestana()))
+      : enLaPestana()
   } catch {
     /* sin candado del navegador: el de la pestaña */
+    turno = enLaPestana()
   }
-  return enLaPestana()
+  if (espera === undefined) return turno
+  return new Promise<T>((ok, mal) => {
+    const reloj = setTimeout(() => {
+      if (corrio) return
+      rendido = true
+      mal(new CandadoOcupado())
+    }, espera)
+    turno.then(
+      (v) => {
+        clearTimeout(reloj)
+        ok(v)
+      },
+      (e: unknown) => {
+        clearTimeout(reloj)
+        mal(e)
+      },
+    )
+  })
 }
 
 /** Lo marca como de esta pestaña (al guardarlo), para que otra no lo mande a medias. */
@@ -136,6 +175,9 @@ function leerGuardados(): EventoComentario[] {
     return []
   }
 }
+
+/** Si el comentario está guardado en el teléfono (cualquier copia). */
+export const estaGuardado = (uuid: string): boolean => leerGuardados().some((x) => x.uuid === uuid)
 
 /** Los que no se pudieron guardar en el teléfono: siguen aquí mientras la app esté abierta. */
 let enMemoria: EventoComentario[] = []
@@ -320,7 +362,7 @@ export function enviarPendientes(c: ConfigPosthog | null, ms = 15_000): Promise<
  * después, por su cuenta). No se corta a los pocos segundos: si PostHog tarda, la caja dice "está tardando" y esto
  * espera hasta `ms`; mientras, el comentario sigue apartado y ningún reintento lo toca, en esta pestaña ni en otra.
  */
-export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms = ESPERA_ENVIO): Promise<Resultado> {
+export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms = ESPERA_ENVIO, esperaCandado = ESPERA_CANDADO): Promise<Resultado> {
   apartar(e.uuid)
   let resultado: Resultado = 'pendiente'
   try {
@@ -337,6 +379,13 @@ export async function enviarComentario(c: ConfigPosthog, e: EventoComentario, ms
       if (!guardado) return 'sin_guardar'
       if (r === 'rechazo') return 'rechazado'
       if (r === 'rechazo_final') return 'rechazado_final'
+      return sinRed() ? 'sin_internet' : 'pendiente'
+    }, esperaCandado).catch((err: unknown): Resultado => {
+      if (!(err instanceof CandadoOcupado)) throw err
+      // otra pestaña tiene el candado demasiado tiempo (dormida a medio envío): se da por pendiente y se suelta. La copia
+      // completa se guarda sin marca, libre para los reintentos (de esta pestaña o de otra)
+      const guardado = guardarPendiente(e) || estaGuardado(e.uuid)
+      if (!guardado) return 'sin_guardar'
       return sinRed() ? 'sin_internet' : 'pendiente'
     })
     return resultado
