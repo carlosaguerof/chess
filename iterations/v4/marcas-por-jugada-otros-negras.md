@@ -127,7 +127,7 @@
 | estructura 2, paso 14 | Tu alfil de c8 sale a f5 o a g4 antes de mover tu peón de e, como aquí. | casilla g4 (A8, verde) |
 | estructura 2, paso 15 | Y blancas pelea por el centro con piezas: un alfil en la diagonal larga, con g3 y Ag2 o con b3 y Ab2. | casilla g2 (A8, roja); casilla g3 (A8, roja) |
 | estructura 2, paso 19 | Aquí tu alfil de c8 ya no es lo primero. | casilla c8 (A8, verde) |
-| estructura 2, paso 20 | El motor prefiere sacar antes tu alfil de f8, con ...g6 y ...Ag7. | casilla f8 (A8, verde) |
+| estructura 2, paso 20 | Lo mejor es sacar antes tu alfil de f8, con ...g6 y ...Ag7. | casilla f8 (A8, verde) |
 | estructura 2, paso 23 | Ningún peón de blancas ataca tu peón de d5: ni el de c ni el de e. | casilla d5 (A8, verde) |
 | estructura 2, paso 24 | Tus dos peones del centro: d5 y e5. | casilla d5 (A8, verde); casilla e5 (A8, verde) |
 | estructura 2, paso 25 | Los peones de blancas que se movieron: d3 y g3. | casilla d3 (A8, roja); casilla g3 (A8, roja) |
