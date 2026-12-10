@@ -533,14 +533,7 @@
         "frase": "Esta posición es la de tu lección del Cambio Central."
        },
        {
-        "frase": "También llegas a ella si en su segunda jugada el rival saca ...Cc6, y luego d4, ...cxd4, cxd4, ...d5, exd5, ...Dxd5 y Cf3: el mismo plan te sirve.",
-        "marcas": [
-         {
-          "tipo": "A8",
-          "en": "d4",
-          "color": "verde"
-         }
-        ]
+        "frase": "También llegas a ella si su segunda jugada es ...Cc6: adelantas tu peón de d, ...cxd4, cxd4, ...d5, exd5, ...Dxd5 y Cf3; el mismo plan te sirve."
        },
        {
         "frase": "Volvemos atrás. Si sacas antes tu otro caballo, 6.Cc3, …",
@@ -575,7 +568,7 @@
         ]
        },
        {
-        "frase": "Volvemos atrás. Si sacas tu alfil de f1 a e2 antes que tu caballo de g1, la dama del rival también se come un peón.",
+        "frase": "Volvemos atrás. Si sacas tu alfil antes que tu caballo de g1, 6.Ae2, la dama del rival también se come un peón.",
         "reinicio": [
          "e4",
          "c5",
@@ -588,12 +581,10 @@
          "cxd4",
          "Nc6"
         ],
+        "jugadas": [
+         "Be2"
+        ],
         "marcas": [
-         {
-          "tipo": "A8",
-          "en": "f1",
-          "color": "verde"
-         },
          {
           "tipo": "A8",
           "en": "g1",
@@ -602,16 +593,20 @@
         ]
        },
        {
-        "frase": "Se come tu peón de g2 o el de d4.",
+        "frase": "La dama toma tu peón de d4, 6...Dxd4; también podía tomar el de g2.",
+        "jugadas": [
+         "Qxd4"
+        ],
         "marcas": [
          {
-          "tipo": "A8",
-          "en": "g2",
-          "color": "verde"
+          "tipo": "A9",
+          "de": "d5",
+          "a": "d4",
+          "color": "rojo"
          },
          {
           "tipo": "A8",
-          "en": "d4",
+          "en": "g2",
           "color": "verde"
          }
         ]
@@ -956,7 +951,7 @@
         ]
        },
        {
-        "frase": "Volvemos a la partida de la lección. Si el rival cambia en e5, toma tu peón con su peón de d6: 8...dxe5.",
+        "frase": "Volvemos a la partida de la lección, con tu alfil clavando su caballo.",
         "reinicio": [
          "e4",
          "c5",
@@ -973,7 +968,10 @@
          "Bc4",
          "Nb6",
          "Bb5"
-        ],
+        ]
+       },
+       {
+        "frase": "Si el rival cambia en e5, toma tu peón con su peón de d6: 8...dxe5.",
         "jugadas": [
          "dxe5"
         ],
@@ -1145,19 +1143,7 @@
         ]
        },
        {
-        "frase": "Si en su segunda jugada el rival juega ...e6 en vez de ...Cc6, suele cambiar en d4 o atacar tu e4 con ...d5.",
-        "marcas": [
-         {
-          "tipo": "A8",
-          "en": "d4",
-          "color": "verde"
-         },
-         {
-          "tipo": "A8",
-          "en": "e4",
-          "color": "verde"
-         }
-        ]
+        "frase": "Si en su segunda jugada el rival juega ...e6 en vez de ...Cc6, después suele cambiar con ...cxd4 o atacar con ...d5."
        },
        {
         "frase": "Tu plan: primero atiendes lo que ataque tu peón de e4.",
@@ -1232,7 +1218,7 @@
         ]
        },
        {
-        "frase": "Salvo con tu alfil en d3 y su peón en e6: ahí tu peón de d5 se pierde.",
+        "frase": "Si tu alfil estuviera en d3, con su peón en e6, tu peón de d5 se perdería; aquí tu alfil no ha salido.",
         "marcas": [
          {
           "tipo": "A8",
@@ -1247,12 +1233,17 @@
         ]
        },
        {
-        "frase": "Aquí tu peón de e4 sigue atacado, pero si el caballo que lo ataca se lo come, tú te comes su caballo de dama.",
+        "frase": "Aquí tu peón de e4 sigue atacado, pero si el caballo que lo ataca se lo come, tú te comes su caballo de c6.",
         "marcas": [
          {
           "tipo": "A8",
           "en": "e4",
           "color": "verde"
+         },
+         {
+          "tipo": "A8",
+          "en": "c6",
+          "color": "rojo"
          }
         ]
        },
@@ -1294,7 +1285,7 @@
         ]
        },
        {
-        "frase": "Con su peón ya en e6, lo avanzas a e5, como en tu Avance contra la Francesa."
+        "frase": "Si su peón ya estuviera en e6, lo avanzarías a e5, como en tu Avance contra la Francesa."
        },
        {
         "frase": "Aquí no está en e6, así que cambias: tomas su peón de d5 con tu peón de e4, 5.exd5; si retoma con la dama, llegas a El aislado.",

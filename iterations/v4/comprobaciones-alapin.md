@@ -1521,3 +1521,12 @@ Lo que las frases nuevas de La estructura afirman de ajedrez, con su comprobaci�
 | X-ag4-d4 | El aislado, tras 6...Ag4: "clavado, tu caballo ya no defiende de verdad tu peón de d4: su alfil amenaza cambiarse por él y después ganar ese peón" (la lección, 6...Ag4) | L-cc · E-glot | 7.Cc3 Axf3 gxf3 Dxd4: el aislado se deshace | Se sostiene |
 | X-be2 | "Si sacas tu alfil de f1 a e2 antes que tu caballo de g1, la dama del rival también se come un peón" (antes, "tu alfil de f1", sin casilla) | I-qxd5-be2 · I-cc-nc6-be2 | pierde 124 (g2) · pierde 110 (d4) | Se sostiene: lo medido es Ae2 |
 | X-exd5-aislado | Los dos peones del centro, 5.exd5: "si retoma con la dama, llegas a El aislado" | `tests/unit/curso-alapin.test.ts` (2...Cc6 3.d4 cxd4 4.cxd4 d5 5.exd5 Dxd5 6.Cf3 = la posición del Cambio Central tras 6.Cf3) | la misma posición | Se sostiene |
+
+## La estructura, correcciones del pase visual (2026-12-09)
+
+Lo que cambió en el tablero o en las frases por lo que se vio en las capturas del iPhone, con su comprobación.
+
+| Id | Afirmación | Comprobación | Resultado | Veredicto |
+|---|---|---|---|---|
+| V-be2-juega | El aislado juega 6.Ae2 y 6...Dxd4: "La dama toma tu peón de d4, 6...Dxd4; también podía tomar el de g2" | I-cc-nc6-be2 (6.Ae2 Dxd4, la línea del motor) · chess.js tras 6.Ae2: `Qxg2`, `Qxd4` legales, g2 sin defensor | pierde 110; las dos capturas están | Se sostiene (la de g2, sin jugarla: lo medido en I-qxd5-be2 es 4.Ae2 Dxg2) |
+| V-ad3-si | "Si tu alfil estuviera en d3, con su peón en e6, tu peón de d5 se perdería; aquí tu alfil no ha salido" (antes, "Salvo con tu alfil en d3…": se leía como si pasara en ese tablero) | la misma condición de antes; en el tablero de ese paso, tu alfil en f1 | sin cambio de lo que se afirma | Se sostiene |

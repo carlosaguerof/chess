@@ -160,8 +160,8 @@ describe('La Alapin · el mapa contra las líneas (chess.js)', () => {
     expect(posicion(['e4', 'c5', 'c3', 'e6', 'd4', 'cxd4', 'cxd4', 'd5', 'e5'])).not.toBe(posicion(['e4', 'e6', 'd4', 'd5', 'e5', 'c5', 'c3']))
     // El aislado lo dice en el paso que tiene en el tablero esa posición (después de 6.Cf3), con las jugadas de ese orden
     expect(enPaso('El aislado', 'Esta posición es la de tu lección del Cambio Central').i).toBe(enPaso('El aislado', 'También llegas a ella').i - 1)
-    const cc = enPaso('El aislado', 'También llegas a ella si en su segunda jugada el rival saca ...Cc6')
-    expect(cc.paso.frase).toContain('...Cc6, y luego d4, ...cxd4, cxd4, ...d5, exd5, ...Dxd5 y Cf3')
+    const cc = enPaso('El aislado', 'También llegas a ella si su segunda jugada es ...Cc6')
+    expect(cc.paso.frase).toContain('...Cc6: adelantas tu peón de d, ...cxd4, cxd4, ...d5, exd5, ...Dxd5 y Cf3')
     expect(cc.ch.fen().split(' ').slice(0, 4).join(' ')).toBe(posicion(['e4', 'c5', 'c3', 'Nc6', 'd4', 'cxd4', 'cxd4', 'd5', 'exd5', 'Qxd5', 'Nf3']))
     // La cadena la juega: 2...e6 3.d4, 3...d5 4.e5, y en el paso siguiente lo dice, con esa posición en el tablero
     const fr = enPaso('La cadena', 'Llegas a la misma posición de tu Avance contra la Francesa')
@@ -177,14 +177,14 @@ describe('La Alapin · el mapa contra las líneas (chess.js)', () => {
     // y con los dos peones del centro, a un caballo que ataque e4 no se le echa: cada rama de la regla, en el paso que la
     // dice, con su posición en el tablero (antes, en el texto de arriba de la página)
     const P = 'Los dos peones del centro'
-    // su caballo de dama ya salió a c6: avanzas d4 a d5 contra él (salvo con tu alfil en d3 y su peón en e6)
+    // su caballo de dama ya salió a c6: avanzas d4 a d5 contra él (salvo si tu alfil estuviera en d3, con su peón en e6)
     const d5 = enPaso(P, 'Si lo ataca un caballo, mira su caballo de dama')
     expect(d5.paso.frase).toContain('ya salió a c6, así que avanzas tu peón de d4 contra él, 6.d5')
     expect(d5.foto.hechas.map((m) => [m.from, m.to])).toEqual([['d4', 'd5']])
     expect(d5.ch.get('c6')).toMatchObject({ type: 'n', color: 'b' })
     expect(d5.ch.attackers('e4' as never, 'b')).toContain('f6')
     expect(d5.ch.attackers('c6' as never, 'w')).toContain('d5')
-    expect(enPaso(P, 'Salvo con tu alfil en d3 y su peón en e6').i).toBe(d5.i + 1)
+    expect(enPaso(P, 'Si tu alfil estuviera en d3, con su peón en e6').i).toBe(d5.i + 1)
     // y por qué no choca con "primero atiendes tu e4": e4 sigue atacado, pero si su caballo lo toma, d5 toma el de c6 (D-cc6-cxe4)
     const e4 = enPaso(P, 'Aquí tu peón de e4 sigue atacado')
     expect(e4.i).toBe(d5.i + 2)
@@ -197,7 +197,7 @@ describe('La Alapin · el mapa contra las líneas (chess.js)', () => {
     expect(g1.ch.attackers('e4' as never, 'b')).toContain('d5')
     expect(g1.ch.get('g1')).toMatchObject({ type: 'n', color: 'w' })
     expect(g1.ch.get('e6')).toBeUndefined()
-    expect(enPaso(P, 'Con su peón ya en e6, lo avanzas a e5').i).toBe(g1.i + 1)
+    expect(enPaso(P, 'Si su peón ya estuviera en e6, lo avanzarías a e5').i).toBe(g1.i + 1)
     expect(enPaso(P, 'Aquí no está en e6, así que cambias').foto.hechas.map((m) => [m.from, m.to, m.captured])).toEqual([['e4', 'd5', 'p']])
     // tras 2...d6: su caballo ataca e4 y el de dama sigue en b8; avanzar a e5 cuesta un peón, y defiendes e4 con una pieza
     const e5 = enPaso(P, 'Con su peón en d6, avanzar a e5 te cuesta un peón')
