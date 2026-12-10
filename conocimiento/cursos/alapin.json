@@ -694,7 +694,7 @@
         ]
        },
        {
-        "frase": "El plan del rival: bloquear tu peón con una pieza en d5, es decir, ponérsela delante para que no avance, y cambiar piezas.",
+        "frase": "El plan del rival: bloquear tu peón, es decir, dejar una pieza delante de él, en d5, donde estaba su dama, para que no avance, y cambiar piezas.",
         "marcas": [
          {
           "tipo": "A6",
@@ -707,7 +707,7 @@
         "frase": "Con pocas piezas, el aislado se vuelve débil, es decir, difícil de defender: por eso no te apresuras a cambiarlas."
        },
        {
-        "frase": "La casilla clave, la más importante aquí, es d5.",
+        "frase": "La casilla clave, la más importante aquí, es d5: está delante de tu peón, y ningún peón tuyo la ataca.",
         "marcas": [
          {
           "tipo": "A6",

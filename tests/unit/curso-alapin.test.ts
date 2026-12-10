@@ -343,7 +343,7 @@ describe('La estructura de la Alapin · cada término se explica la primera vez 
       gambito: 'el rival entrega un peón para sacar sus piezas más rápido',
       clavada: 'el caballo tapa a tu dama, y si se mueve, el alfil la ataca',
       espacio: 'más casillas para tus piezas detrás de tus peones',
-      bloquear: 'ponérsela delante para que no avance',
+      bloquear: 'dejar una pieza delante de él',
       débil: 'es decir, difícil de defender',
       'casilla clave': 'la más importante aquí',
       base: 'la base de la cadena, el peón de atrás',

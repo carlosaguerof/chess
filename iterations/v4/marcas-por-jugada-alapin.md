@@ -138,8 +138,8 @@
 | estructura 2, paso 18 | Clavado, tu caballo ya no defiende de verdad tu peón de d4: su alfil amenaza cambiarse por él y después ganar ese peón. | casilla d4 (A8, verde) |
 | estructura 2, paso 21 | Ahora sí, tu caballo de f3 defiende d4. Después enrocas y no te apresuras a cambiar piezas. | casilla f3 (A8, verde); casilla d4 (A8, verde) |
 | estructura 2, paso 24 | Así queda tu peón de d4: sin peones tuyos en las columnas c ni e. | casilla d4 (A8, verde) |
-| estructura 2, paso 25 | El plan del rival: bloquear tu peón con una pieza en d5, es decir, ponérsela delante para que no avance, y cambiar piezas. | casilla d5 (A6, roja) |
-| estructura 2, paso 27 | La casilla clave, la más importante aquí, es d5. | casilla d5 (A6, roja) |
+| estructura 2, paso 25 | El plan del rival: bloquear tu peón, es decir, dejar una pieza delante de él, en d5, donde estaba su dama, para que no avance, y cambiar piezas. | casilla d5 (A6, roja) |
+| estructura 2, paso 27 | La casilla clave, la más importante aquí, es d5: está delante de tu peón, y ningún peón tuyo la ataca. | casilla d5 (A6, roja) |
 | estructura 3, paso 2 | Su caballo ataca tu peón de e4: 2...Cf6. | casilla e4 (A8, verde) |
 | estructura 3, paso 5 | Pones un peón detrás del de e5, 4.d4: los dos quedan en diagonal y forman una cadena. | casilla e5 (A8, verde) |
 | estructura 3, paso 6 | Tu peón de d4 protege al de e5 y es la base de la cadena, el peón de atrás. | casilla d4 (A8, verde); casilla e5 (A8, verde) |
