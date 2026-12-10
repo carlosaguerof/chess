@@ -85,7 +85,6 @@ for (const [id, lecciones] of Object.entries(LECCION_DE_CADA_PAGINA)) {
         expect(pa.fen, p.subtitulo).toBeUndefined()
         expect(pa.soloPeones || pa.ilustrativo, p.subtitulo).toBeFalsy()
         // el primer tablero: la posición inicial, con sus 32 piezas (y lo que jugó el primer paso)
-        expect(cuenta(new Chess().fen()).size).toBe(12)
         const primero = new Chess()
         for (const m of fotos[0]!.hechas) expect(primero.move(m.san).san, p.subtitulo).toBe(m.san)
         expect(primero.fen(), `${p.subtitulo}: el primer paso parte de la posición inicial`).toBe(fotos[0]!.fen)
@@ -96,6 +95,8 @@ for (const [id, lecciones] of Object.entries(LECCION_DE_CADA_PAGINA)) {
         if (quita >= 0) {
           expect(pa.pasos[quita]!.frase, p.subtitulo).toBe(QUITAMOS)
           expect(pa.pasos[quita]!.ilustrativo, p.subtitulo).toBe(true)
+          expect(pa.pasos[quita]!.jugadas ?? [], `${p.subtitulo}: el paso que quita las piezas no juega nada`).toEqual([])
+          expect(pa.pasos[quita]!.reinicio, `${p.subtitulo}: ni regresa`).toBeUndefined()
           fotos.forEach((f, i) => expect([f.soloPeones, f.ilustrativo], `${p.subtitulo}, paso ${i + 1}`).toEqual([i >= quita, i >= quita]))
         } else {
           // sin quitar las piezas (una página que trata de una pieza): todo es partida, con las jugadas de los dos lados

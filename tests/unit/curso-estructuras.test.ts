@@ -317,8 +317,8 @@ describe('El curso por estructuras · los textos', () => {
       [/estructura de peones/i, 'La estructura de peones es la forma que dejan los peones; como un peón nunca regresa'],
       [/cadena/i, 'd4 protege a e5, como en una cadena'],
       [/tensi[oó]n/i, 'A eso se le llama tensión'],
-      // "La base" con mayúscula es el nombre de la sección del curso, no el término
-      [/(?<!La )\bbase\b/, 'por el peón de atrás, su base'],
+      // "La base sola" y "La base" en medio de una frase son nombres, no el término (la misma regla que en `estructura-comun.ts`)
+      [TERMINOS_COMUNES.base!, 'por el peón de atrás, su base'],
       [/casilla clave/i, 'La casilla clave, la más importante aquí, es e5'],
       [/ruptura/i, 'Tu ruptura, empujar un peón contra los del rival para romper su forma'],
       [/ataque de minor[ií]as/i, 'Es el ataque de minorías: en las columnas a, b y c tienes dos peones contra tres'],

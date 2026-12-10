@@ -16,12 +16,13 @@ export const frasesDeLaEstructura = (c: DatosCurso) => c.piezas.estructura.pagin
 
 /**
  * Los términos que, si un curso los usa en La estructura, tiene que explicar la primera vez que salen (o cambiarlos por
- * palabras simples). "La base" con mayúscula es el nombre de la sección del curso, no el término.
+ * palabras simples). "La base sola" es el nombre de una forma, y "La base" en medio de una frase, el de la sección del
+ * curso: no son el término. "La base…" al inicio de una frase sí lo es.
  */
 export const TERMINOS_COMUNES: Record<string, RegExp> = {
   'estructura de peones': /estructura de peones/i,
   cadena: /cadena/i,
-  base: /(?<!La )\bbase\b/,
+  base: /(?<!La )\bbase\b|(?<![\p{L},] )\bLa base\b(?! sola\b)/u,
   'casilla clave': /casilla clave/i,
   ruptura: /ruptura/i,
   'ataque de minorías': /ataque de minor[ií]as/i,
@@ -57,6 +58,7 @@ export function cadaTerminoSeExplica(c: DatosCurso, explica: Record<string, stri
   expect(Object.keys(explica), `${c.nombre}: cada Mapa dice qué es una estructura de peones`).toContain('estructura de peones')
   for (const [termino, re] of [...usados.map(([t, r]) => [t, r] as const), ...propios.map(([r, e]) => [String(r), r] as const)]) {
     const primera = todas.findIndex((f) => re.test(f))
+    expect(primera, `${c.nombre}: «${termino}» está en su tabla, pero ya no sale en La estructura`).toBeGreaterThanOrEqual(0)
     const frase = explica[termino] ?? propios.find(([r]) => String(r) === termino)![1]
     expect(todas[primera], `${c.nombre}: «${termino}» se explica la primera vez que sale`).toContain(frase)
   }
